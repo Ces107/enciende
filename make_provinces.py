@@ -108,7 +108,7 @@ CREDIT = WHO + '''<p>Municipios y límites: © Instituto Geográfico Nacional (C
 PRIVACY = '''<dialog id="datos" aria-labelledby="datos-t"><form method="dialog"><h2 id="datos-t">Datos y privacidad</h2><button>Cerrar</button></form>
 <p>Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.</p>
 <p>Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.</p>
-<p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato. El nombre del pueblo que escribes se busca en la propia página y no se envía.</p>''' + WHO + '</dialog>'
+<p>Tu móvil recuerda qué día viniste. Si vuelves otro día, contamos que alguien ha vuelto y si han pasado días, semanas o meses. No sabemos quién.</p><p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato. El nombre del pueblo que escribes se busca en la propia página y no se envía.</p>''' + WHO + '</dialog>'
 
 
 OPEN = (H / 'OPEN').exists()   # open.sh makes that file on Wednesday 30 December at 19:00: Google may then list the front page and the 50 provinces; the villages never from here
