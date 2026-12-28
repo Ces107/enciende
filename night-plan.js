@@ -6,10 +6,12 @@
      P.draw(canvas, { lit, mine, at, pad, dpr, labels })     the whole picture, at canvas.width x canvas.height real pixels; dpr: how many real pixels a pixel of the page has (lines, letters)
         keep: true while the picture moves: the names stay the same ones, they are chosen again in the next draw without it
         at: { x, y, z } metres from the middle, real pixels a metre · or a house number, to look at it closely · nothing: the whole village inside pad { t, r, b, l }
+        clear: [top, bottom] real pixels where no name is written (something lies over them)
      P.light(canvas, house, k)             k 0…1: paints again only that house and what is around it (use it for the quarter of a second)
      P.pick(x, y, reach) -> house or -1    P.xy(house) -> [x, y]    P.fit(w, h, pad) and P.close(house, w, h, pad, dpr) -> { x, y, z }    P.near(house, k) -> the k nearest that can be lit, itself first
      P.streets() -> Promise: streets with their names, numbers, water, from the vector map of the IGN; draw again when it is ready. Without it, or without a network, the plan is complete all the same
-     NightPlan.card(P, { lit, house, words, sign, under, link, credit, w, h }) -> canvas: the picture that is sent; load the font Overpass before                                                            */
+     P.byRef('0674802QJ3207S') -> house or -1    P.metres(lon, lat) -> [x, y]    P.nearest(x, y, metres) -> house or -1
+     NightPlan.card(P, { lit, house, words, ask, sign, under, link, credit, w, h }) -> canvas: the picture that is sent; load the font Overpass before                                                            */
 (function (root) {
   'use strict';
   const NIGHT = '#060708', SAY = '#b4bcc5', DIM = '#8b96a1', LAMP = '#ffc67d', CORE = '#fff2d9', SIGN = '#f3f4ef', INK = '#101214', FONT = 'Overpass, "Helvetica Neue", Arial, sans-serif', K = .52, FLOOR = 3;
@@ -28,10 +30,10 @@
     const hl = raw[2] | raw[3] << 8 | raw[4] << 16 | raw[5] << 24, h = JSON.parse(new TextDecoder().decode(raw.subarray(6, 6 + hl))), n = h.n; let p = 6 + hl;
     const num = () => { let v = 0, s = 0, c; do { c = raw[p++]; v |= (c & 127) << s; s += 7; } while (c > 127); return v; }, zig = () => { const v = num(); return v & 1 ? -(v + 1) / 2 : v / 2; };
     const col = () => { const a = new Int32Array(n); for (let i = 0; i < n; i++) { a[i] = num(); } return a; };
-    col(); const use = col(), homes = col(), fl = col(), top = col(); if (!h.refs) { col(); col(); }
+    col(); const use = col(), homes = col(), fl = col(), top = col(); const r1 = [], r2 = []; if (!h.refs) { let v = 0; for (let i = 0; i < n; i++) { r1.push(v += zig()); } for (let i = 0; i < n; i++) { r2.push(num()); } }
     const first = new Int32Array(n + 1), at = [0], hole = []; for (let i = 0; i < n; i++) { first[i] = hole.length; for (let k = num(); k > 0; k--) { for (let m = num(), q = 0; q < m; q++) { hole.push(q > 0); at.push(at[at.length - 1] + num()); } } } first[n] = hole.length;
     const pts = at[at.length - 1], X = new Float32Array(pts), Y = new Float32Array(pts); let v = 0; for (let i = 0; i < pts; i++) { v += zig(); X[i] = v / 5; } v = 0; for (let i = 0; i < pts; i++) { v += zig(); Y[i] = v / 5; }
-    return new Plan(place, h, { n, use, homes, fl, top, first, at, hole, X, Y });
+    const P = new Plan(place, h, { n, use, homes, fl, top, first, at, hole, X, Y }); P.refs = () => { if (h.refs) { return h.refs.split(' '); } const S = (h.sheets || '').split(' '); return r1.map((v, i) => (h.odd && h.odd[i]) || String(v).padStart(7, '0') + S[r2[i]]); }; return P;
   }
 
   function Plan(id, h, d) {
@@ -61,6 +63,9 @@
   P.near = function (i, k) { const D = []; for (let j = 0; j < this.n; j++) { if (this.can[j]) { D.push([j === i ? -1 : (this.cx[j] - this.cx[i]) ** 2 + (this.cy[j] - this.cy[i]) ** 2, j]); } } return D.sort((a, b) => a[0] - b[0]).slice(0, k).map(a => a[1]); };
   P.xy = function (i) { const v = this.v; return [v.ox + this.cx[i] * v.z, v.oy - (this.cy[i] + this.H[i] * K) * v.z]; };
 
+  P.byRef = function (ref) { this.refAt = this.refAt || new Map(this.refs().map((v, i) => [v, i])); const i = this.refAt.get(ref); return i === undefined ? -1 : i; };   // the reference of the land register -> house
+  P.metres = function (lon, lat) { return [(lon - this.lon) * Math.cos(this.lat * Math.PI / 180) * 111320, (lat - this.lat) * 110574]; };
+  P.nearest = function (x, y, reach) { let b = -1, d = reach; for (let i = 0; i < this.n; i++) { if (!this.can[i] || x < this.x0[i] - d || x > this.x1[i] + d || y < this.y0[i] - d || y > this.y1[i] + d) { continue; } if (this.inside(i, x, y)) { return i; } const e = this.away(i, x, y); if (e < d) { d = e; b = i; } } return b; };   // metres on the ground, without heights
   P.foot = function (i) { return this.v.oy - this.y0[i] * this.v.z; };   // the lowest line of the house in the picture
 
   // ---------- picking: what is under the finger, the front ones first; then the nearest one that can be lit
@@ -108,10 +113,10 @@
   P.path = function (g, i, up) { const { X, Y, at } = this, { z, ox, oy } = this.v; for (let r = this.first[i]; r < this.first[i + 1]; r++) { let q = at[r]; g.moveTo(ox + X[q] * z, oy - Y[q] * z - up); for (q++; q < at[r + 1]; q++) { g.lineTo(ox + X[q] * z, oy - Y[q] * z - up); } g.closePath(); } };
 
   // from far: all the dark ones at once, in few strokes
-  const FAR = ['#2b343d', '#37434e', '#44525f'];
-  P.far = function (g, L, zc) {
-    const z = this.v.z; g.beginPath(); for (const i of L) { this.path(g, i, 0); } g.fillStyle = '#151b20'; g.fill('evenodd');
-    for (let t = 0; t < 4; t++) { g.beginPath(); for (const i of L) { if ((this.can[i] ? Math.floor(hash(i, 3) * 3) : 3) === t) { this.path(g, i, this.H[i] * K * z); } } g.fillStyle = t === 3 ? '#1b2127' : FAR[t]; g.fill('evenodd'); }
+  const FAR = ['#35414c', '#44525f', '#546471'];
+  P.far = function (g, L, zc) {   // in lots of 250: one path with ten thousand outlines takes seconds
+    const z = this.v.z, lots = (A, up) => { for (let q = 0; q < A.length; q += 250) { g.beginPath(); for (let k = q; k < Math.min(A.length, q + 250); k++) { this.path(g, A[k], up ? this.H[A[k]] * K * z : 0); } g.fill('evenodd'); } };
+    g.fillStyle = '#151b20'; lots(L, false); const T = [[], [], [], []]; for (const i of L) { T[this.can[i] ? Math.floor(hash(i, 3) * 3) : 3].push(i); } T.forEach((A, t) => { g.fillStyle = t === 3 ? '#1b2127' : FAR[t]; lots(A, true); });
   };
   P.dots = function (g, L, zc) {   // a lit house from far: its whole roof shines, never smaller than a point that can be seen
     const { z, dpr } = this.v, least = (zc < .5 ? 1.7 : 2.2) * dpr; for (const mine of [false, true]) { g.beginPath(); for (const i of L) { if (this.mine.has(i) === mine && this.pow[i] > .3) { const s = Math.sqrt(this.area[i]) * z, m = mine ? least * 1.7 : least; if (s >= m) { this.path(g, i, this.H[i] * K * z); } else { const [x, y] = this.xy(i); g.rect(x - m / 2, y - m / 2, m, m); } } } g.fillStyle = mine ? CORE : LAMP; g.fill(); }
@@ -125,7 +130,7 @@
     return (this.half[i] = o);
   };
   P.house = function (g, i, zc) {
-    const { X, Y, at, hole } = this, { z, ox, oy, dpr } = this.v, up = this.H[i] * K * z, k = this.pow[i], can = this.can[i], mine = this.mine.has(i), t0 = hash(i, 3), c0 = can ? mix('#27303a', '#3a4651', t0) : '#191e23', warm = Math.min(1, k) * (zc < 3 ? 1 : .86);
+    const { X, Y, at, hole } = this, { z, ox, oy, dpr } = this.v, up = this.H[i] * K * z, k = this.pow[i], can = this.can[i], mine = this.mine.has(i), t0 = hash(i, 3), c0 = can ? mix('#2b3540', '#414e5a', t0) : '#191e23', warm = Math.min(1, k) * (zc < 3 ? 1 : .86);
     const wall = [mix(can ? '#161b20' : '#101417', '#4a3216', warm * .75), mix(can ? '#1d242a' : '#13171a', '#5d3f1b', warm * .75)], floors = Math.max(1, Math.round((this.H[i] - .5) / FLOOR)), win = zc > 2.4;
     for (let r = this.first[i]; r < this.first[i + 1]; r++) {
       if (hole[r]) { continue; }
@@ -164,8 +169,8 @@
   // the names, once a drawing: the same place when only a corner is painted again
   P.write = function (g, zc, rx, ry, rw, rh) {
     const v = this.v, { z, ox, oy, dpr, w, h } = v; if (!this.tags) {
-      const T = this.tags = [], pad = 5 * dpr; this.tagz = z; const free = (x, y, a, b) => { for (const t of T) { if (Math.abs(t.x - x) < t.a + a + pad && Math.abs(t.y - y) < t.b + b + pad) { return false; } } return true; };
-      const put = (s, x, y, rot, size, kind) => { g.font = `${kind === 'n' ? 500 : 600} ${size * dpr}px ${FONT}`; const m = g.measureText(s).width / 2, c = Math.abs(Math.cos(rot)), n = Math.abs(Math.sin(rot)), q = size * dpr * .55, a = m * c + q * n, b = m * n + q * c; if (x - a < 4 || x + a > w - 4 || y - b < 4 || y + b > h - 4 || !free(x, y, a, b)) { return false; } T.push({ s, x, y, rot, size, kind, a, b, wx: (x - ox) / z, wy: (oy - y) / z }); return true; };
+      const T = this.tags = [], pad = 5 * dpr; const clear = this.o.clear || [4, 4]; this.tagz = z; const free = (x, y, a, b) => { for (const t of T) { if (Math.abs(t.x - x) < t.a + a + pad && Math.abs(t.y - y) < t.b + b + pad) { return false; } } return true; };
+      const put = (s, x, y, rot, size, kind) => { g.font = `${kind === 'n' ? 500 : 600} ${size * dpr}px ${FONT}`; const m = g.measureText(s).width / 2, c = Math.abs(Math.cos(rot)), n = Math.abs(Math.sin(rot)), q = size * dpr * .55, a = m * c + q * n, b = m * n + q * c; if (x - a < 4 || x + a > w - 4 || y - b < clear[0] || y + b > h - clear[1] || !free(x, y, a, b)) { return false; } T.push({ s, x, y, rot, size, kind, a, b, wx: (x - ox) / z, wy: (oy - y) / z }); return true; };
       const main = m => m.church ? /^(iglesia|catedral|bas[ií]lica|parroquia|esgl[eé]sia|igrexa|santa? |sant |san )/i.test(m.name) ? 0 : 1 : /^(ayuntamiento|concello|casa consistorial|ajuntament|udaletxea)/i.test(m.name) ? 2 : 3, N = this.names.slice().sort((a, b) => main(a) - main(b)); let k = 0;
       for (const t of this.old || []) { if (t.kind === 's' && zc > 1.5) { put(t.s, ox + t.wx * z, oy - t.wy * z, t.rot, t.size, 's'); } }   // the ones that were there stay
       for (const m of N) { if (k >= (zc < 1.05 ? 1 : 6)) { break; } if (zc > .28 && put(m.name.length > 34 ? m.name.slice(0, 32).trim() + '…' : m.name, ox + m.x * z, oy - (m.i < 0 ? m.y : this.y0[m.i]) * z + 11 * dpr, 0, 13, 'm')) { k++; } }
@@ -179,11 +184,16 @@
           let r = best.r; if (r > Math.PI / 2) { r -= Math.PI; } if (r <= -Math.PI / 2) { r += Math.PI; } if (put(s.name, best.cx, best.cy, r, 12, 's')) { old.push([best.cx, best.cy]); done.set(s.name, old); }
         }
       }
-      if (this.map && zc > 4.6) { for (const d of this.map.doors) { const x = ox + d.x * z, y = oy - d.y * z; if (x > 0 && x < w && y > 0 && y < h) { put(d.n, x, y, 0, 10.5, 'n'); } } }
+      if (this.map && zc > 4.6) { for (const d of this.map.doors) {   // each number on the roof of its own house, not on the ground, where the house in front would seem to wear it
+        let x = ox + d.x * z, y = oy - d.y * z; if (x < 0 || x > w || y < 0 || y > h + 40 * K * z) { continue; } if (d.i === undefined) { d.i = this.nearest(d.x, d.y, 9); } const i = d.i; if (i < 0) { continue; }
+        x = ox + (d.x * .62 + this.cx[i] * .38) * z; y = oy - (d.y * .62 + this.cy[i] * .38 + this.H[i] * K) * z; put(d.n, x, y, 0, 10.5, 'n');
+      } }
     }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     for (const t of this.tags) { if ((t.kind === 'n' && z < this.tagz * .96) || (t.kind === 's' && z < this.tagz * .7) || t.x + t.a < rx || t.x - t.a > rx + rw || t.y + t.b < ry || t.y - t.b > ry + rh) { continue; } g.save(); g.translate(t.x, t.y); g.rotate(t.rot); g.font = `${t.kind === 'n' ? 500 : 600} ${t.size * dpr}px ${FONT}`; g.lineWidth = 3.4 * dpr; g.strokeStyle = 'rgba(6,7,8,.86)'; g.strokeText(t.s, 0, 0); g.fillStyle = t.kind === 'm' ? SAY : DIM; g.fillText(t.s, 0, 0); g.restore(); }
   };
+
+  const calm = s => s.replace(/[A-ZÀ-Ü]{3,}[A-ZÀ-Ü']*/g, w => /^(XX|II|III|VII|VIII|XII|XIII|XIV|XVI|XVII|XIX|XXI|XXII|XXIII)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase()); NP.calm = calm;   // 'Poblado BLASCO IBAÑEZ'
 
   // ---------- streets, numbers and water of the vector map of the IGN (scne.es, CC BY 4.0). A few tiles, asked for by the page itself
   P.streets = function () { if (/^[a-z]{2}-/.test(this.id)) { return Promise.resolve(this); } return this.asked || (this.asked = streets(this).catch(e => { this.asked = null; throw e; })); };
@@ -196,8 +206,8 @@
       got++; const w0 = (x / n * 360 - 180 - plan.lon) * kx, w1 = ((x + 1) / n * 360 - 180 - plan.lon) * kx, n0 = (back(y) - plan.lat) * ky, n1 = (back(y + 1) - plan.lat) * ky; M.tiles.push([w0, n0, w1, n1]);
       tile(t, (name, geo, tag) => {
         const L = geo.map(p => { for (let q = 0; q < p.length; q += 2) { p[q] = w0 + p[q] * (w1 - w0); p[q + 1] = n0 + p[q + 1] * (n1 - n0); } return p; });
-        if (name === 'comunidad_autonoma_pol') { M.land.push(...L); } else if (name === 'lamina_agua_pol') { M.water.push(...L); } else if (name === 'altimetria_lin') { M.lines.push(...L); } else if (name === 'portal_pto') { for (const p of L) { const s = String(tag.ref || ''); if (s && s !== '0' && s.length < 6) { const k = s + Math.round(p[0] / 4) + ' ' + Math.round(p[1] / 4); if (!seen.has(k)) { seen.add(k); M.doors.push({ n: s, x: p[0], y: p[1] }); } } } }
-        else if (tag.tunel !== 'T') { const w = /^(camino|senda)/.test(name) ? 2 : name === 'via_urbana_lin' ? 5 : 7; for (const pts of L) { M.streets.push({ name: tag.nombre || '', w, pts }); } }
+        if (name === 'comunidad_autonoma_pol') { M.land.push(...L); } else if (name === 'lamina_agua_pol') { M.water.push(...L); } else if (name === 'altimetria_lin') { M.lines.push(...L); } else if (name === 'portal_pto') { for (const p of L) { const s = String(tag.ref || ''); if (/[1-9]/.test(s) && s.length < 6) { const k = s + Math.round(p[0] / 4) + ' ' + Math.round(p[1] / 4); if (!seen.has(k)) { seen.add(k); M.doors.push({ n: s, x: p[0], y: p[1] }); } } } }
+        else if (tag.tunel !== 'T') { const w = /^(camino|senda)/.test(name) ? 2 : name === 'via_urbana_lin' ? 5 : 7; for (const pts of L) { M.streets.push({ name: calm(tag.nombre || ''), w, pts }); } }
       });
     }));
     if (!got) { throw new Error('no map'); } if (!M.land.length) { M.land = null; } plan.map = M; plan.tags = null; return plan;
@@ -227,15 +237,17 @@
   }
   function card(P, o) {
     const w = o.w || 1080, h = o.h || 1350, u = w / 1080, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), i = o.house, mine = i >= 0 ? [i] : [], lit = Uint8Array.from(o.lit); if (i >= 0) { lit[i] = 1; }
-    const pad = { t: 300 * u, b: 170 * u, l: 50 * u, r: 50 * u }, a = P.fit(w, h, pad), least = w / 380; if (i >= 0 && a.z < least) { const k = .30; a.z = least; a.x = P.cx[i] * (1 - k) + a.x * k; a.y = P.cy[i] * (1 - k) + a.y * k; const dx = (P.cx[i] - a.x) * a.z, dy = (P.cy[i] - a.y) * a.z; if (Math.abs(dx) > w * .3) { a.x = P.cx[i] - Math.sign(dx) * w * .3 / a.z; } if (Math.abs(dy) > h * .16) { a.y = P.cy[i] - Math.sign(dy) * h * .16 / a.z; } }
-    const old = { v: P.v, o: P.o, mine: P.mine, pow: P.pow, tags: P.tags, old: P.old }; P.pow = new Float32Array(P.n); P.draw(c, { lit, mine, at: a, dpr: 2 * u }); const [hx, hy] = i >= 0 ? P.xy(i) : [w / 2, h / 2]; Object.assign(P, old);
-    for (const [y, k, t] of [[0, 400 * u, 1], [h - 250 * u, 250 * u, 0]]) { const s = g.createLinearGradient(0, y, 0, y + k); s.addColorStop(t ? 0 : 1, 'rgba(6,7,8,.96)'); s.addColorStop(t ? .45 : .5, 'rgba(6,7,8,.62)'); s.addColorStop(t ? 1 : 0, 'rgba(6,7,8,0)'); g.fillStyle = s; g.fillRect(0, y, w, k); }
+    const pad = { t: 300 * u, b: 300 * u, l: 50 * u, r: 50 * u }, a = P.fit(w, h, pad), least = w / 380; if (i >= 0 && a.z < least) { const k = .30; a.z = least; a.x = P.cx[i] * (1 - k) + a.x * k; a.y = P.cy[i] * (1 - k) + a.y * k; const dx = (P.cx[i] - a.x) * a.z, dy = (P.cy[i] - a.y) * a.z; if (Math.abs(dx) > w * .3) { a.x = P.cx[i] - Math.sign(dx) * w * .3 / a.z; } if (Math.abs(dy) > h * .16) { a.y = P.cy[i] - Math.sign(dy) * h * .16 / a.z; } }
+    const old = { v: P.v, o: P.o, mine: P.mine, pow: P.pow, tags: P.tags, old: P.old }; P.pow = new Float32Array(P.n); P.draw(c, { lit, mine, at: a, dpr: 2 * u }); const [hx, hy] = i >= 0 ? P.xy(i) : [w / 2, h / 2], foot = i >= 0 ? P.foot(i) : 0; Object.assign(P, old);
+    for (const [y, k, t] of [[0, 400 * u, 1], [h - 420 * u, 420 * u, 0]]) { const s = g.createLinearGradient(0, y, 0, y + k); s.addColorStop(t ? 0 : 1, 'rgba(6,7,8,.96)'); s.addColorStop(t ? .45 : .5, 'rgba(6,7,8,.62)'); s.addColorStop(t ? 1 : 0, 'rgba(6,7,8,0)'); g.fillStyle = s; g.fillRect(0, y, w, k); }
     plate(g, 56 * u, 56 * u, o.sign || P.name, 92 * u, w - 220 * u, o.under);
     g.textBaseline = 'alphabetic'; if (o.words && i >= 0) {
-      const s = 62 * u; g.font = `700 ${s}px ${FONT}`; const m = Math.min(w - 112 * u, g.measureText(o.words).width), below = hy < h * .66, y = below ? hy + 190 * u : hy - 130 * u, x = Math.max(56 * u, Math.min(w - 56 * u - m, hx - m / 2)); g.textAlign = 'left';
-      g.strokeStyle = CORE; g.lineWidth = 3 * u; g.beginPath(); g.moveTo(hx, hy + (below ? 34 : -34) * u); g.lineTo(hx, below ? y - s * .92 : y + s * .30); g.stroke(); g.lineJoin = 'round'; g.lineWidth = 16 * u; g.strokeStyle = 'rgba(6,7,8,.82)'; g.strokeText(o.words, x, y, m); g.fillStyle = CORE; g.fillText(o.words, x, y, m);
+      const s = 62 * u; g.font = `700 ${s}px ${FONT}`; const m = Math.min(w - 112 * u, g.measureText(o.words).width), below = hy < h * .66, y = below ? Math.max(hy + 60 * u, foot) + 130 * u : hy - 130 * u, x = Math.max(56 * u, Math.min(w - 56 * u - m, hx - m / 2)); g.textAlign = 'left';
+      g.strokeStyle = CORE; g.lineWidth = 3 * u; g.beginPath(); g.moveTo(hx, below ? Math.max(hy + 20 * u, foot + 10 * u) : hy - 34 * u); g.lineTo(hx, below ? y - s * .92 : y + s * .30); g.stroke(); g.lineJoin = 'round'; g.lineWidth = 16 * u; g.strokeStyle = 'rgba(6,7,8,.82)'; g.strokeText(o.words, x, y, m); g.fillStyle = CORE; g.fillText(o.words, x, y, m);
     }
-    g.textAlign = 'left'; g.font = `600 ${36 * u}px ${FONT}`; g.fillStyle = CORE; g.fillText(o.link || 'cesio.es/enciende', 56 * u, h - 58 * u); g.font = `400 ${22 * u}px ${FONT}`; g.fillStyle = DIM; g.textAlign = 'right'; g.fillText(o.credit || '© Catastro', w - 56 * u, h - 58 * u); return c;
+    const W = w - 112 * u, fit = (t, k, q) => { g.font = `${k} ${q}px ${FONT}`; const m = g.measureText(t).width; if (m > W) { g.font = `${k} ${q * W / m}px ${FONT}`; } }; g.textAlign = 'left'; g.fillStyle = CORE;   // if the link is lost on the way, these two lines are all that is left
+    if (o.ask) { fit(o.ask, 700, 62 * u); g.fillText(o.ask, 56 * u, h - 176 * u); } const link = o.link || 'cesio.es/enciende'; fit(link, 700, 74 * u); g.fillText(link, 56 * u, h - 86 * u);
+    g.font = `400 ${22 * u}px ${FONT}`; g.fillStyle = DIM; g.fillText(o.credit || '© Catastro', 56 * u, h - 36 * u); return c;
   }
   root.NightPlan = NP;
 })(typeof window !== 'undefined' ? window : globalThis);
