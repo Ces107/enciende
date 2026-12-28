@@ -111,9 +111,10 @@
     for (let x = m; x; x &= x - 1) n++;
     return n;
   }
+  const KEPT = new WeakMap();
   function heard(t) {
-    if (!t.snd) t.snd = [...t.keys, ...t.part].map((x) => { const w = x.replace(/ /g, ''); return [sound(x), w, letters(w)]; });
-    return t.snd;
+    if (!KEPT.has(t)) KEPT.set(t, [...t.keys, ...t.part].map((x) => { const w = x.replace(/ /g, ''); return [sound(x), w, letters(w)]; }));
+    return KEPT.get(t);
   }
   function wrong(c, x, max) {
     const d = far(c, x, max), begin = c.length > 5 && x.length > c.length ? far(c, x.slice(0, c.length), max) : 99;

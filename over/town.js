@@ -173,7 +173,7 @@
 
   // ---------- sending: what house it is, the picture, and out
   const link = d => HERE + slug + '/?de=wa#' + (place === T[0] ? '' : `lugar=${place.slice(T[0].length + 1)}&`) + `casa=${last}&d=${d}`, message = d => `He encendido la luz de ${WORDS[d][2]} en ${name}. ¿Enciendes la tuya?`;
-  send.onclick = () => {
+  const sentOnce = new Set(); send.onclick = () => {
     let d = keep.get('d', 1), file = null, job = 0; const pic = el('div', { id: 'pic' }), which = el('div', { className: 'which' }), go = el('button', { className: 'plate', textContent: 'Enviar' }), rest_ = el('div', { className: 'links' }); which.setAttribute('role', 'radiogroup'); which.setAttribute('aria-label', '¿Qué casa es?');
     const draw = () => {
       const me = ++job; file = null; for (const b of which.children) { b.setAttribute('aria-checked', +b.value === d); } const c = NIP.card(P, { lit, house: last, words: WORDS[d][1], ask: '¿Enciendes la tuya?', sign: name, under: place === T[0] ? '' : T[1], link: 'cesio.es/enciende/' + (slug.length < 26 ? slug : ''), credit: '© ' + register(T[0].slice(0, 2)) + ', IGN' }); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name} de noche con una casa encendida`);
@@ -181,12 +181,13 @@
     };
     for (const k of ORDER) { const b = el('button', { textContent: WORDS[k][0], value: k, onclick: () => { d = k; keep.set('d', d); draw(); } }); b.setAttribute('role', 'radio'); which.append(b); }
     const words = () => `${message(d)} ${link(d)}`; go.onclick = async () => {
-      const both = !IPHONE && file && navigator.canShare && navigator.canShare({ files: [file] }); if (navigator.share && (both || IPHONE || matchMedia('(pointer:coarse)').matches)) { try { await navigator.share(both ? { files: [file], text: words() } : { text: words() }); tell('share'); } catch (e) { if (e.name !== 'AbortError') { away(); } } } else { away(); }
+      const both = !IPHONE && file && navigator.canShare && navigator.canShare({ files: [file] }); if (navigator.share && (both || IPHONE || matchMedia('(pointer:coarse)').matches)) { try { await navigator.share(both ? { files: [file], text: words() } : { text: words() }); tell('share'); gone(); } catch (e) { if (e.name !== 'AbortError') { away(); } } } else { away(); }
     };
-    const away = () => { tell('share'); window.open('https://wa.me/?text=' + encodeURIComponent(words()), '_blank', 'noopener'); };
-    rest_.append(el('button', { textContent: 'Copiar el enlace', onclick: e => { const b = e.currentTarget; navigator.clipboard.writeText(words()).then(() => { b.textContent = 'Copiado'; tell('share'); }, () => { b.textContent = link(d); }); } }), el('button', { textContent: 'Guardar la imagen', onclick: () => { if (file) { const u = URL.createObjectURL(file); el('a', { href: u, download: file.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 9000); } } }), el('button', { textContent: 'Imprimir para la pared', onclick: async e => {   // the sheet of paper: pared.js comes only when somebody wants it
+    const away = () => { tell('share'); gone(); window.open('https://wa.me/?text=' + encodeURIComponent(words()), '_blank', 'noopener'); };
+    rest_.append(el('button', { textContent: 'Copiar el enlace', onclick: e => { const b = e.currentTarget; navigator.clipboard.writeText(words()).then(() => { b.textContent = 'Copiado'; tell('share'); gone(); }, () => { b.textContent = link(d); }); } }), el('button', { textContent: 'Guardar la imagen', onclick: () => { if (file) { const u = URL.createObjectURL(file); el('a', { href: u, download: file.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 9000); } } }), el('button', { textContent: 'Imprimir para la pared', onclick: async e => {   // the sheet of paper: pared.js comes only when somebody wants it
       const b = e.currentTarget; try { await (window.Pared || new Promise((yes, no) => { const j = el('script', { src: '../pared.js', onload: yes, onerror: no }); D.head.append(j); })); Pared.open({ P, mine: mine.includes(last) ? mine : mine.concat(last), last, sign: name, under: place === T[0] ? '' : T[1], line: WORDS[d][1], slug, sheet, tell }); } catch (x) { b.textContent = 'Ahora no se puede. Prueba otra vez'; }
     } }));
+    const paper = [...rest_.children].pop(), key = place + ' ' + last, gone = () => { sentOnce.add(key); paper.hidden = false; }; paper.hidden = !sentOnce.has(key);   // the paper only after sending: before, it takes the eye away
     sheet('¿Qué casa es?', pic, which, go, rest_); draw();
   };
 
