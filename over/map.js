@@ -122,7 +122,8 @@
   let tag = null; const clear = () => { if (tag) { tag.off(); tag = null; } hot = spot = null; };
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - C.x) / C.k, (e.clientY - r.top - C.y) / C.k]; };
   function provAt(x, y) {   // inside its borders; a small one in the sea, by its name too; otherwise the nearest within 24 pixels
-    for (const P of provs.values()) { if (inside(P, x, y)) { return P; } } for (const P of ALONE) { const t = P.t[0], q = 1 / C.k; if (x > t.x - 20 * q && x < t.x + 68 * q && Math.abs(y - t.y) < 22 * q) { return P; } }
+    for (const P of provs.values()) { if (inside(P, x, y)) { return P; } }
+    const q = 1 / C.k, near = P => Math.abs(y - P.t[0].y), names = [...ALONE].filter(P => x > P.t[0].x - 20 * q && x < P.t[0].x + 68 * q && near(P) < 22 * q).sort((a, b) => near(a) - near(b)); if (names.length) { return names[0]; }   // Ceuta and Melilla: 16 points apart on a phone
     let best = 24 / C.k, w = null; for (const t of T) { const d = Math.hypot(t.x - x, t.y - y); if (d < best) { best = d; w = provs.get(t.p); } } return w;
   }
   function townAt(x, y, px) { let best = px / C.k, w = null; for (const t of T) { const d = Math.hypot(t.x - x, t.y - y); if (d < best) { best = d; w = t; } } return w; }

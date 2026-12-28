@@ -19,7 +19,7 @@ with sync_playwright() as p:
             B = [x.bounding_box() for x in g.query_selector_all('#doors > *')]; ok('both doors equal', abs(B[0]['width'] - B[1]['width']) < 1 and abs(B[0]['height'] - B[1]['height']) < 1 and B[0]['height'] >= 44, B)
             g.mouse.move(180, 300); g.mouse.down(); g.mouse.move(180, 60, steps=8); g.mouse.move(180, 20, steps=4); g.mouse.up(); g.wait_for_timeout(900); pic(g, 'away'); ok('the words are gone or free', g.evaluate("(() => { const t = document.getElementById('tag'), a = t.getBoundingClientRect(), s = document.getElementById('count').getBoundingClientRect(); return t.classList.contains('off') || a.top > s.bottom; })()"))
             g.click('text=Sí, enciendo otra casa'); g.wait_for_timeout(300); ok('the first door', 'Toca una casa' in low(g) and 'Buscar por la calle' in low(g), low(g)); pic(g, 'yes'); g.evaluate('page.touch(150)'); g.wait_for_timeout(900); ok('lit: what has been done', 'Ya son 15 casas con luz en Cudillero.' in low(g), low(g)); pic(g, 'done')
-            g.evaluate('page.touch(160)'); g.wait_for_timeout(900); ok('the second one', 'Os gana por' in low(g) or 'Ya son 16' in low(g), low(g)); pic(g, 'second')
+            g.evaluate('page.touch(160)'); g.wait_for_timeout(1800); ok('the second one', 'Os gana por' in low(g) or 'Ya son 16' in low(g), low(g)); pic(g, 'second')
         fine(g, n)
     # the first light of a village, and the messages
     g = page('cudillero', '#primera', n=0); g.wait_for_timeout(1200); ok('primera, dark', 'Enciende su primera casa' in low(g), low(g)); pic(g, 'primera1'); g.evaluate('page.touch(143)'); g.wait_for_timeout(900); ok('first', 'Cudillero ya no está a oscuras.' in low(g) and 'Otro pueblo a oscuras' in low(g), low(g)); pic(g, 'primera2')

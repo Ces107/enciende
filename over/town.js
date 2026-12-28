@@ -93,6 +93,7 @@
   let anim = []; function light(i, slow) {
     const a = { i, k: 0 }, t0 = performance.now(), ms = slow || 250; if (CALM) { lit[i] = 1; paint(); return; } anim.push(a);
     const f = now => { const t = Math.min(1, (now - t0) / ms); a.k = 1 - (1 - t) ** 3; if (t >= 1) { lit[i] = 1; anim = anim.filter(x => x !== a); } if (P && P.v && !moving) { P.light(cv, i, a.k); if (t >= 1) { shot = null; soon(); } } if (t < 1) { requestAnimationFrame(f); } }; requestAnimationFrame(f);
+    setTimeout(() => { if (anim.includes(a)) { lit[i] = 1; anim = anim.filter(x => x !== a); if (P && view) { shot = null; paint(); } } }, ms + 200);   // a browser that gives no frames (starting, saving battery) lights it all the same
   }
   let ac = null, quiet = keep.get('mudo', 0); const NOTES = [0, 4, 7, 9, 12, 16, 19]; let step = 0;
   function note() {   // one soft note for each house, going up; only after a finger has touched the page
