@@ -372,10 +372,10 @@ Contamos cantas veces se abre esta páxina, cantas se acende a luz dunha casa e 
 Comptem quantes vegades s’obre aquesta pàgina, quantes s’encén el llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un diari…). No sabem qui és cada persona. El nostre servidor fa servir la teva adreça d’internet durant un minut per aturar els programes automàtics i després l’esborra. Les empreses que allotgen aquesta pàgina (GitHub i Render) la poden desar en els seus registres de seguretat.
 Comptem quantes vegades s’obri esta pàgina, quantes s’encén la llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un periòdic…). No sabem qui és cada persona. El nostre servidor usa la teua adreça d’internet durant un minut per a parar els programes automàtics i després l’esborra. Les empreses que allotgen esta pàgina (GitHub i Render) la poden guardar en els seus registres de seguretat.
 
-Tu móvil recuerda qué día viniste. Si vuelves otro día, contamos que alguien ha vuelto y si han pasado días, semanas o meses. No sabemos quién.
-O teu móbil lembra que día viñeches. Se volves outro día, contamos que alguén volveu e se pasaron días, semanas ou meses. Non sabemos quen.
-El teu mòbil recorda quin dia vas venir. Si tornes un altre dia, comptem que algú ha tornat i si han passat dies, setmanes o mesos. No sabem qui.
-El teu mòbil recorda quin dia vas vindre. Si tornes un altre dia, comptem que algú ha tornat i si han passat dies, setmanes o mesos. No sabem qui.
+Tu móvil recuerda qué día viniste. Contamos si alguien viene por primera vez o vuelve, y si han pasado días, semanas o meses. No sabemos quién.
+O teu móbil lembra que día viñeches. Contamos se alguén vén por primeira vez ou volve, e se pasaron días, semanas ou meses. Non sabemos quen.
+El teu mòbil recorda quin dia vas venir. Comptem si algú ve per primera vegada o torna, i si han passat dies, setmanes o mesos. No sabem qui.
+El teu mòbil recorda quin dia vas vindre. Comptem si algú ve per primera vegada o torna, i si han passat dies, setmanes o mesos. No sabem qui.
 
 Cuáles has encendido tú y tus ajustes se guardan solo en este aparato.
 Os teus axustes e a lista de casas que iluminaches gárdanse só neste aparello.

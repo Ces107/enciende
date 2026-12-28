@@ -19,7 +19,7 @@
   })();
   const block = +(T[0].match(/\d+/) || [0])[0]; function tell(ev, how) { if (OURS) { return; } try { navigator.sendBeacon(API + '/v1/city/web', new Blob([JSON.stringify({ ev, city: 'enciende', block, src: SRC, how })], { type: 'text/plain' })); } catch (e) { /* not counted */ } }
   function again() {   // el día de la última visita se queda en este aparato; se cuenta solo cuánto hace, una vez
-    const day = Math.floor(Date.now() / 864e5), was = keep.get('dia', 0), n = day - was; if (n) { keep.set('dia', day); } if (was > 0 && n > 0) { tell('again', n < 2 ? 'd1' : n < 7 ? 'd2' : n < 30 ? 'd7' : 'd30'); }
+    const day = Math.floor(Date.now() / 864e5), was = keep.get('dia', 0), n = day - was; if (n) { keep.set('dia', day); } const how = !was ? 'd0' : n < 1 ? '' : n < 2 ? 'd1' : n < 7 ? 'd2' : n < 30 ? 'd7' : 'd30'; if (how && keep.get('dia', 0) === day) { tell('again', how); }
   }
 
   // ---------- the server. Without an answer the page says no number, lets people light, and sends it later
@@ -133,11 +133,20 @@
     const dark = !lit[i] && !anim.some(a => a.i === i); if (how !== 'board') { last = i; } note(); if (!mine.includes(i)) { mine.push(i); const m = keep.get('mias', {}); m[place] = mine.slice(-400); keep.set('mias', m); }
     if (dark) { put(place, i);   // the number goes up when the server has it, in told()
       light(i); if (navigator.vibrate && !quiet) { try { navigator.vibrate(8); } catch (e) { /* no matter */ } } } else { soon(); }
-    if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched === 1) { tell('play', how || (Find && (Find.on ? 'photo' : Find.via)) || 'finger'); mute.hidden = false; after(); }
+    if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched >= 3) { shelf(); } if (touched === 1) { tell('play', how || (Find && (Find.on ? 'photo' : Find.via)) || 'finger'); mute.hidden = false; after(); }
     if (!line && !playing) { hint(''); } if (FIRST) { out.textContent = 'Otro pueblo a oscuras'; out.href = UP + '#primera'; } if (Find) { Find.done(); } send.hidden = false; whole = null;
   }
   async function after() {   // the nearest village that is ahead: only true numbers, and only if it has lights. It is said from the second house on
     const r = await ask('/v1/lights').catch(() => null); if (r && nums && nums.mun) { const a = T[4].find(([id]) => r.lit[id] && r.lit[id][0] > Math.max(1, nums.mun[0])); ahead = a ? [a[1], r.lit[a[0]][0]] : null; }
+  }
+
+  // the book of all the villages, open at the page of this one: after the third house or after sending, once a visit. Nothing is seen while /pueblos/book-page.js has no address of the book
+  let shelved = false; async function shelf() {
+    if (shelved || FAR || D.body.classList.contains('playing')) { return; } shelved = true; try {
+      await new Promise((ok, no) => D.head.append(el('script', { src: '/pueblos/book-page.js', onload: ok, onerror: no }))); const t = { id: T[0], name: T[1], lat: P.lat, lon: P.lon }, o = { small: true, tell };
+      const a = await window.BookPage.card(t, o); if (!a) { return; } const b = innerHeight > 760 ? await window.BookPage.drowned(t, o) : null; while ($('sheet') || D.body.classList.contains('playing')) { await wait(400); }
+      if (b) { b.style.cssText = 'text-align:left;padding:11px 0;width:fit-content'; } const d = el('div', { id: 'libro' }, a, b); d.style.cssText = 'margin-top:12px;color:#fff2d9'; links.before(d); if (P && view && !F.size) { fly({ x: view.x, y: view.y - (d.offsetHeight + 12) / 2 * dpr / view.z, z: view.z }, CALM ? 0 : 400); }   // the plan goes up as much, so that no light is covered
+    } catch (e) { /* the page is as it was */ }
   }
 
   // ---------- fingers, mouse, keys
@@ -207,7 +216,7 @@
   const HOUSES = '<p>Cada edificio es uno real, dibujado con su forma y sus plantas: © Dirección General del Catastro, © Bizkaiko Foru Aldundia, © Gipuzkoako Foru Aldundia (CC BY-SA 4.0), © Arabako Foru Aldundia, Gobierno de Navarra. Los tejados y las ventanas son inventados.</p><p>Calles, números, relieve y foto aérea: CC BY 4.0 scne.es, Instituto Geográfico Nacional. Tu navegador se los pide a ese instituto.</p><p>Si buscas tu casa por la calle, esa calle se pregunta al Instituto Geográfico Nacional. A nosotros no nos llega la calle: solo contamos si la casa se encontró por la calle, en la foto o con el dedo.</p>';
   const HOUSES_FAR = '<p>Los edificios: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Microsoft, <a href="https://creativecommons.org/licenses/by/4.0/">Google Open Buildings</a>, <a href="https://creativecommons.org/licenses/by/4.0/">Esri Community Maps contributors</a>, TomTom · Overture Maps Foundation · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Muchos los ha encontrado un programa en fotos aéreas: puede faltar alguna casa. Los tejados y las ventanas son inventados. Los nombres de los pueblos: GeoNames (CC BY 4.0). Los nombres de iglesias, plazas y escuelas: Copyright 2024 Foursquare Labs, Inc. All rights reserved (Apache 2.0).</p>';
   function credits() {
-    sheet('Datos y privacidad', el('div', { className: 'text', innerHTML: `${FAR ? HOUSES_FAR : HOUSES}<p>Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.</p><p>Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.</p><p>Tu móvil recuerda qué día viniste. Si vuelves otro día, contamos que alguien ha vuelto y si han pasado días, semanas o meses. No sabemos quién.</p><p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato.</p><p>Una vez encendida, la luz ya no se apaga.</p><p>Hecho por Cesio, en Valencia. <a href="mailto:hello@cesio.dev">hello@cesio.dev</a></p>${FAR ? '' : `<p><a href="/pueblos/${slug}/">${el('i', { textContent: T[1] }).innerHTML}, casa a casa desde 1900</a></p>`}` }));
+    sheet('Datos y privacidad', el('div', { className: 'text', innerHTML: `${FAR ? HOUSES_FAR : HOUSES}<p>Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.</p><p>Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.</p><p>Tu móvil recuerda qué día viniste. Contamos si alguien viene por primera vez o vuelve, y si han pasado días, semanas o meses. No sabemos quién.</p><p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato.</p><p>Una vez encendida, la luz ya no se apaga.</p><p>Hecho por Cesio, en Valencia. <a href="mailto:hello@cesio.dev">hello@cesio.dev</a></p>${FAR ? '' : `<p><a href="/pueblos/${slug}/">${el('i', { textContent: T[1] }).innerHTML}, casa a casa desde 1900</a></p>`}` }));
   }
   async function villages() {
     const box = el('ul', { className: 'list' }), s = sheet('Las aldeas de ' + T[1], box), plain = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); let L; try { L = (await fetch(NIP.base + 'villages.json').then(r => r.json()))[T[0]] || []; } catch (e) { box.replaceWith(el('p', { textContent: 'No se ha podido abrir la lista. Prueba otra vez.' })); return; }
@@ -232,7 +241,7 @@
     rest_.append(el('button', { textContent: 'Copiar el enlace', onclick: e => { const b = e.currentTarget; navigator.clipboard.writeText(words()).then(() => { b.textContent = 'Copiado'; tell('share'); gone(); }, () => { b.textContent = link(d); }); } }), el('button', { textContent: 'Guardar la imagen', onclick: () => { if (file) { const u = URL.createObjectURL(file); el('a', { href: u, download: file.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 9000); } } }), el('button', { textContent: 'Imprimir para la pared', onclick: async e => {   // the sheet of paper: pared.js comes only when somebody wants it
       const b = e.currentTarget; try { await (window.Pared || new Promise((yes, no) => { const j = el('script', { src: '../pared.js', onload: yes, onerror: no }); D.head.append(j); })); Pared.open({ P, mine: mine.includes(last) ? mine : mine.concat(last), last, sign: name, under: place === T[0] ? '' : T[1], line: WORDS[d][1], slug, sheet, tell }); } catch (x) { b.textContent = 'Ahora no se puede. Prueba otra vez'; }
     } }));
-    const paper = [...rest_.children].pop(), key = place + ' ' + last, gone = () => { sentOnce.add(key); paper.hidden = FAR; }; paper.hidden = FAR || !sentOnce.has(key);   // the paper only after sending: before, it takes the eye away
+    const paper = [...rest_.children].pop(), key = place + ' ' + last, gone = () => { sentOnce.add(key); paper.hidden = FAR; shelf(); }; paper.hidden = FAR || !sentOnce.has(key);   // the paper only after sending: before, it takes the eye away
     sheet('¿Qué casa es?', pic, which, go, rest_); draw();
   };
 

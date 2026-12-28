@@ -158,7 +158,14 @@
     for (const h of fresh) {
       if (me !== turn) { return; } const s = { h, t: performance.now() + (shown.length && !fast ? LONG : 0) }; shown.push(s); paint(); if (fast) { s.t = 0; continue; } if (shown.length > 1) { await pause(LONG); } if (skipAll) { fast = true; s.t = 0; continue; } for (const e of tags.values()) { e.classList.remove('on'); } const e = tag(h); if (put(e, h)) { e.classList.add('on'); } await pause(each); fast = skipAll;
     }
-    skip = null; if (me !== turn) { return; } totals(); low(); await wait(60); if (me !== turn) { return; } await go(500); placeAll(); fam.known = houses.map(h => h.id); before = fam.known.slice(); const by = [...new Set(houses.map(h => h.name))]; fam.text = `${plural(houses.length, 'casa', 'casas')}: ${by.slice(0, 3).join(', ')}${by.length > 3 ? ' y más' : ''}`; save();
+    skip = null; if (me !== turn) { return; } totals(); low(); await wait(60); if (me !== turn) { return; } await go(500); placeAll(); fam.known = houses.map(h => h.id); before = fam.known.slice(); const by = [...new Set(houses.map(h => h.name))]; fam.text = `${plural(houses.length, 'casa', 'casas')}: ${by.slice(0, 3).join(', ')}${by.length > 3 ? ' y más' : ''}`; save(); if (houses.length > 1) { shelf(); }
+  }
+  // the book of all the villages, open at the page of the village whose house this phone added last: with two houses on the map or after sending, once a visit. Nothing is seen while /pueblos/book-page.js has no address of the book
+  let shelved = false; async function shelf() {
+    const h = houses.find(x => x.id === fam.mine.at(-1)); if (shelved || !h) { return; } shelved = true; try {
+      await new Promise((ok, no) => D.head.append(el('script', { src: '/pueblos/book-page.js', onload: ok, onerror: no }))); const a = await window.BookPage.card((await getNames()).get(h.place.slice(0, 5)), { small: true, tell }); if (!a) { return; }
+      while ($('sheet') || skip) { await new Promise(r => setTimeout(r, 400)); } const d = el('div', { id: 'libro' }, a); d.style.cssText = 'margin-top:12px;color:#fff2d9'; links.before(d); await go(400); placeAll();
+    } catch (e) { /* the page is as it was */ }
   }
   const arrived = () => { if (!houses.length) { show(); } else if (!skip) { low(); } };   // the houses that were waiting are there now
   let skipAll = false; cv.addEventListener('click', e => {
@@ -173,9 +180,9 @@
       'Guardamos las casas cifradas, el día en que se añadió cada una y el último día en que alguien abrió el mapa. Si nadie lo abre en un año, se borra.', 'Este navegador recuerda el enlace para que puedas volver.', 'Mapa: © Instituto Geográfico Nacional, CC BY 4.0. Casas: Catastro y los registros de Navarra y del País Vasco.'].map(t => el('p', { textContent: t }))));
   }
   function send() {
-    const words = `Estoy juntando las casas de nuestra familia. Falta la tuya. ${HERE}?de=fam#${fam.s}`, out = () => { tell('share', 'fam'); window.open('https://wa.me/?text=' + encodeURIComponent(words), '_blank', 'noopener'); };
-    const copy = link('Copiar el enlace', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(words); b.textContent = 'Copiado'; tell('share', 'fam'); } catch (x) { b.textContent = `${HERE}?de=fam#${fam.s}`; } });
-    sheet('Pedir las que faltan', el('div', { className: 'text' }, el('p', { textContent: 'Envía este mensaje al grupo de la familia. Cada uno abre el enlace y añade su casa.' }), el('p', { textContent: '«Estoy juntando las casas de nuestra familia. Falta la tuya.»' }), el('p', { textContent: 'Quien tenga este enlace ve estas casas.' })), el('button', { className: 'plate', textContent: 'Enviar', onclick: async () => { if (navigator.share) { try { await navigator.share({ text: words }); tell('share', 'fam'); } catch (e) { if (e.name !== 'AbortError') { out(); } } } else { out(); } } }), el('div', { className: 'links' }, copy));
+    const words = `Estoy juntando las casas de nuestra familia. Falta la tuya. ${HERE}?de=fam#${fam.s}`, out = () => { tell('share', 'fam'); shelf(); window.open('https://wa.me/?text=' + encodeURIComponent(words), '_blank', 'noopener'); };
+    const copy = link('Copiar el enlace', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(words); b.textContent = 'Copiado'; tell('share', 'fam'); shelf(); } catch (x) { b.textContent = `${HERE}?de=fam#${fam.s}`; } });
+    sheet('Pedir las que faltan', el('div', { className: 'text' }, el('p', { textContent: 'Envía este mensaje al grupo de la familia. Cada uno abre el enlace y añade su casa.' }), el('p', { textContent: '«Estoy juntando las casas de nuestra familia. Falta la tuya.»' }), el('p', { textContent: 'Quien tenga este enlace ve estas casas.' })), el('button', { className: 'plate', textContent: 'Enviar', onclick: async () => { if (navigator.share) { try { await navigator.share({ text: words }); tell('share', 'fam'); shelf(); } catch (e) { if (e.name !== 'AbortError') { out(); } } } else { out(); } } }), el('div', { className: 'links' }, copy));
   }
   function search() {
     const hits = el('ul', { className: 'hits' }), i = el('input', { type: 'text', placeholder: 'Escribe tu pueblo', autocomplete: 'off', spellcheck: false, enterKeyHint: 'go' }); let n = 0; i.setAttribute('aria-label', 'Escribe tu pueblo');
