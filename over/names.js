@@ -54,7 +54,12 @@
     return out;
   }
   // the towns of another country: [id, name, region, lat, lon, houses that can be lit, houses, radius, people, other names]. Without a house there is nothing to light
-  const abroad = (j, cc) => j.t.filter((a) => a[5] > 0).map((a) => ({ id: a[0], cc, name: a[1], n: a[5], pop: a[8] || 0, lon: a[4], lat: a[3], prov: a[2] || '', main: '', slug: '', ...others(a[1], '', (a[9] || '').split('|')) }));
+  // same: { id: [the id to open, its name, its region] }, a second name of a town that is in the list
+  function abroad(j, cc) {
+    const two = {};
+    for (const v of Object.values(j.same || {})) if (Array.isArray(v) && v[1]) (two[v[0]] = two[v[0]] || []).push(v[1]);
+    return j.t.filter((a) => a[5] > 0).map((a) => ({ id: a[0], cc, name: a[1], n: a[5], pop: a[8] || 0, lon: a[4], lat: a[3], prov: a[2] || '', main: '', slug: '', ...others(a[1], '', [...(a[9] || '').split('|'), ...(two[a[0]] || [])]) }));
+  }
 
   // ---------------- the same letters ----------------
   function how(x, k) {
@@ -111,9 +116,11 @@
     for (let x = m; x; x &= x - 1) n++;
     return n;
   }
+  // without the little words, that people leave out: villafranca bierzo, san vicente barquera
+  const bare = (k) => k.replace(/ (?:de|del|la|el|los|las|do|da|dos|das|y|i|e|en|d|sa)(?= )/g, '').replace(/ /g, '');
   const KEPT = new WeakMap();
   function heard(t) {
-    if (!KEPT.has(t)) KEPT.set(t, [...t.keys, ...t.part].map((x) => { const w = x.replace(/ /g, ''); return [sound(x), w, letters(w)]; }));
+    if (!KEPT.has(t)) KEPT.set(t, [...t.keys, ...t.part].map((x) => { const w = x.replace(/ /g, ''); return [sound(x), w, letters(w), bare(x)]; }));
     return KEPT.get(t);
   }
   function wrong(c, x, max) {
@@ -123,20 +130,22 @@
   // they wrote more than the list has: Zahara de la Sierra, for Zahara
   const longer = (k, x, t) => x.length > 3 && !t.of && k.replace(/ /g, '').startsWith(x) && k.startsWith(x.slice(0, 4)) && t.keys.some((y) => k.startsWith(y + ' '));
   // how unlike the written name `w` { k, c, s, has, max } one name [sound, letters together, which letters] of a place is
-  function unlike(w, [y, x, m], t) {
+  function unlike(w, [y, x, m, b], t) {
     if (y === w.s) return 0;
     let r = longer(w.k, x, t) ? 2.5 : 9;
     if (w.s.length > 3 && y.startsWith(w.s)) r = 1;
+    if (w.max && r > 1 && w.b.length > 7 && (b !== x || w.b !== w.c) && Math.abs(b.length - w.b.length) <= w.max) r = Math.min(r, 1.1 + far(w.b, b, w.max));
     if (w.max && r > 1 && x.length >= w.c.length - w.max && bits(w.has & ~m) <= w.max) r = Math.min(r, wrong(w.c, x, w.max));
     return r;
   }
   function alike(l, k0) {
-    const k = k0.replace(ART, ''), c = k.replace(/ /g, ''), w = { k, c, s: sound(k), has: letters(c), max: [5, 9].filter((n) => c.length >= n).length }, out = [];
+    const k = k0.replace(ART, ''), c = k.replace(/ /g, ''), w = { k, c, s: sound(k), b: bare(k), has: letters(c), max: [5, 9].filter((n) => c.length >= n).length }, out = [];
     for (const t of l) {
       const r = Math.min(9, ...heard(t).map((x) => unlike(w, x, t)));
       if (r < 9) out.push([r, r + (t.of ? 0.5 : 0), t]);
     }
-    return out;
+    // one of them is nearly what they wrote: those that only begin like it are noise
+    return out.some((r) => r[0] < 2.5) ? out.filter((r) => r[0] < 2.5) : out;
   }
   // nothing is like it: the three most alike, never an empty answer
   function nearest(l, k0) {
@@ -190,7 +199,7 @@
       if (!rows.length) return nearest(l, k).map((r) => ({ ...r[2], near: true }));
     }
     // only villages have that name: a council that sounds the same is offered too (yanes, Llanes)
-    if (k.length > 3 && !where && !rows.some((r) => !r[2].of && r[0] < 1)) { const s = sound(k); rows.push(...l.filter((t) => heard(t).some((x) => x[0] === s) && !rows.some((r) => r[2] === t)).map((t) => [0.6, 0, t])); }
+    if (k.length > 3 && !where && !rows.some((r) => !r[2].of && r[0] < 0.3)) { const s = sound(k); rows.push(...l.filter((t) => heard(t).some((x) => x[0] === s) && !rows.some((r) => r[2] === t)).map((t) => [0.6, 0, t])); }
     return rows.sort(best).slice(0, 8).map((r) => r[2]);
   }
 

@@ -9,7 +9,7 @@
   const es = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' }), wait = ms => new Promise(r => setTimeout(r, ms)), el = (t, a, ...k) => { const e = Object.assign(D.createElement(t), a); e.append(...k.filter(x => x !== null && x !== undefined && x !== '')); return e; };
   const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem('enciende:' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('enciende:' + k, JSON.stringify(v)); } catch (e) { /* closed store: only this visit */ } } };
   let API = 'https://gamekit-api.onrender.com'; if (LOCAL) { try { if (Q.get('api')) { sessionStorage.setItem('enciende:api', Q.get('api')); } API = sessionStorage.getItem('enciende:api') || API; } catch (e) { API = Q.get('api') || API; } NIP.base = '/pueblos/pack/'; }
-  if (T.pack) { NIP.bases[T[0].slice(0, 2)] = T.pack; }
+  const FAR = !!T.pack; if (FAR) { NIP.bases[T[0].slice(0, 2)] = T.pack; }   // a place of another country (lugar/index.html): its houses are others', and the IGN has no streets there
 
   // ---------- who comes: one word, never the address (the same piece in all the pages)
   const OURS = (() => { try { const q = Q.get('nosotros'); if (q !== null) { localStorage.setItem('adivina:nosotros', q === '0' ? '0' : '1'); } return location.hostname !== 'cesio.es' || localStorage.getItem('adivina:nosotros') === '1'; } catch (e) { return location.hostname !== 'cesio.es'; } })();
@@ -39,6 +39,7 @@
   // ---------- the words
   const WORDS = [['Sin decir nada', '', 'una casa'], ['La casa de mis abuelos', 'La casa de mis abuelos', 'la casa de mis abuelos'], ['Mi casa', 'Mi casa', 'mi casa'], ['Donde nací', 'La casa donde nací', 'la casa donde nací'], ['La casa de mis padres', 'La casa de mis padres', 'la casa de mis padres'], ['Donde veraneaba', 'La casa donde veraneaba', 'la casa donde veraneaba']], ORDER = [1, 2, 3, 4, 5, 0];
   const month = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '), day = s => { const [, m, d] = s.split('-').map(Number); return `${d} de ${month[m - 1]}`; };
+  const source = () => FAR ? '© OpenStreetMap contributors, Microsoft, Google, Esri, Overture Maps · ODbL' : '© ' + register(T[0].slice(0, 2)) + ', IGN';
   const register = c => ({ '01': 'Diputación Foral de Álava', '20': 'Diputación Foral de Gipuzkoa', '31': 'Gobierno de Navarra', '48': 'Diputación Foral de Bizkaia' })[c] || 'Catastro';
 
   // ---------- the page
@@ -47,9 +48,9 @@
   $('sign').after(el('p', { id: 'count', className: 'wait' })); $('top').append(mute); $('count').setAttribute('aria-live', 'polite');
   const say = el('p', { id: 'say' }), more = el('p', { hidden: true }), send = el('button', { id: 'send', className: 'plate', textContent: 'Enviar esta casa', hidden: true }), links = el('div', { className: 'links' }), tag = el('div', { id: 'tag' }), ways = el('div', { id: 'ways', hidden: true }), photo = el('canvas', { id: 'photo' }), low = el('div', { id: 'low' }, say, more, ways, send, links);
   D.body.prepend(cv, photo, el('i', { id: 'cross' }), tag); D.body.append(low);
-  const other = el('button', { textContent: 'Está en otra aldea', hidden: !T[3], onclick: () => villages() }), src = el('button', { className: 'src', textContent: '© ' + register(T[0].slice(0, 2)) + ', IGN', onclick: () => credits() });
+  const other = el('button', { textContent: 'Está en otra aldea', hidden: !T[3], onclick: () => villages() }), src = el('button', { className: 'src', textContent: source(), onclick: () => credits() });
   const game = el('a', { id: 'teselo', hidden: true, href: TESELO || '#', textContent: '¿Quieres encender más de cinco en cinco? Juega a Teselo' });
-  links.append(other, el('a', { href: LOCAL ? '../' : HERE, textContent: 'Otro pueblo' }), game, src);
+  links.append(other, el('a', { href: LOCAL ? '../' : HERE, textContent: 'Otro pueblo', hidden: FAR }), game, src);
 
   let Find = null, place = T[0], name = T[1], P = null, lit = new Uint8Array(0), mine = [], last = -1, nums = null, view = null, dpr = 1, given = null, turn = 0, touched = 0, still = false;
   const hash = () => Object.fromEntries(location.hash.slice(1).split('&').map(s => s.split('=')).filter(a => a[1]));
@@ -141,7 +142,7 @@
     P = q; mine = (keep.get('mias', {})[id] || []).filter(i => i < P.n); lit = new Uint8Array(P.n); for (const i of mine) { lit[i] = 1; } const guest = o.house >= 0 && o.house < P.n && P.can[o.house];
     const r = await Promise.race([lights, wait(guest ? 900 : 700)]); await Promise.race([font, wait(300)]); if (me !== turn) { return; } const put_ = a => { if (!a) { return; } const b = NIP.bits(a.bits, P.n); for (let i = 0; i < P.n; i++) { if (b[i] && !(given && given.dark && given.i === i)) { lit[i] = 1; } } told(a); };
     size(); if (guest) { given = { i: o.house, d: o.d, dark: true }; } if (r) { put_(r); } else { lights.then(a => { if (a && me === turn) { put_(a); soon(); } }); }
-    P.streets().then(() => { if (me === turn) { shot = null; if (!moving) { soon(); } } }).catch(() => null);
+    if (!FAR) P.streets().then(() => { if (me === turn) { shot = null; if (!moving) { soon(); } } }).catch(() => null);
     if (guest) { await arrive(me); } else { view = P.fit(cv.width, cv.height, pad()); shot = null; paint(); cv.classList.add('on'); start(); } setTimeout(flush, 1500);
   }
   function start() {
@@ -162,8 +163,10 @@
     const over = !!$('sheet'); shut(); if (!over) { back = D.activeElement; } const s = el('section', { id: 'sheet' }, el('header', {}, el('h2', { textContent: title }), el('button', { className: 'x', ariaLabel: 'Cerrar', innerHTML: svg('<path d="M5 5l14 14M19 5 5 19"/>'), onclick: () => history.back() })), ...kids); s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', title); D.body.append(s); if (!over) { history.pushState({ sheet: 1 }, ''); } s.querySelector('.x').focus({ preventScroll: true }); return s;
   }
   function shut() { const s = $('sheet'); if (s) { s.remove(); if (back) { back.focus({ preventScroll: true }); } } } addEventListener('popstate', shut); addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheet')) { history.back(); } });
+  const HOUSES = '<p>Cada edificio es uno real, dibujado con su forma y sus plantas: © Dirección General del Catastro, © Bizkaiko Foru Aldundia, © Gipuzkoako Foru Aldundia (CC BY-SA 4.0), © Arabako Foru Aldundia, Gobierno de Navarra. Los tejados y las ventanas son inventados.</p><p>Calles, números, relieve y foto aérea: CC BY 4.0 scne.es, Instituto Geográfico Nacional. Tu navegador se los pide a ese instituto.</p><p>Si buscas tu casa por la calle, esa calle se pregunta al Instituto Geográfico Nacional. A nosotros no nos llega la calle: solo contamos si la casa se encontró por la calle, en la foto o con el dedo.</p>';
+  const HOUSES_FAR = '<p>Los edificios: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Microsoft, <a href="https://creativecommons.org/licenses/by/4.0/">Google Open Buildings</a>, <a href="https://creativecommons.org/licenses/by/4.0/">Esri Community Maps contributors</a> · Overture Maps Foundation · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Muchos los ha encontrado un programa en fotos aéreas: puede faltar alguna casa. Los tejados y las ventanas son inventados. Los nombres de los pueblos: GeoNames (CC BY 4.0).</p>';
   function credits() {
-    sheet('Datos y privacidad', el('div', { className: 'text', innerHTML: `<p>Cada edificio es uno real, dibujado con su forma y sus plantas: © Dirección General del Catastro, © Bizkaiko Foru Aldundia, © Gipuzkoako Foru Aldundia (CC BY-SA 4.0), © Arabako Foru Aldundia, Gobierno de Navarra. Los tejados y las ventanas son inventados.</p><p>Calles, números, relieve y foto aérea: CC BY 4.0 scne.es, Instituto Geográfico Nacional. Tu navegador se los pide a ese instituto.</p><p>Si buscas tu casa por la calle, esa calle se pregunta al Instituto Geográfico Nacional. A nosotros no nos llega la calle: solo contamos si la casa se encontró por la calle, en la foto o con el dedo.</p><p>Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.</p><p>Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.</p><p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato.</p><p>Una vez encendida, la luz ya no se apaga.</p><p><a href="/pueblos/${slug}/">${el('i', { textContent: T[1] }).innerHTML}, casa a casa desde 1900</a></p>` }));
+    sheet('Datos y privacidad', el('div', { className: 'text', innerHTML: `${FAR ? HOUSES_FAR : HOUSES}<p>Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.</p><p>Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.</p><p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato.</p><p>Una vez encendida, la luz ya no se apaga.</p>${FAR ? '' : `<p><a href="/pueblos/${slug}/">${el('i', { textContent: T[1] }).innerHTML}, casa a casa desde 1900</a></p>`}` }));
   }
   async function villages() {
     const box = el('ul', { className: 'list' }), s = sheet('Las aldeas de ' + T[1], box), plain = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); let L; try { L = (await fetch(NIP.base + 'villages.json').then(r => r.json()))[T[0]] || []; } catch (e) { box.replaceWith(el('p', { textContent: 'No se ha podido abrir la lista. Prueba otra vez.' })); return; }
@@ -172,11 +175,11 @@
   }
 
   // ---------- sending: what house it is, the picture, and out
-  const link = d => HERE + slug + '/?de=wa#' + (place === T[0] ? '' : `lugar=${place.slice(T[0].length + 1)}&`) + `casa=${last}&d=${d}`, message = d => `He encendido la luz de ${WORDS[d][2]} en ${name}. ¿Enciendes la tuya?`;
+  const link = d => HERE + slug + '/?de=wa#' + (FAR ? T[0] + '&' : place === T[0] ? '' : `lugar=${place.slice(T[0].length + 1)}&`) + `casa=${last}&d=${d}`, message = d => `He encendido la luz de ${WORDS[d][2]} en ${name}. ¿Enciendes la tuya?`;
   const sentOnce = new Set(); send.onclick = () => {
     let d = keep.get('d', 1), file = null, job = 0; const pic = el('div', { id: 'pic' }), which = el('div', { className: 'which' }), go = el('button', { className: 'plate', textContent: 'Enviar' }), rest_ = el('div', { className: 'links' }); which.setAttribute('role', 'radiogroup'); which.setAttribute('aria-label', '¿Qué casa es?');
     const draw = () => {
-      const me = ++job; file = null; for (const b of which.children) { b.setAttribute('aria-checked', +b.value === d); } const c = NIP.card(P, { lit, house: last, words: WORDS[d][1], ask: '¿Enciendes la tuya?', sign: name, under: place === T[0] ? '' : T[1], link: 'cesio.es/enciende/' + (slug.length < 26 ? slug : ''), credit: '© ' + register(T[0].slice(0, 2)) + ', IGN' }); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name} de noche con una casa encendida`);
+      const me = ++job; file = null; for (const b of which.children) { b.setAttribute('aria-checked', +b.value === d); } const c = NIP.card(P, { lit, house: last, words: WORDS[d][1], ask: '¿Enciendes la tuya?', sign: name, under: place === T[0] ? '' : T[1], link: 'cesio.es/enciende/' + (slug.length < 26 && !FAR ? slug : ''), credit: source() }); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name} de noche con una casa encendida`);
       const r = pic.getBoundingClientRect(), k = Math.min((r.width || 320) / c.width, (r.height || 280) / c.height); c.style.width = c.width * k + 'px'; c.style.height = c.height * k + 'px'; pic.replaceChildren(c); c.toBlob(b => { if (b && me === job) { file = new File([b], slug + '.jpg', { type: 'image/jpeg' }); } }, 'image/jpeg', .9);
     };
     for (const k of ORDER) { const b = el('button', { textContent: WORDS[k][0], value: k, onclick: () => { d = k; keep.set('d', d); draw(); } }); b.setAttribute('role', 'radio'); which.append(b); }
@@ -187,7 +190,7 @@
     rest_.append(el('button', { textContent: 'Copiar el enlace', onclick: e => { const b = e.currentTarget; navigator.clipboard.writeText(words()).then(() => { b.textContent = 'Copiado'; tell('share'); gone(); }, () => { b.textContent = link(d); }); } }), el('button', { textContent: 'Guardar la imagen', onclick: () => { if (file) { const u = URL.createObjectURL(file); el('a', { href: u, download: file.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 9000); } } }), el('button', { textContent: 'Imprimir para la pared', onclick: async e => {   // the sheet of paper: pared.js comes only when somebody wants it
       const b = e.currentTarget; try { await (window.Pared || new Promise((yes, no) => { const j = el('script', { src: '../pared.js', onload: yes, onerror: no }); D.head.append(j); })); Pared.open({ P, mine: mine.includes(last) ? mine : mine.concat(last), last, sign: name, under: place === T[0] ? '' : T[1], line: WORDS[d][1], slug, sheet, tell }); } catch (x) { b.textContent = 'Ahora no se puede. Prueba otra vez'; }
     } }));
-    const paper = [...rest_.children].pop(), key = place + ' ' + last, gone = () => { sentOnce.add(key); paper.hidden = false; }; paper.hidden = !sentOnce.has(key);   // the paper only after sending: before, it takes the eye away
+    const paper = [...rest_.children].pop(), key = place + ' ' + last, gone = () => { sentOnce.add(key); paper.hidden = FAR; }; paper.hidden = FAR || !sentOnce.has(key);   // the paper only after sending: before, it takes the eye away
     sheet('¿Qué casa es?', pic, which, go, rest_); draw();
   };
 
