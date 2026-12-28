@@ -15,7 +15,7 @@
   const CAST = { coruna: 'a coruna', 'la coruna': 'a coruna', lerida: 'lleida', gerona: 'girona', orense: 'ourense', poyo: 'poio', villagarcia: 'vilagarcia', 'villagarcia de arosa': 'vilagarcia de arousa', rianjo: 'rianxo', arosa: 'arousa',
     mahon: 'mao', ibiza: 'eivissa', ciudadela: 'ciutadella', fuenterrabia: 'hondarribia', mondragon: 'arrasate', vergara: 'bergara', oyarzun: 'oiartzun', guetaria: 'getaria', guecho: 'getxo', baracaldo: 'barakaldo', santurce: 'santurtzi',
     guernica: 'gernika', lequeitio: 'lekeitio', 'san baudilio': 'sant boi' };
-  const SHORT = { sta: 'santa', sto: 'santo', sn: 'san', vva: 'villanueva', vvo: 'villanuevo', pto: 'puerto', cd: 'ciudad', gral: 'general', ntra: 'nuestra', sra: 'senora', fco: 'francisco', ma: 'maria', gpe: 'guadalupe' };
+  const SHORT = new Map(Object.entries({ sta: 'santa', sto: 'santo', sn: 'san', vva: 'villanueva', vvo: 'villanuevo', pto: 'puerto', cd: 'ciudad', gral: 'general', ntra: 'nuestra', sra: 'senora', fco: 'francisco', ma: 'maria', gpe: 'guadalupe' }));
   const LAND = { es: ['espana', 'spain'], mx: ['mexico', 'mejico'], ar: ['argentina'], co: ['colombia'], pe: ['peru'], ve: ['venezuela'], cl: ['chile'], ec: ['ecuador'], gt: ['guatemala'], cu: ['cuba'], bo: ['bolivia'], do: ['republica dominicana', 'dominicana'],
     hn: ['honduras'], py: ['paraguay'], sv: ['el salvador', 'salvador'], ni: ['nicaragua'], cr: ['costa rica'], pa: ['panama'], uy: ['uruguay'], pr: ['puerto rico'], br: ['brasil', 'brazil'], pt: ['portugal'], us: ['estados unidos', 'united states', 'usa'] };
 
@@ -30,8 +30,9 @@
     return [...out];
   }
   // an address never changes: `old` has those whose name did; the province is added when two are called the same
+  const near = (p) => slug(p.startsWith('Araba') ? p : p.split('/')[0]);
   function addresses(l, old) {
-    const n = new Map(), near = (p) => slug(/^Araba/.test(p) ? p : p.split('/')[0]);
+    const n = new Map();
     for (const t of l.filter((x) => !old[x.id])) { const k = slug(t.name); n.set(k, (n.get(k) || 0) + 1); }
     for (const t of l) { const k = slug(t.name); t.slug = old[t.id] || (n.get(k) > 1 ? k + '-' + near(t.prov) : k); }
     return l;
@@ -100,25 +101,38 @@
     return one[m] > max ? 99 : one[m];
   }
   // which letters a name has: most of them are put aside by this alone
-  function letters(w) { let m = 0; for (let i = 0; i < w.length; i++) m |= 1 << w.charCodeAt(i) % 31; return m; }
-  function bits(m) { let n = 0; for (let x = m; x; x &= x - 1) n++; return n; }
-  const heard = (t) => { if (!t.snd) t.snd = [...t.keys, ...t.part].map((x) => { const w = x.replace(/ /g, ''); return [sound(x), w, letters(w)]; }); return t.snd; };
+  function letters(w) {
+    let m = 0;
+    for (const x of w) m |= 1 << (x.codePointAt(0) % 31);
+    return m;
+  }
+  function bits(m) {
+    let n = 0;
+    for (let x = m; x; x &= x - 1) n++;
+    return n;
+  }
+  function heard(t) {
+    if (!t.snd) t.snd = [...t.keys, ...t.part].map((x) => { const w = x.replace(/ /g, ''); return [sound(x), w, letters(w)]; });
+    return t.snd;
+  }
   function wrong(c, x, max) {
     const d = far(c, x, max), begin = c.length > 5 && x.length > c.length ? far(c, x.slice(0, c.length), max) : 99;
     return Math.min(1 + d, 1.6 + begin);
   }
   // they wrote more than the list has: Zahara de la Sierra, for Zahara
   const longer = (k, x, t) => x.length > 3 && !t.of && k.replace(/ /g, '').startsWith(x) && k.startsWith(x.slice(0, 4)) && t.keys.some((y) => k.startsWith(y + ' '));
+  // how unlike the written name `w` { k, c, s, has, max } one name [sound, letters together, which letters] of a place is
+  function unlike(w, [y, x, m], t) {
+    if (y === w.s) return 0;
+    let r = longer(w.k, x, t) ? 2.5 : 9;
+    if (w.s.length > 3 && y.startsWith(w.s)) r = 1;
+    if (w.max && r > 1 && x.length >= w.c.length - w.max && bits(w.has & ~m) <= w.max) r = Math.min(r, wrong(w.c, x, w.max));
+    return r;
+  }
   function alike(l, k0) {
-    const k = k0.replace(ART, ''), s = sound(k), c = k.replace(/ /g, ''), has = letters(c), out = [];
-    const max = [5, 9].filter((n) => c.length >= n).length;
+    const k = k0.replace(ART, ''), c = k.replace(/ /g, ''), w = { k, c, s: sound(k), has: letters(c), max: [5, 9].filter((n) => c.length >= n).length }, out = [];
     for (const t of l) {
-      let r = 9;
-      for (const [y, x, m] of heard(t)) {
-        if (longer(k, x, t)) r = Math.min(r, 2.5);
-        if (y === s) r = 0; else if (s.length > 3 && y.startsWith(s)) r = Math.min(r, 1);
-        if (max && r > 1 && x.length >= c.length - max && bits(has & ~m) <= max) r = Math.min(r, wrong(c, x, max));
-      }
+      const r = Math.min(9, ...heard(t).map((x) => unlike(w, x, t)));
       if (r < 9) out.push([r, r + (t.of ? 0.5 : 0), t]);
     }
     return out;
@@ -140,12 +154,12 @@
 
   // ---------------- what was written ----------------
   const best = (a, b) => a[1] - b[1] || (b[2].pop || 0) - (a[2].pop || 0);
+  const long = (k) => { const w = k.split(' '); return w.map((x, i) => ((i < w.length - 1 && SHORT.get(x)) || x)).join(' '); };
   // -> [name, where]: 'Rozas, Las' 'Coruña (A)' are one name; 'Villanueva, Badajoz' and 'Villanueva (Badajoz)' are a name and a place
   function read(q0) {
-    const q = String(q0).slice(0, 90).replace(/^\s*(.+?)\s*[,(]\s*(?:el|la|los|las|els|les|lo|l|o|a|os|as|es|sa|ses)['’]?\s*\)?\s*$/i, '$1').replace(/(^|\s)(?:st|s)\.\s*(?=\S)/gi, '$1San ');
-    const m = q.match(/^([^,(]+)[,(]([^,)]+)\)?\s*$/), a = flat(m ? m[1] : q), b = m ? flat(m[2]) : '';
-    const long = (k) => { const w = k.split(' '); return w.map((x, i) => (i < w.length - 1 && Object.hasOwn(SHORT, x) ? SHORT[x] : x)).join(' '); };
-    return a ? [long(a), b] : [b, ''];
+    const q = String(q0).slice(0, 90).replace(/(^|\s)(?:st|s)\.\s?(?=\S)/gi, '$1San '), at = q.search(/[,(]/), a = flat(at < 0 ? q : q.slice(0, at)), b = at < 0 ? '' : flat(q.slice(at));
+    if (!a) return [b, ''];
+    return [long(a), ART.test(b + ' ') && !b.includes(' ') ? '' : b];
   }
   const inside = (t, where) => (' ' + flat(t.prov + ' ' + (t.ofName || ''))).includes(' ' + where);
   const landOf = (w) => Object.keys(LAND).find((cc) => LAND[cc].includes(w)) || '';
@@ -179,8 +193,9 @@
     return rows.sort(best).slice(0, 8).map((r) => r[2]);
   }
 
+  const under = (...l) => l.filter((x, i) => x && l.indexOf(x) === i).join(', '), clean = (x) => x.charAt(0).toUpperCase() + x.slice(1).replace(/\|/g, '/');
   function said(t, text) {
-    const k = read(text)[0], has = (x) => (' ' + flat(x)).includes(' ' + k), under = (...l) => l.filter((x, i) => x && l.indexOf(x) === i).join(', '), clean = (x) => x.charAt(0).toUpperCase() + x.slice(1).replace(/\|/g, '/');
+    const k = read(text)[0], has = (x) => (' ' + flat(x)).includes(' ' + k);
     if (t.of) return [clean(t.name), under(t.ofName, t.prov)];
     const other = t.near || has(t.name) ? '' : [t.main, ...t.alt].find((x) => x && has(x));
     return other ? [clean(other), under(clean(t.name), t.prov)] : [clean(t.name), t.prov];
@@ -193,13 +208,15 @@
       if (!kept.has(name)) { const p = make(); kept.set(name, p); p.catch(() => { kept.delete(name); }); }
       return kept.get(name);
     }
-    const list = (cc) => (!cc || cc === 'es' ? once('es', () => json('index.json').then(spain)) : once(cc, () => json(cc + '.json').then((j) => abroad(j, cc))));
-    const villages = () => once('villages', () => Promise.all([json('villages.json'), list()]).then(([j, l]) => hamlets(j, l)));
+    async function read1(cc) { const j = await json(cc === 'es' ? 'index.json' : cc + '.json'); return cc === 'es' ? spain(j) : abroad(j, cc); }
+    async function read2() { const [j, l] = await Promise.all([json('villages.json'), list()]); return hamlets(j, l); }
+    const list = (cc) => once(cc || 'es', () => read1(cc || 'es')), villages = () => once('villages', read2);
+    let ready = false;
     async function find(text, o) {
       const cc = (o && o.cc) || 'es', l = await list(cc), more = cc === 'es' && read(text)[0].length > 2;
-      if (more && o && o.first && !kept.has('ready')) { const r = search(l, [], text); if (r.length && !r[0].near) o.first(r); }
+      if (more && o && o.first && !ready) { const r = search(l, [], text); if (r.length && !r[0].near) o.first(r); }
       const small = more ? await villages().catch(() => []) : [];
-      if (small.length) kept.set('ready', true);
+      ready = ready || small.length > 0;
       return search(l, small, text);
     }
     return { list, villages, find };
