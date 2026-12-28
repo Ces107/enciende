@@ -1,5 +1,5 @@
 # The words of cesio.es/enciende/. Four lines each: Spanish (the key, as the code writes it), Galician, Catalan, Valencian. An empty line between. make.py writes gl.json, ca.json, va.json and says what is missing.
-# {x} the village, {de x} {en x} the same with its preposition (prep.js), {n} {m} {k} numbers, {d} a date «5 de enero», {casa} one of the six at the end of the message.
+# {x} the village, {de x} {en x} the same with its preposition, {el x} in the middle of a sentence (prep.js), {n} {m} {k} numbers, {d} a date «5 de enero», {casa} the five lines that begin «la casa…» and «mi casa»: outside Spanish they already carry their preposition; {calle} {otra} names of streets as the map writes them, without article.
 #= village page (town.js, make_pages.py)
 
 Toca tu casa
@@ -12,10 +12,65 @@ Agora toca a túa casa
 Ara toca casa teva
 Ara toca ta casa
 
-Toca la tuya
-Toca a túa
-Toca la teva
-Toca la teua
+Toca una casa
+Toca unha casa
+Toca una casa
+Toca una casa
+
+Ahora toca una casa
+Agora toca unha casa
+Ara toca una casa
+Ara toca una casa
+
+Enciende su primera casa
+Acende a súa primeira luz
+Encén-ne el primer llum
+Encén-ne la primera llum
+
+Toca una casa y enciéndela
+Toca unha casa e acende a súa luz
+Toca una casa i encén-ne el llum
+Toca una casa i encén-ne la llum
+
+Otro pueblo a oscuras
+Outro concello ás escuras
+Un altre poble a les fosques
+Un altre poble a fosques
+
+¿Conoces {x}?
+Coñeces {x}?
+Coneixes {el x}?
+Coneixes {el x}?
+
+Sí, enciendo otra casa
+Si, acendo alí outra luz
+Sí, hi encenc un altre llum
+Sí, hi encenc una altra llum
+
+Mi pueblo es otro
+Eu son doutro sitio
+El meu poble és un altre
+El meu poble és un altre
+
+{x} ya no está a oscuras.
+{x} xa non está ás escuras.
+{x} ja no està a les fosques.
+{x} ja no està a fosques.
+
+Ya hay una casa con luz en {x}.
+Xa hai unha casa iluminada {en x}.
+Ja hi ha una casa il·luminada {en x}.
+Ja hi ha una casa il·luminada {en x}.
+
+Ya son {n} casas con luz en {x}.
+Xa hai {n} casas iluminadas {en x}.
+Ja hi ha {n} cases il·luminades {en x}.
+Ja hi ha {n} cases il·luminades {en x}.
+
+{x} está entero encendido.
+{x} ten todas as casas iluminadas.
+{x} té totes les cases il·luminades.
+{x} té totes les cases il·luminades.
 
 está a oscuras
 está ás escuras
@@ -152,40 +207,65 @@ Sen mensaxe
 Sense missatge
 Sense missatge
 
-He encendido {casa} en {x}. ¿Enciendes la tuya?
-Acendín {casa} {en x}. Acendes a luz da túa?
-He encès {casa} {en x}. Encens el llum de la teva?
-He encés {casa} {en x}. Encens la llum de la teua?
+¿No es esta? Toca la buena.
+Non é esta? Toca a correcta.
+No és aquesta? Toca la correcta.
+No és esta? Toca la correcta.
 
-una casa
-a luz dunha casa
-el llum d’una casa
-la llum d’una casa
+He encendido la luz de {casa} en {x}.
+Acendín a luz {casa} {en x}.
+He encès el llum {casa} {en x}.
+He encés la llum {casa} {en x}.
 
-la casa de mis abuelos
-a luz da casa dos meus avós
-el llum de la casa dels meus avis
-la llum de la casa dels meus iaios
+He encendido una luz en {x}.
+Acendín unha luz {en x}.
+He encès un llum {en x}.
+He encés una llum {en x}.
+
+{x} estaba a oscuras y he encendido la primera luz.
+{x} estaba ás escuras e acendín a primeira luz.
+{x} estava a les fosques i hi he encès el primer llum.
+{x} estava a fosques i hi he encés la primera llum.
+
+Ábrelo: ¿es esta?
+Abre a ligazón: é esta a casa?
+Obre l’enllaç: és aquesta?
+Obri l’enllaç: és esta?
+
+¿Dónde está la tuya?
+Onde está a túa?
+On és la teva?
+On està la teua?
+
+¿Cuál es tu pueblo?
+Cal é a túa aldea?
+Quin és el teu poble?
+Quin és el teu poble?
+
+la casa de los abuelos
+da casa dos avós
+de la casa dels avis
+de la casa dels iaios
 
 mi casa
-a luz da miña casa
-el llum de casa meva
-la llum de ma casa
+da miña casa
+de casa meva
+de ma casa
 
 la casa donde nací
-a luz da casa onde nacín
-el llum de la casa on vaig néixer
-la llum de la casa on vaig nàixer
+da casa onde nacín
+de la casa on vaig néixer
+de la casa on vaig nàixer
 
 la casa de mis padres
-a luz da casa dos meus pais
-el llum de la casa dels meus pares
-la llum de la casa dels meus pares
+da casa dos meus pais
+de la casa dels meus pares
+de la casa dels meus pares
 
 la casa donde veraneaba
-a luz da casa onde veraneaba
-el llum de la casa on estiuejava
-la llum de la casa on estiuejava
+da casa onde veraneaba
+de la casa on estiuejava
+de la casa on estiuejava
 
 Enviar
 Enviar
@@ -207,16 +287,6 @@ Gardar a imaxe
 Desa la imatge
 Guardar la imatge
 
-Te lo manda quien ha encendido esta luz.
-Envíacho quen acendeu esta luz.
-T’ho envia qui ha encès aquest llum.
-T’ho envia qui ha encés esta llum.
-
-Quien te manda esto ha encendido esta casa.
-Quen che envía isto acendeu a luz desta casa.
-Qui t’envia això ha encès el llum d’aquesta casa.
-Qui t’envia açò ha encés la llum d’esta casa.
-
 ¿Quieres encender más de cinco en cinco? Juega a Teselo
 Queres acender máis luces, de cinco en cinco? Xoga a Teselo
 Vols encendre més llums, de cinc en cinc? Juga a Teselo
@@ -226,6 +296,16 @@ Para la pared
 Para a parede
 Per a la paret
 Per a la paret
+
+Imprimir para la pared
+Imprimir para colgar na parede
+Imprimeix per penjar a la paret
+Imprimir per a penjar en la paret
+
+Ahora no se puede. Prueba otra vez
+Non se puido abrir. Proba outra vez
+No s’ha pogut obrir. Torna-ho a provar
+No s’ha pogut obrir. Torna-ho a provar
 
 Poner el sonido
 Poñer o son
@@ -272,10 +352,10 @@ Rúas, números, relevo e foto aérea: CC BY 4.0 scne.es, Instituto Geográfico 
 Carrers, números, relleu i foto aèria: CC BY 4.0 scne.es, Instituto Geográfico Nacional. El teu navegador els demana a aquest institut.
 Carrers, números, relleu i foto aèria: CC BY 4.0 scne.es, Instituto Geográfico Nacional. El teu navegador els demana a eixe institut.
 
-Si buscas tu casa por la calle, la búsqueda la hace también ese instituto. A nosotros no nos llega la calle: solo contamos si la casa se encontró por la calle, en la foto o con el dedo.
-Se buscas a túa casa polo enderezo, a busca faina o Instituto Geográfico Nacional. A nós non nos chega o enderezo que escribes: só levamos a conta de como se atopou a casa: polo enderezo, na foto ou tocando o plano.
-Si busques casa teva per l’adreça, la cerca la fa l’Instituto Geográfico Nacional. A nosaltres no ens arriba l’adreça que escrius: només comptem de quina manera s’ha trobat la casa, per l’adreça, a la foto o tocant el plànol.
-Si busques ta casa per l’adreça, la busca la fa l’Instituto Geográfico Nacional. A nosaltres no ens arriba l’adreça que escrius: només comptem de quina manera s’ha trobat la casa, per l’adreça, en la foto o tocant el plànol.
+Si buscas tu casa por la calle, esa calle se pregunta al Instituto Geográfico Nacional. A nosotros no nos llega la calle: solo contamos si la casa se encontró por la calle, en la foto o con el dedo.
+Se buscas a túa casa polo enderezo, ese enderezo consúltase no Instituto Geográfico Nacional. A nós non nos chega: só levamos a conta de como se atopou a casa (polo enderezo, na foto ou tocando o plano).
+Si busques casa teva per l’adreça, aquesta adreça es consulta a l’Instituto Geográfico Nacional. A nosaltres no ens arriba: només comptem de quina manera s’ha trobat la casa (per l’adreça, a la foto o tocant el plànol).
+Si busques ta casa per l’adreça, eixa adreça es consulta a l’Instituto Geográfico Nacional. A nosaltres no ens arriba: només comptem de quina manera s’ha trobat la casa (per l’adreça, en la foto o tocant el plànol).
 
 Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.
 Cando acendes a luz dunha casa gardamos que casa é, o día e se a acendiches desde a páxina ou desde o xogo. Non gardamos quen es nin as palabras que envías coa casa.
@@ -286,6 +366,11 @@ Contamos cuántas veces se abre esta página, se enciende una casa y se envía, 
 Contamos cantas veces se abre esta páxina, cantas se acende a luz dunha casa e cantas se envía unha casa, e de onde vén a visita (WhatsApp, TikTok, un xornal…). Non sabemos quen é cada persoa. O teu enderezo de internet chéganos, como a calquera páxina, e usámolo para frear os programas automáticos.
 Comptem quantes vegades s’obre aquesta pàgina, quantes s’encén el llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un diari…). No sabem qui és cada persona. La teva adreça d’internet ens arriba, com a qualsevol pàgina, i la fem servir per aturar els programes automàtics.
 Comptem quantes vegades s’obri esta pàgina, quantes s’encén la llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un periòdic…). No sabem qui és cada persona. La teua adreça d’internet ens arriba, com a qualsevol pàgina, i la usem per a parar els programes automàtics.
+
+Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.
+Contamos cantas veces se abre esta páxina, cantas se acende a luz dunha casa e cantas se envía unha casa, e de onde vén a visita (WhatsApp, TikTok, un xornal…). Non sabemos quen é cada persoa. O noso servidor usa o teu enderezo de internet durante un minuto para frear os programas automáticos e despois bórrao. As empresas que aloxan esta páxina (GitHub e Render) poden gardalo nos seus rexistros de seguridade.
+Comptem quantes vegades s’obre aquesta pàgina, quantes s’encén el llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un diari…). No sabem qui és cada persona. El nostre servidor fa servir la teva adreça d’internet durant un minut per aturar els programes automàtics i després l’esborra. Les empreses que allotgen aquesta pàgina (GitHub i Render) la poden desar en els seus registres de seguretat.
+Comptem quantes vegades s’obri esta pàgina, quantes s’encén la llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un periòdic…). No sabem qui és cada persona. El nostre servidor usa la teua adreça d’internet durant un minut per a parar els programes automàtics i després l’esborra. Les empreses que allotgen esta pàgina (GitHub i Render) la poden guardar en els seus registres de seguretat.
 
 Cuáles has encendido tú y tus ajustes se guardan solo en este aparato.
 Os teus axustes e a lista de casas que iluminaches gárdanse só neste aparello.
@@ -354,20 +439,10 @@ Buscar
 Busca
 Buscar
 
-La calle y el número
-A rúa e o número
-El carrer i el número
-El carrer i el número
-
 ¿En qué calle está?
 En que rúa está?
 En quin carrer és?
 En quin carrer està?
-
-Escribe también el número.
-Escribe tamén o número.
-Escriu també el número.
-Escriu també el número.
 
 Esa casa no está en el plano. Búscala en la foto.
 Esa casa non está no plano. Búscaa na foto.
@@ -389,10 +464,40 @@ Cal é?
 Quina és?
 Quina és?
 
-Esa no aparece. ¿Es alguna de estas?
-Non atopamos ese enderezo. É algún destes?
-No trobem aquesta adreça. És alguna d’aquestes?
-No trobem eixa adreça. És alguna d’estes?
+Esta es {calle}
+É aquí: {calle}
+És aquí: {calle}
+És ací: {calle}
+
+Este es {calle}
+É aquí: {calle}
+És aquí: {calle}
+És ací: {calle}
+
+El número {n} no está en el plano.
+O número {n} non está no plano.
+El número {n} no surt al plànol.
+El número {n} no apareix en el plànol.
+
+No encuentro {calle}. ¿Es {otra}?
+Non atopo «{calle}». É «{otra}»?
+No trobo «{calle}». És «{otra}»?
+No trobe «{calle}». És «{otra}»?
+
+Sí, es esa
+Si, é esa
+Sí, és aquest
+Sí, és eixe
+
+Escribe la calle.
+Escribe o nome da rúa.
+Escriu el nom del carrer.
+Escriu el nom del carrer.
+
+La calle, y el número si lo sabes
+A rúa, e o número se o sabes
+El carrer, i el número si el saps
+El carrer, i el número si el saps
 
 ¿Es esta?
 É esta?
@@ -543,11 +648,6 @@ tots amb llum
 {n} cases il·luminades
 {n} cases il·luminades
 
-Cada punto es un municipio. Ahora no podemos saber cuáles tienen luz.
-Cada punto é un concello. Agora non podemos saber cales teñen algunha luz acesa.
-Cada punt és un municipi. Ara no podem saber quins tenen algun llum encès.
-Cada punt és un municipi. Ara no podem saber quins tenen alguna llum encesa.
-
 municipio con luz
 concello iluminado
 municipi il·luminat
@@ -578,15 +678,15 @@ Mapa {de x} de noite, cun punto por cada concello
 Mapa {de x} de nit, amb un punt per cada municipi
 Mapa {de x} de nit, amb un punt per cada municipi
 
-Cada punto es un municipio. Escribe el tuyo y enciende tu casa.
-Cada punto é un concello. Escribe o teu e acende a luz da túa casa.
-Cada punt és un municipi. Escriu el teu i encén el llum de casa teva.
-Cada punt és un municipi. Escriu el teu i encén la llum de ta casa.
+Un pueblo se enciende cuando alguien toca allí su casa. Escribe el tuyo.
+Un concello ilumínase cando alguén toca alí a súa casa. Escribe o teu.
+Un poble queda il·luminat quan algú hi toca casa seva. Escriu el teu.
+Un poble queda il·luminat quan algú hi toca sa casa. Escriu el teu.
 
-Un pueblo tiene luz desde que alguien enciende allí la primera casa.
-Un concello ten luz desde que alguén acende alí a luz da primeira casa.
-Un poble té llum des que algú hi encén el llum de la primera casa.
-Un poble té llum des que algú hi encén la llum de la primera casa.
+Un pueblo se enciende cuando alguien toca allí su casa. Ahora no podemos saber cuáles tienen luz.
+Un concello ilumínase cando alguén toca alí a súa casa. Agora non podemos saber cales teñen algunha luz acesa.
+Un poble queda il·luminat quan algú hi toca casa seva. Ara no podem saber quins tenen algun llum encès.
+Un poble queda il·luminat quan algú hi toca sa casa. Ara no podem saber quins tenen alguna llum encesa.
 
 El 5 de enero es la noche de Reyes. Ojalá no quede ningún pueblo a oscuras.
 O 5 de xaneiro é a noite de Reis. Oxalá non quede ningún concello ás escuras.
@@ -598,15 +698,40 @@ Nova luz acesa
 Nou llum encès
 Nova llum encesa
 
-¿Enciendes la tuya?
-Acendes a luz da túa?
-Encens el llum de la teva?
-Encens la llum de la teua?
+¿No tienes pueblo?
+Non tes aldea?
+No tens poble?
+No tens poble?
 
-Llévame a un pueblo a oscuras
-Lévame a un concello que estea ás escuras
-Porta’m a un poble que estigui a les fosques
-Porta’m a un poble que estiga a fosques
+Enciende uno que esté a oscuras
+Ilumina un concello que estea ás escuras
+Il·lumina’n un que estigui a les fosques
+Il·lumina’n un que estiga a fosques
+
+Podéis publicar este mapa citando cesio.es/enciende y el Instituto Geográfico Nacional.
+Podedes publicar este mapa citando cesio.es/enciende e o Instituto Geográfico Nacional.
+Podeu publicar aquest mapa citant cesio.es/enciende i l’Instituto Geográfico Nacional.
+Podeu publicar este mapa citant cesio.es/enciende i l’Instituto Geográfico Nacional.
+
+Hecho por Cesio, en Valencia.
+Feito por Cesio, en Valencia.
+Fet per Cesio, a València.
+Fet per Cesio, a València.
+
+Copiar el código para insertar el mapa
+Copiar o código para inserir o mapa
+Copia el codi per inserir el mapa
+Copiar el codi per a inserir el mapa
+
+Copiado. Pégalo en el artículo
+Copiado. Pégao no artigo
+Copiat. Enganxa’l a l’article
+Copiat. Apega’l en l’article
+
+Cuáles has encendido tú y tus ajustes se guardan solo en este aparato. El nombre del pueblo que escribes se busca en la propia página y no se envía.
+Os teus axustes e a lista de casas que iluminaches gárdanse só neste aparello. O nome da aldea ou do concello que escribes búscase na propia páxina e non se envía.
+La teva configuració i la llista de cases que has il·luminat es desen només en aquest aparell. El nom del poble que escrius es busca dins de la pàgina i no s’envia enlloc.
+La teua configuració i la llista de cases que has il·luminat es guarden només en este aparell. El nom del poble que escrius es busca dins de la pàgina i no s’envia enlloc.
 
 Llévame a un pueblo {de x} a oscuras
 Lévame a un concello {de x} que estea ás escuras
