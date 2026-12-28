@@ -9,7 +9,7 @@ mkdir -p "$look/site" "$look/tools"
 cd "$here/site"
 cp index.html map.js map.css spain.js icon.svg overpass.woff2 "$look/site/"
 cp -r provincia compartir "$look/site/"
-cp "$here/tools/look.mjs" "$here/tools/path_map.mjs" "$here/tools/serve_map.py" "$here/tools/lights_stub.mjs" "$look/tools/"
+cp "$here/tools/look.mjs" "$here/tools/path_map.mjs" "$here/tools/serve_map.py" "$here/tools/lights_stub.mjs" "$here/tools/live.mjs" "$look/tools/"
 cp "$job" "$look/run.sh"
 cd "$look"
 git add -A
