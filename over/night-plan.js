@@ -6,6 +6,7 @@
      P.draw(canvas, { lit, mine, at, pad, dpr, labels })     the whole picture, at canvas.width x canvas.height real pixels; dpr: how many real pixels a pixel of the page has (lines, letters)
         keep: true while the picture moves: the names stay the same ones, they are chosen again in the next draw without it
         at: { x, y, z } metres from the middle, real pixels a metre · or a house number, to look at it closely · nothing: the whole village inside pad { t, r, b, l }
+        clear: [top, bottom] real pixels where no name is written (something lies over them)
      P.light(canvas, house, k)             k 0…1: paints again only that house and what is around it (use it for the quarter of a second)
      P.pick(x, y, reach) -> house or -1    P.xy(house) -> [x, y]    P.fit(w, h, pad) and P.close(house, w, h, pad, dpr) -> { x, y, z }    P.near(house, k) -> the k nearest that can be lit, itself first
      P.streets() -> Promise: streets with their names, numbers, water, from the vector map of the IGN; draw again when it is ready. Without it, or without a network, the plan is complete all the same
@@ -112,7 +113,7 @@
   P.path = function (g, i, up) { const { X, Y, at } = this, { z, ox, oy } = this.v; for (let r = this.first[i]; r < this.first[i + 1]; r++) { let q = at[r]; g.moveTo(ox + X[q] * z, oy - Y[q] * z - up); for (q++; q < at[r + 1]; q++) { g.lineTo(ox + X[q] * z, oy - Y[q] * z - up); } g.closePath(); } };
 
   // from far: all the dark ones at once, in few strokes
-  const FAR = ['#2b343d', '#37434e', '#44525f'];
+  const FAR = ['#35414c', '#44525f', '#546471'];
   P.far = function (g, L, zc) {   // in lots of 250: one path with ten thousand outlines takes seconds
     const z = this.v.z, lots = (A, up) => { for (let q = 0; q < A.length; q += 250) { g.beginPath(); for (let k = q; k < Math.min(A.length, q + 250); k++) { this.path(g, A[k], up ? this.H[A[k]] * K * z : 0); } g.fill('evenodd'); } };
     g.fillStyle = '#151b20'; lots(L, false); const T = [[], [], [], []]; for (const i of L) { T[this.can[i] ? Math.floor(hash(i, 3) * 3) : 3].push(i); } T.forEach((A, t) => { g.fillStyle = t === 3 ? '#1b2127' : FAR[t]; lots(A, true); });
@@ -129,7 +130,7 @@
     return (this.half[i] = o);
   };
   P.house = function (g, i, zc) {
-    const { X, Y, at, hole } = this, { z, ox, oy, dpr } = this.v, up = this.H[i] * K * z, k = this.pow[i], can = this.can[i], mine = this.mine.has(i), t0 = hash(i, 3), c0 = can ? mix('#27303a', '#3a4651', t0) : '#191e23', warm = Math.min(1, k) * (zc < 3 ? 1 : .86);
+    const { X, Y, at, hole } = this, { z, ox, oy, dpr } = this.v, up = this.H[i] * K * z, k = this.pow[i], can = this.can[i], mine = this.mine.has(i), t0 = hash(i, 3), c0 = can ? mix('#2b3540', '#414e5a', t0) : '#191e23', warm = Math.min(1, k) * (zc < 3 ? 1 : .86);
     const wall = [mix(can ? '#161b20' : '#101417', '#4a3216', warm * .75), mix(can ? '#1d242a' : '#13171a', '#5d3f1b', warm * .75)], floors = Math.max(1, Math.round((this.H[i] - .5) / FLOOR)), win = zc > 2.4;
     for (let r = this.first[i]; r < this.first[i + 1]; r++) {
       if (hole[r]) { continue; }
@@ -168,8 +169,8 @@
   // the names, once a drawing: the same place when only a corner is painted again
   P.write = function (g, zc, rx, ry, rw, rh) {
     const v = this.v, { z, ox, oy, dpr, w, h } = v; if (!this.tags) {
-      const T = this.tags = [], pad = 5 * dpr; this.tagz = z; const free = (x, y, a, b) => { for (const t of T) { if (Math.abs(t.x - x) < t.a + a + pad && Math.abs(t.y - y) < t.b + b + pad) { return false; } } return true; };
-      const put = (s, x, y, rot, size, kind) => { g.font = `${kind === 'n' ? 500 : 600} ${size * dpr}px ${FONT}`; const m = g.measureText(s).width / 2, c = Math.abs(Math.cos(rot)), n = Math.abs(Math.sin(rot)), q = size * dpr * .55, a = m * c + q * n, b = m * n + q * c; if (x - a < 4 || x + a > w - 4 || y - b < 4 || y + b > h - 4 || !free(x, y, a, b)) { return false; } T.push({ s, x, y, rot, size, kind, a, b, wx: (x - ox) / z, wy: (oy - y) / z }); return true; };
+      const T = this.tags = [], pad = 5 * dpr; const clear = this.o.clear || [4, 4]; this.tagz = z; const free = (x, y, a, b) => { for (const t of T) { if (Math.abs(t.x - x) < t.a + a + pad && Math.abs(t.y - y) < t.b + b + pad) { return false; } } return true; };
+      const put = (s, x, y, rot, size, kind) => { g.font = `${kind === 'n' ? 500 : 600} ${size * dpr}px ${FONT}`; const m = g.measureText(s).width / 2, c = Math.abs(Math.cos(rot)), n = Math.abs(Math.sin(rot)), q = size * dpr * .55, a = m * c + q * n, b = m * n + q * c; if (x - a < 4 || x + a > w - 4 || y - b < clear[0] || y + b > h - clear[1] || !free(x, y, a, b)) { return false; } T.push({ s, x, y, rot, size, kind, a, b, wx: (x - ox) / z, wy: (oy - y) / z }); return true; };
       const main = m => m.church ? /^(iglesia|catedral|bas[ií]lica|parroquia|esgl[eé]sia|igrexa|santa? |sant |san )/i.test(m.name) ? 0 : 1 : /^(ayuntamiento|concello|casa consistorial|ajuntament|udaletxea)/i.test(m.name) ? 2 : 3, N = this.names.slice().sort((a, b) => main(a) - main(b)); let k = 0;
       for (const t of this.old || []) { if (t.kind === 's' && zc > 1.5) { put(t.s, ox + t.wx * z, oy - t.wy * z, t.rot, t.size, 's'); } }   // the ones that were there stay
       for (const m of N) { if (k >= (zc < 1.05 ? 1 : 6)) { break; } if (zc > .28 && put(m.name.length > 34 ? m.name.slice(0, 32).trim() + '…' : m.name, ox + m.x * z, oy - (m.i < 0 ? m.y : this.y0[m.i]) * z + 11 * dpr, 0, 13, 'm')) { k++; } }
@@ -234,12 +235,12 @@
   function card(P, o) {
     const w = o.w || 1080, h = o.h || 1350, u = w / 1080, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), i = o.house, mine = i >= 0 ? [i] : [], lit = Uint8Array.from(o.lit); if (i >= 0) { lit[i] = 1; }
     const pad = { t: 300 * u, b: 300 * u, l: 50 * u, r: 50 * u }, a = P.fit(w, h, pad), least = w / 380; if (i >= 0 && a.z < least) { const k = .30; a.z = least; a.x = P.cx[i] * (1 - k) + a.x * k; a.y = P.cy[i] * (1 - k) + a.y * k; const dx = (P.cx[i] - a.x) * a.z, dy = (P.cy[i] - a.y) * a.z; if (Math.abs(dx) > w * .3) { a.x = P.cx[i] - Math.sign(dx) * w * .3 / a.z; } if (Math.abs(dy) > h * .16) { a.y = P.cy[i] - Math.sign(dy) * h * .16 / a.z; } }
-    const old = { v: P.v, o: P.o, mine: P.mine, pow: P.pow, tags: P.tags, old: P.old }; P.pow = new Float32Array(P.n); P.draw(c, { lit, mine, at: a, dpr: 2 * u }); const [hx, hy] = i >= 0 ? P.xy(i) : [w / 2, h / 2]; Object.assign(P, old);
+    const old = { v: P.v, o: P.o, mine: P.mine, pow: P.pow, tags: P.tags, old: P.old }; P.pow = new Float32Array(P.n); P.draw(c, { lit, mine, at: a, dpr: 2 * u }); const [hx, hy] = i >= 0 ? P.xy(i) : [w / 2, h / 2], foot = i >= 0 ? P.foot(i) : 0; Object.assign(P, old);
     for (const [y, k, t] of [[0, 400 * u, 1], [h - 420 * u, 420 * u, 0]]) { const s = g.createLinearGradient(0, y, 0, y + k); s.addColorStop(t ? 0 : 1, 'rgba(6,7,8,.96)'); s.addColorStop(t ? .45 : .5, 'rgba(6,7,8,.62)'); s.addColorStop(t ? 1 : 0, 'rgba(6,7,8,0)'); g.fillStyle = s; g.fillRect(0, y, w, k); }
     plate(g, 56 * u, 56 * u, o.sign || P.name, 92 * u, w - 220 * u, o.under);
     g.textBaseline = 'alphabetic'; if (o.words && i >= 0) {
-      const s = 62 * u; g.font = `700 ${s}px ${FONT}`; const m = Math.min(w - 112 * u, g.measureText(o.words).width), below = hy < h * .66, y = below ? hy + 190 * u : hy - 130 * u, x = Math.max(56 * u, Math.min(w - 56 * u - m, hx - m / 2)); g.textAlign = 'left';
-      g.strokeStyle = CORE; g.lineWidth = 3 * u; g.beginPath(); g.moveTo(hx, hy + (below ? 34 : -34) * u); g.lineTo(hx, below ? y - s * .92 : y + s * .30); g.stroke(); g.lineJoin = 'round'; g.lineWidth = 16 * u; g.strokeStyle = 'rgba(6,7,8,.82)'; g.strokeText(o.words, x, y, m); g.fillStyle = CORE; g.fillText(o.words, x, y, m);
+      const s = 62 * u; g.font = `700 ${s}px ${FONT}`; const m = Math.min(w - 112 * u, g.measureText(o.words).width), below = hy < h * .66, y = below ? Math.max(hy + 60 * u, foot) + 130 * u : hy - 130 * u, x = Math.max(56 * u, Math.min(w - 56 * u - m, hx - m / 2)); g.textAlign = 'left';
+      g.strokeStyle = CORE; g.lineWidth = 3 * u; g.beginPath(); g.moveTo(hx, below ? Math.max(hy + 20 * u, foot + 10 * u) : hy - 34 * u); g.lineTo(hx, below ? y - s * .92 : y + s * .30); g.stroke(); g.lineJoin = 'round'; g.lineWidth = 16 * u; g.strokeStyle = 'rgba(6,7,8,.82)'; g.strokeText(o.words, x, y, m); g.fillStyle = CORE; g.fillText(o.words, x, y, m);
     }
     const W = w - 112 * u, fit = (t, k, q) => { g.font = `${k} ${q}px ${FONT}`; const m = g.measureText(t).width; if (m > W) { g.font = `${k} ${q * W / m}px ${FONT}`; } }; g.textAlign = 'left'; g.fillStyle = CORE;   // if the link is lost on the way, these two lines are all that is left
     if (o.ask) { fit(o.ask, 700, 62 * u); g.fillText(o.ask, 56 * u, h - 176 * u); } const link = o.link || 'cesio.es/enciende'; fit(link, 700, 74 * u); g.fillText(link, 56 * u, h - 86 * u);

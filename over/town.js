@@ -64,11 +64,12 @@
   // ---------- drawing: once, and only what changes again. While the picture moves and the phone is slow, the last picture is moved instead
   const snap = D.createElement('canvas'); let cost = 8, asked = 0, moving = false, rest = 0, shot = null;
   const pad = () => { const a = $('sign').getBoundingClientRect(), b = low.getBoundingClientRect(), wide = innerWidth > 819; return { t: (a.bottom + (wide ? 20 : 46)) * dpr, b: (innerHeight - b.top - (wide ? 40 : 52)) * dpr, l: 14 * dpr, r: 14 * dpr }; };
+  const clear = () => [$('count').getBoundingClientRect().bottom * dpr, (innerHeight - (say.hidden ? more.hidden ? send.hidden ? links : send : more : say).getBoundingClientRect().top + 8) * dpr];
   function size() { dpr = Math.min(3, devicePixelRatio || 1); const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
   function paint(quick) {
     asked = 0; if (!P || !view) { return; } const g = cv.getContext('2d');
     if (quick && moving && cost > 15 && shot) { const k = view.z / shot.z, x = cv.width / 2 - (view.x - shot.x) * view.z - cv.width / 2 * k, y = cv.height / 2 + (view.y - shot.y) * view.z - cv.height / 2 * k; g.fillStyle = '#060708'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(snap, x, y, cv.width * k, cv.height * k); P.v = Object.assign(P.v, { z: view.z, x: view.x, y: view.y, ox: cv.width / 2 - view.x * view.z, oy: cv.height / 2 + view.y * view.z }); label(); if (Find) { Find.paint(); } return; }
-    const t = performance.now(); P.draw(cv, { lit, mine: given ? given.dark ? mine.filter(i => i !== given.i) : mine.concat(given.i) : mine, at: view, dpr, labels: !still && !(given && moving), keep: moving, only: anim.map(a => [a.i, a.k]) }); cost = cost * .7 + (performance.now() - t) * .3;
+    const t = performance.now(); P.draw(cv, { lit, mine: given ? given.dark ? mine.filter(i => i !== given.i) : mine.concat(given.i) : mine, at: view, dpr, clear: clear(), labels: !still && !(given && moving), keep: moving, only: anim.map(a => [a.i, a.k]) }); cost = cost * .7 + (performance.now() - t) * .3;
     if (!moving && cost > 9) { if (snap.width !== cv.width || snap.height !== cv.height) { snap.width = cv.width; snap.height = cv.height; } snap.getContext('2d').drawImage(cv, 0, 0); shot = Object.assign({}, view); } label(); if (Find) { Find.paint(); }
   }
   const soon = () => { if (!asked) { asked = requestAnimationFrame(() => paint(true)); } }, move = () => { moving = true; clearTimeout(rest); rest = setTimeout(() => { moving = false; soon(); }, 110); soon(); };

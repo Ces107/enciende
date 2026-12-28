@@ -1,6 +1,7 @@
 /* Which place is it? One search for the pages of cesio.es and for Teselo (enciende/site/names.js is the only one to edit; the copies are made from it).
  *   const B = TownNames.book(json)          json(file) -> Promise of what is in it: 'index.json' and 'villages.json' of Spain, 'mx.json' of another country
  *   B.list(cc) B.villages()                 the councils of Spain (or the towns of a country), and the villages of the councils
+ *   TownNames.said(place, text)             -> [what to write, what goes under it]: the name that was typed when the place has it («Panes», «Peñamellera Baja, Asturias»)
  *   B.find(text, { cc, first })             -> at most 8, the best first. cc: the country looked in ('es'); first(rows): the councils at once, while the list of the villages comes
  * A place: { id, name, main: the main town of a council when it has another name, alt: other names it answers to, slug, n: houses, pop, lon, lat, prov: province or region,
  *            cc, of and ofName: the council of a village, near: true = nothing has that name, this one is written nearly the same }
@@ -35,18 +36,24 @@
     for (const t of l) { const k = slug(t.name); t.slug = old[t.id] || (n.get(k) > 1 ? k + '-' + near(t.prov) : k); }
     return l;
   }
+  // the other names of a council. The ones that begin as its own do (Elche, Elx) are as good as its own; the rest are mostly parts of it (Santiago, in Lorca): `part`
+  function others(name, main, l) {
+    const own = new Set(keysOf([name, main]).map((k) => sound(k).slice(0, 2))), alt = l.filter(Boolean), as = alt.filter((x) => keysOf([x]).some((k) => own.has(sound(k).slice(0, 2))));
+    const keys = keysOf([name, main, ...as]);
+    return { alt, keys, part: keysOf(alt).filter((k) => !keys.includes(k)) };
+  }
   const spain = (j) => addresses(j.t.map((a) => ({ id: a[0], cc: 'es', name: a[1], n: a[2], pop: a[3], lon: a[4], lat: a[5], prov: j.prov[a[0].slice(0, 2)] || '', main: a[7] ? a[6] : '',
-    alt: [a[6], ...(a[8] || '').split('|')].filter(Boolean), keys: keysOf([a[1], a[6], a[8]]) })), j.slug || {});
+    ...others(a[1], a[7] ? a[6] : '', [a[6], ...(a[8] || '').split('|')]) })), j.slug || {});
   function hamlets(j, l) {
     const by = new Map(l.map((t) => [t.id, t])), out = [];
     for (const ine of Object.keys(j)) {
       const o = by.get(ine), of = o ? j[ine] : [];
-      for (const a of of) out.push({ id: ine + '-' + a[0], cc: 'es', name: a[1], n: a[2], pop: a[3], lon: a[4], lat: a[5], prov: o.prov, of: ine, ofName: o.name, slug: o.slug, main: '', alt: [], keys: keysOf([a[1]]) });
+      for (const a of of) out.push({ id: ine + '-' + a[0], cc: 'es', name: a[1], n: a[2], pop: a[3], lon: a[4], lat: a[5], prov: o.prov, of: ine, ofName: o.name, slug: o.slug, main: '', alt: [], keys: keysOf([a[1]]), part: [] });
     }
     return out;
   }
   // the towns of another country: [id, name, region, lat, lon, houses that can be lit, houses, radius, people, other names]. Without a house there is nothing to light
-  const abroad = (j, cc) => j.t.filter((a) => a[5] > 0).map((a) => ({ id: a[0], cc, name: a[1], n: a[5], pop: a[8] || 0, lon: a[4], lat: a[3], prov: a[2] || '', main: '', alt: (a[9] || '').split('|').filter(Boolean), slug: '', keys: keysOf([a[1], a[9]]) }));
+  const abroad = (j, cc) => j.t.filter((a) => a[5] > 0).map((a) => ({ id: a[0], cc, name: a[1], n: a[5], pop: a[8] || 0, lon: a[4], lat: a[3], prov: a[2] || '', main: '', slug: '', ...others(a[1], '', (a[9] || '').split('|')) }));
 
   // ---------------- the same letters ----------------
   function how(x, k) {
@@ -63,7 +70,9 @@
     for (const t of l) {
       let r = 9;
       for (const x of t.keys) r = Math.min(r, how(x, k));
-      if (r < 9) out.push(row(t, r + (t.of ? 0.5 : 0)));
+      let p = 9;
+      for (const x of t.part) p = Math.min(p, how(x, k));
+      if (p < r) out.push([p + 0.3, p + 0.3, t]); else if (r < 9) out.push(row(t, r + (t.of ? 0.5 : 0)));
     }
     return out;
   }
@@ -93,17 +102,20 @@
   // which letters a name has: most of them are put aside by this alone
   function letters(w) { let m = 0; for (let i = 0; i < w.length; i++) m |= 1 << w.charCodeAt(i) % 31; return m; }
   function bits(m) { let n = 0; for (let x = m; x; x &= x - 1) n++; return n; }
-  const heard = (t) => { if (!t.snd) t.snd = t.keys.map((x) => { const w = x.replace(/ /g, ''); return [sound(x), w, letters(w)]; }); return t.snd; };
+  const heard = (t) => { if (!t.snd) t.snd = [...t.keys, ...t.part].map((x) => { const w = x.replace(/ /g, ''); return [sound(x), w, letters(w)]; }); return t.snd; };
   function wrong(c, x, max) {
     const d = far(c, x, max), begin = c.length > 5 && x.length > c.length ? far(c, x.slice(0, c.length), max) : 99;
     return Math.min(1 + d, 1.6 + begin);
   }
+  // they wrote more than the list has: Zahara de la Sierra, for Zahara
+  const longer = (k, x, t) => x.length > 3 && !t.of && k.replace(/ /g, '').startsWith(x) && k.startsWith(x.slice(0, 4)) && t.keys.some((y) => k.startsWith(y + ' '));
   function alike(l, k0) {
     const k = k0.replace(ART, ''), s = sound(k), c = k.replace(/ /g, ''), has = letters(c), out = [];
     const max = [5, 9].filter((n) => c.length >= n).length;
     for (const t of l) {
       let r = 9;
       for (const [y, x, m] of heard(t)) {
+        if (longer(k, x, t)) r = Math.min(r, 2.5);
         if (y === s) r = 0; else if (s.length > 3 && y.startsWith(s)) r = Math.min(r, 1);
         if (max && r > 1 && x.length >= c.length - max && bits(has & ~m) <= max) r = Math.min(r, wrong(c, x, max));
       }
@@ -113,11 +125,14 @@
   }
   // nothing is like it: the three most alike, never an empty answer
   function nearest(l, k0) {
-    const c = k0.replace(ART, '').replace(/ /g, ''), out = [];
+    const c = k0.replace(ART, '').replace(/ /g, ''), has = letters(c), out = [];
     let worst = 0.75;
     for (const t of l) {
       let r = 9;
-      for (const [, x] of heard(t)) { const n = Math.max(c.length, x.length); r = Math.min(r, far(c, x, Math.floor(worst * n)) / n); }
+      for (const [, x, m] of heard(t)) {
+        const n = Math.max(c.length, x.length), max = Math.floor(worst * n);
+        if (bits(has & ~m) <= max) r = Math.min(r, far(c, x, max) / n);
+      }
       if (r <= worst) { out.push([9, r, t]); if (out.length > 60) { out.sort(best); out.length = 3; worst = out[2][1]; } }
     }
     return out.sort(best).slice(0, 3);
@@ -156,9 +171,18 @@
     if (!good(rows) && k.length > 3) {
       const here = where ? all.filter((t) => inside(t, where)) : [], some = [here, l, small].reduce((r, x) => (r.length ? r : alike(x, k)), []);
       rows = [...some, ...rows.map((r) => [r[0] + 5, r[1] + 5, r[2]])];
-      if (!rows.length) return nearest(all, k).map((r) => ({ ...r[2], near: true }));
+      if (!rows.length) return nearest(l, k).map((r) => ({ ...r[2], near: true }));
     }
+    // only villages have that name: a council that sounds the same is offered too (yanes, Llanes)
+    if (k.length > 3 && !where && !rows.some((r) => !r[2].of && r[0] < 1)) { const s = sound(k); rows.push(...l.filter((t) => heard(t).some((x) => x[0] === s) && !rows.some((r) => r[2] === t)).map((t) => [0.6, 0, t])); }
     return rows.sort(best).slice(0, 8).map((r) => r[2]);
+  }
+
+  function said(t, text) {
+    const k = read(text)[0], has = (x) => (' ' + flat(x)).includes(' ' + k), under = (...l) => l.filter((x, i) => x && l.indexOf(x) === i).join(', '), clean = (x) => x.charAt(0).toUpperCase() + x.slice(1).replace(/\|/g, '/');
+    if (t.of) return [clean(t.name), under(t.ofName, t.prov)];
+    const other = t.near || has(t.name) ? '' : [t.main, ...t.alt].find((x) => x && has(x));
+    return other ? [clean(other), under(clean(t.name), t.prov)] : [clean(t.name), t.prov];
   }
 
   function book(json) {
@@ -180,7 +204,7 @@
     return { list, villages, find };
   }
 
-  const API = { book, search, spain, hamlets, abroad, keysOf, flat, slug, landOf, read };
+  const API = { book, said, search, spain, hamlets, abroad, keysOf, flat, slug, landOf, read };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.TownNames = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -31,7 +31,7 @@
     // the houses: none is cut by the edge
     const path = i => { for (let r = P.first[i]; r < P.first[i + 1]; r++) { for (let q = P.at[r]; q < P.at[r + 1]; q++) { const x = v.ox + P.X[q] * v.z, y = v.oy - P.Y[q] * v.z; if (q === P.at[r]) { g.moveTo(x, y); } else { g.lineTo(x, y); } } g.closePath(); } };
     const seen = i => { const a = v.ox + P.x0[i] * v.z, b = v.ox + P.x1[i] * v.z, c = v.oy - P.y1[i] * v.z, d = v.oy - P.y0[i] * v.z; return a >= M && b <= W - M && c >= TOP && d <= LOW && d > y0 - 2 && c < y0 + h + 2; };
-    g.fillStyle = INK; g.lineJoin = 'round'; for (let i = 0; i < P.n; i++) { if (!own.has(i) && seen(i)) { g.beginPath(); path(i); g.fill('evenodd'); } }
+    g.fillStyle = g.strokeStyle = INK; g.lineJoin = 'round'; g.lineWidth = .1; for (let i = 0; i < P.n; i++) { if (!own.has(i) && seen(i)) { g.beginPath(); path(i); g.fill('evenodd'); g.stroke(); } }   // the thin line closes the seam between two houses that touch
     for (const [k, c] of [[1.5, '#fff'], [.5, INK]]) { g.lineWidth = k; g.strokeStyle = c; for (const i of own) { if (i < P.n && seen(i)) { g.beginPath(); path(i); g.stroke(); } } }   // black around the yellow: a printer without colour shows them too
     g.fillStyle = YELLOW; for (const i of own) { if (i < P.n && seen(i)) { g.beginPath(); path(i); g.fill('evenodd'); } }
     // the sign with the name
@@ -54,20 +54,20 @@
     strips.forEach((s, i) => obj(6 + i, `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${s.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${s.data.length} >>`, s.data));
     const x = size; put(`xref\n0 ${6 + n}\n0000000000 65535 f \n`); for (let i = 1; i < 6 + n; i++) { put(String(at[i]).padStart(10, '0') + ' 00000 n \n'); } put(`trailer\n<< /Size ${6 + n} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${x}\n%%EOF\n`); return new Blob(out, { type: 'application/pdf' });
   }
-  async function make(o) {
-    const s = DPI / 25.4, w = Math.round(W * s), h = Math.round(H * s), c = document.createElement('canvas'), L = [], step = Math.ceil(h / STRIPS); c.width = w; const g0 = c.getContext('2d');
+  async function make(o, alive) {   // alive(): false = nobody wants this one any more
+    const s = DPI / 25.4, w = Math.round(W * s), h = Math.round(H * s), c = document.createElement('canvas'), L = [], step = Math.ceil(h / STRIPS); c.width = w; const g0 = c.getContext('2d', { willReadFrequently: true });
     for (let y = 0; y < h; y += step) {
-      const k = Math.min(step + 2, h - y); if (c.height !== k) { c.height = k; } paint(g0, s, o, y / s, k / s); const b = await new Promise((ok, no) => c.toBlob(q => q ? ok(q) : no(new Error('no picture')), 'image/jpeg', .9)); L.push({ y, h: k, data: new Uint8Array(await b.arrayBuffer()) });
+      if (alive && !alive()) { throw new Error('old'); } const k = Math.min(step + 2, h - y); if (c.height !== k) { c.height = k; } paint(g0, s, o, y / s, k / s); const b = await new Promise((ok, no) => c.toBlob(q => q ? ok(q) : no(new Error('no picture')), 'image/jpeg', .9)); L.push({ y, h: k, data: new Uint8Array(await b.arrayBuffer()) });
     } c.width = c.height = 1; return pdf(L, w, h, o.sign);
   }
 
   function open(a) {
     const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, o = { P: a.P, mine: a.mine.slice(), last: a.last, sign: a.sign, under: a.under || '', line: a.line || '' };
-    const c = el('canvas', {}), pic = el('div', { id: 'pic' }, c), field = el('input', { type: 'text', value: o.line, maxLength: 60, placeholder: 'Escribe tu frase', autocomplete: 'off' }), go = el('button', { className: 'plate', textContent: 'Guardar o imprimir' }), under = el('p', { textContent: 'Una hoja A4 en papel blanco, para la impresora de casa.' }); field.setAttribute('aria-label', 'Escribe tu frase'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `La hoja de ${o.sign}, como sale impresa`); under.style.cssText = 'font-size:15px;margin-top:10px;flex:none';
+    const c = el('canvas', {}), pic = el('div', { id: 'pic' }, c), field = el('input', { type: 'text', value: o.line, maxLength: 80, placeholder: 'Escribe tu frase', autocomplete: 'off' }), go = el('button', { className: 'plate', textContent: 'Guardar o imprimir' }), under = el('p', { textContent: 'Una hoja A4 blanca, para imprimir en casa.' }); field.setAttribute('aria-label', 'Escribe tu frase'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `La hoja de ${o.sign}, como sale impresa`); under.style.cssText = 'font-size:15px;margin-top:10px;flex:none';
     const s = a.sheet('Para la pared', pic, field, go, under); let file = null, job = 0, timer = 0;
     const show = () => { const r = pic.getBoundingClientRect(), k = Math.min((r.width || 320) / W, (r.height || 300) / H), d = Math.min(3, devicePixelRatio || 1); c.width = Math.round(W * k * d); c.height = Math.round(H * k * d); c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; paint(c.getContext('2d'), c.width / W, o); };
-    const ready = () => { file = null; const me = ++job; clearTimeout(timer); timer = setTimeout(() => prepare(me).catch(() => null), 500); };
-    const prepare = async me => { const b = await make(Object.assign({}, o)), f = new File([b], (a.slug || 'pueblo') + '-a4.pdf', { type: 'application/pdf' }); if (me === job) { file = f; } return f; };   // made before the finger comes: a phone only lets a file be shared straight after the touch
+    const ready = () => { file = null; const me = ++job; clearTimeout(timer); timer = setTimeout(() => prepare(me).catch(() => null), 350); };
+    const prepare = async me => { const b = await make(Object.assign({}, o), () => me === job && s.isConnected), f = new File([b], (a.slug || 'pueblo') + '-a4.pdf', { type: 'application/pdf' }); if (me === job) { file = f; } return f; };   // made before the finger comes: a phone only lets a file be shared straight after the touch
     field.oninput = () => { o.line = field.value.trim(); show(); ready(); }; field.onkeydown = e => { if (e.key === 'Enter') { field.blur(); } };
     const save = f => { const u = URL.createObjectURL(f); el('a', { href: u, download: f.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 60000); a.tell('print', 'free'); };
     go.onclick = async () => {
