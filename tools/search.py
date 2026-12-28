@@ -8,7 +8,7 @@ with sync_playwright() as p:
         for u in ('https://cesio.es/enciende/?nosotros=1', 'https://cesio.es/pueblos/', 'https://cesio.es/pueblos/cudillero/'):
             c = b.new_context(viewport=dict(width=w, height=h), has_touch=w < 900, locale='es-ES'); g = c.new_page(); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200])); g.on('response', lambda r: err.append(f'{r.status} {r.url}') if r.status > 399 and 'cesio.es' in r.url else None)
             if not live:
-                for f in ('data.js', 'names.js'): c.route('**/pueblos/' + f + '*', lambda r, f=f: r.fulfill(path=str(H / 'site/pueblos' / f), content_type='text/javascript'))
+                for f in ('data.js', 'names.js'): c.route('**/pueblos/' + f + '*', (lambda f: lambda r: r.fulfill(path=str(H / 'site/pueblos' / f), content_type='text/javascript'))(f))
             g.goto(u); g.wait_for_timeout(2500); n = 0; res = []
             I = [i for i in g.query_selector_all('input') if i.is_visible()]
             if not I: res.append('no box to write in'); bad += u.endswith('cudillero/') is False
