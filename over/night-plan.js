@@ -6,7 +6,7 @@
      P.draw(canvas, { lit, mine, at, pad, dpr, labels })     the whole picture, at canvas.width x canvas.height real pixels; dpr: how many real pixels a pixel of the page has (lines, letters)
         keep: true while the picture moves: the names stay the same ones, they are chosen again in the next draw without it
         at: { x, y, z } metres from the middle, real pixels a metre · or a house number, to look at it closely · nothing: the whole village inside pad { t, r, b, l }
-        clear: [top, bottom] real pixels where no name is written (something lies over them)
+        clear: [top, bottom] real pixels where no name is written (something lies over them) · avoid: [x0, y0, x1, y1] the same, a rectangle
      P.light(canvas, house, k)             k 0…1: paints again only that house and what is around it (use it for the quarter of a second)
      P.pick(x, y, reach) -> house or -1    P.xy(house) -> [x, y]    P.fit(w, h, pad) and P.close(house, w, h, pad, dpr) -> { x, y, z }    P.near(house, k) -> the k nearest that can be lit, itself first
      P.streets() -> Promise: streets with their names, numbers, water, from the vector map of the IGN; draw again when it is ready. Without it, or without a network, the plan is complete all the same
@@ -171,8 +171,8 @@
   // the names, once a drawing: the same place when only a corner is painted again
   P.write = function (g, zc, rx, ry, rw, rh) {
     const v = this.v, { z, ox, oy, dpr, w, h } = v; if (!this.tags) {
-      const T = this.tags = [], pad = 5 * dpr; const clear = this.o.clear || [4, 4]; this.tagz = z; const free = (x, y, a, b) => { for (const t of T) { if (Math.abs(t.x - x) < t.a + a + pad && Math.abs(t.y - y) < t.b + b + pad) { return false; } } return true; };
-      const put = (s, x, y, rot, size, kind) => { g.font = `${kind === 'n' ? 500 : 600} ${size * dpr}px ${FONT}`; const m = g.measureText(s).width / 2, c = Math.abs(Math.cos(rot)), n = Math.abs(Math.sin(rot)), q = size * dpr * .55, a = m * c + q * n, b = m * n + q * c; if (x - a < 4 || x + a > w - 4 || y - b < clear[0] || y + b > h - clear[1] || !free(x, y, a, b)) { return false; } T.push({ s, x, y, rot, size, kind, a, b, wx: (x - ox) / z, wy: (oy - y) / z }); return true; };
+      const T = this.tags = [], pad = 5 * dpr; const clear = this.o.clear || [4, 4], no = this.o.avoid; this.tagz = z; const free = (x, y, a, b) => { for (const t of T) { if (Math.abs(t.x - x) < t.a + a + pad && Math.abs(t.y - y) < t.b + b + pad) { return false; } } return true; };
+      const put = (s, x, y, rot, size, kind) => { g.font = `${kind === 'n' ? 500 : 600} ${size * dpr}px ${FONT}`; const m = g.measureText(s).width / 2, c = Math.abs(Math.cos(rot)), n = Math.abs(Math.sin(rot)), q = size * dpr * .55, a = m * c + q * n, b = m * n + q * c; if (x - a < 4 || x + a > w - 4 || y - b < clear[0] || y + b > h - clear[1] || (no && x + a > no[0] && x - a < no[2] && y + b > no[1] && y - b < no[3]) || !free(x, y, a, b)) { return false; } T.push({ s, x, y, rot, size, kind, a, b, wx: (x - ox) / z, wy: (oy - y) / z }); return true; };
       const main = m => m.church ? /^(iglesia|catedral|bas[ií]lica|parroquia|esgl[eé]sia|igrexa|santa? |sant |san )/i.test(m.name) ? 0 : 1 : /^(ayuntamiento|concello|casa consistorial|ajuntament|udaletxea)/i.test(m.name) ? 2 : 3, N = this.names.slice().sort((a, b) => main(a) - main(b)); let k = 0;
       for (const t of this.old || []) { if (t.kind === 's' && zc > 1.5) { put(t.s, ox + t.wx * z, oy - t.wy * z, t.rot, t.size, 's'); } }   // the ones that were there stay
       for (const m of N) { if (k >= (zc < 1.05 ? 1 : 6)) { break; } if (zc > .28 && put(m.name.length > 34 ? m.name.slice(0, 32).trim() + '…' : m.name, ox + m.x * z, oy - (m.i < 0 ? m.y : this.y0[m.i]) * z + 11 * dpr, 0, 13, 'm')) { k++; } }
@@ -195,7 +195,7 @@
     for (const t of this.tags) { if ((t.kind === 'n' && z < this.tagz * .96) || (t.kind === 's' && z < this.tagz * .7) || t.x + t.a < rx || t.x - t.a > rx + rw || t.y + t.b < ry || t.y - t.b > ry + rh) { continue; } g.save(); g.translate(t.x, t.y); g.rotate(t.rot); g.font = `${t.kind === 'n' ? 500 : 600} ${t.size * dpr}px ${FONT}`; g.lineWidth = 3.4 * dpr; g.strokeStyle = 'rgba(6,7,8,.86)'; g.strokeText(t.s, 0, 0); g.fillStyle = t.kind === 'm' ? SAY : DIM; g.fillText(t.s, 0, 0); g.restore(); }
   };
 
-  const calm = s => s.replace(/[A-ZÀ-Ü]{3,}[A-ZÀ-Ü']*/g, w => /^(XX|II|III|VII|VIII|XII|XIII|XIV|XVI|XVII|XIX|XXI|XXII|XXIII)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase()); NP.calm = calm;   // 'Poblado BLASCO IBAÑEZ'
+  const calm = s => s.replace(/[A-ZÀ-Ü]{3,}[A-ZÀ-Ü']*/g, w => /^(XX|II|III|VII|VIII|XII|XIII|XIV|XVI|XVII|XIX|XXI|XXII|XXIII)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase()).replace(/^([^\s/]+) ([^/]+?),? \(?(de las?|de los|de|del|las?|los|el|els|les|dels|as|os)\)?$/i, (m, k, n, a) => k + ' ' + a.toLowerCase() + ' ' + n).replace(/ (DE|DEL|LAS?|LOS|EL|DA|DO|EN|AL|Y)(?= )/g, m => m.toLowerCase()); NP.calm = calm;   // the registers write the article behind: 'Camino Atalaya DE LA'   // 'Poblado BLASCO IBAÑEZ'
 
   // ---------- streets, numbers and water of the vector map of the IGN (scne.es, CC BY 4.0). A few tiles, asked for by the page itself
   P.streets = function () { if (/^[a-z]{2}-/.test(this.id)) { return Promise.resolve(this); } return this.asked || (this.asked = streets(this).catch(e => { this.asked = null; throw e; })); };

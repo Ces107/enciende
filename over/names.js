@@ -57,7 +57,7 @@
   // same: { id: [the id to open, its name, its region] }, a second name of a town that is in the list
   function abroad(j, cc) {
     const two = {};
-    for (const v of Object.values(j.same || {})) if (Array.isArray(v) && v[1]) (two[v[0]] = two[v[0]] || []).push(v[1]);
+    for (const v of Object.values(j.same || {})) if (Array.isArray(v) && v[1]) two[v[0]] = [...(two[v[0]] || []), v[1]];
     return j.t.filter((a) => a[5] > 0).map((a) => ({ id: a[0], cc, name: a[1], n: a[5], pop: a[8] || 0, lon: a[4], lat: a[3], prov: a[2] || '', main: '', slug: '', ...others(a[1], '', [...(a[9] || '').split('|'), ...(two[a[0]] || [])]) }));
   }
 
