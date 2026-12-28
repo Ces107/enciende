@@ -35,8 +35,8 @@ a,button{font:inherit;color:inherit}button{background:none;border:0;padding:0;cu
 #pic{flex:1 1 200px;min-height:150px;display:grid;place-items:center;margin:4px 0 10px}#pic canvas{max-width:100%;max-height:100%;position:absolute;border-radius:6px;box-shadow:0 0 0 1px var(--line)}#pic{position:relative}
 .which{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;border:0;padding:0;flex:none}.which button{min-height:46px;padding:5px 0 1px;border-bottom:1px solid var(--line);color:var(--say);font-size:19px;line-height:1.1;display:flex;align-items:center;gap:9px}.which button::before{content:"";flex:none;width:11px;height:11px;background:#262d34;margin-top:-4px}
 .which button[aria-checked=true]{color:var(--core);font-weight:700}.which button[aria-checked=true]::before{background:var(--lamp);box-shadow:0 0 14px 3px rgba(255,190,110,.55)}
-#sheet .plate{margin-top:14px;flex:none}
-.list{list-style:none;padding:0;columns:11em;column-gap:28px;margin-top:6px}.list li{break-inside:avoid}.list button{display:flex;width:100%;min-height:46px;align-items:center;padding:5px 0 0;border-bottom:1px solid var(--line);color:var(--core);line-height:1.12}
+#sheet .plate{margin-top:14px;flex:none}#sheet .way{align-self:flex-start;margin:0 0 6px}
+.list{list-style:none;padding:0;columns:11em;column-gap:28px;margin-top:6px}.list li{break-inside:avoid}.list button:not(.plate){display:flex;width:100%;min-height:46px;align-items:center;padding:5px 0 0;border-bottom:1px solid var(--line);color:var(--core);line-height:1.12}
 #sheet input{width:100%;height:58px;border:0;border-radius:8px;background:var(--sign);color:var(--ink);box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px var(--ink);padding:5px 18px 0;font:700 24px/1 Overpass,Arial,sans-serif;margin:8px 0;flex:none}#sheet input::placeholder{color:#565b60;opacity:1}
 .text{max-width:36em;font-size:19px}.text p{margin:0 0 14px}
 @media(max-height:600px){#top{padding-top:10px}.which button{min-height:44px;font-size:15px}}

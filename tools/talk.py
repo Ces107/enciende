@@ -34,7 +34,7 @@ with sync_playwright() as p:
         if s and g.query_selector('text=Sí, es esa'): g.click('text=Sí, es esa'); g.wait_for_timeout(5000); s = g.query_selector('#sheet'); ok('   yes', True, 'SHEET ' + s.inner_text() if s else low(g)); pic(g, slug + '-yes')
         fine(g, q)
     # the plan while it moves away on a slow phone: no black edges
-    g = page('madrid', '#casa=4363&d=1'); g.context.new_cdp_session(g).send('Emulation.setCPUThrottlingRate', {'rate': 4}); g.wait_for_timeout(4300)
-    for i in range(6): pic(g, f'fly{i}'); g.wait_for_timeout(180)
+    g = page('madrid', '#casa=4363&d=1'); g.context.new_cdp_session(g).send('Emulation.setCPUThrottlingRate', {'rate': 4})
+    import base64; u = g.evaluate("""() => new Promise(ok => { const s = document.createElement('canvas'), n = 24; s.width = 120 * n; s.height = 214; const x = s.getContext('2d'), z0 = page.view.z; let k = 0, z = z0; const f = () => { const v = page.view.z; if (v !== z) { z = v; if (k < n) { x.drawImage(document.getElementById('plan'), 120 * k++, 0, 118, 214); } } if (k < n && performance.now() < 30000) { requestAnimationFrame(f); } else { ok(s.toDataURL('image/png')); } }; f(); setTimeout(() => ok(s.toDataURL('image/png')), 9000); })"""); pathlib.Path(out + '-fly.png').write_bytes(base64.b64decode(u.split(',')[1]))
     fine(g, 'madrid'); g = page('cudillero', '#casa=143&d=1', w=1440, hh=900); g.wait_for_timeout(7500); pic(g, 'wide'); fine(g, 'wide'); b.close()
 print('faults:', bad)

@@ -4,7 +4,7 @@
   'use strict';
   const GEO = 'https://www.cartociudad.es/geocoder/api/geocoder/candidates', TILE = (z, x, y) => `https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix=${z}&TileCol=${x}&TileRow=${y}`;
   const plain = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const KIND = /^(calle|cl|c|avenida|avda|av|avd|plaza|pza|plza|pl|paseo|pso|p|travesia|trv|trva|camino|cno|carretera|ctra|cuesta|ronda|rua|r|praza|carrer|placa|passeig|avinguda|kalea|kale|enparantza|etorbidea|barrio|bo|urbanizacion|urb|lugar|aldea|de|del|la|el|los|las|les|els|da|do|das|dos|d|l|s|n|num|numero)$/, core = s => plain(s).split(' ').filter(w => w && !KIND.test(w));
+  const KIND = /^(calle|cl|c|avenida|avda|av|avd|plaza|pza|plza|pl|paseo|pso|p|travesia|trv|trva|camino|cno|carretera|ctra|cuesta|ronda|rua|r|praza|carrer|placa|passeig|avinguda|kalea|kale|enparantza|etorbidea|barrio|bo|urbanizacion|urb|lugar|aldea|de|del|la|el|los|las|les|els|da|do|das|dos|d|l|s|n|num|numero)$/, core = s => { const w = plain(s).split(' ').filter(Boolean), c = w.filter(v => !KIND.test(v)); return c.length ? c : w.slice(-1); };   // 'Calle Carretera' is called that
   const SAME = { calle: 'calle cl c carrer kalea kale rua r', avenida: 'avenida avda av avd avinguda etorbidea', plaza: 'plaza pza plza pl praza placa enparantza', paseo: 'paseo pso p passeig', camino: 'camino cno', carretera: 'carretera ctra', travesia: 'travesia trv trva' }, kind = s => { const w = plain(s).split(' ').slice(0, 3); return Object.keys(SAME).filter(k => SAME[k].split(' ').some(v => w[0] === v || (v.length > 2 && w.includes(v)))); }, akin = (q, s) => { const a = kind(q), b = kind(s); return a.some(k => b.includes(k)); };   // «carretera» is not the «calle» of the same name, when there are both
   const split = q => { q = q.trim(); let m = q.match(/^(.*[^\d\s].*?)[\s,]*(?:n[º°.]*\s*)?(\d+)\s*[a-z]?$/i); if (!m && !/\d\s+de\s/i.test(q)) { m = q.match(/^(\D*[^\d\s,])[\s,]+(\d+)/); } return m && core(m[1]).length ? [m[1], +m[2]] : [q, 0]; };   // 'c/ Real, 5' -> the street and the number · 'calle 8 de marzo' has none
   const GENDER = [[/^(calle|avenida|plaza|carretera|traves[ií]a|ronda|cuesta|urbanizaci[oó]n|vereda|senda|r[uú]a|praza)\b/i, 'la '], [/^(paseo|camino|barrio|callej[oó]n|pasaje|parque|pol[ií]gono)\b/i, 'el ']], the = n => { const g = GENDER.find(a => a[0].test(n)); return g ? g[1] + n[0].toLowerCase() + n.slice(1) : n; }, bare = t => t.replace(/,.*$/, '').replace(/\s+(\d+\s?[a-z]?|s\/n)$/i, '');
@@ -56,18 +56,18 @@
     function ask() {
       const input = el('input', { type: 'text', placeholder: 'Calle Real, 5', autocomplete: 'street-address', enterKeyHint: 'search' }), go = el('button', { className: 'plate', textContent: 'Buscar' }), said = el('p', { className: 'no', hidden: true }), list = el('ul', { className: 'list' });
       const picture = el('button', { type: 'button', className: 'plate', textContent: 'Ver la foto aérea', hidden: true, onclick: () => { history.back(); setTimeout(day, 80); } }), form = el('form', {}, input, said, list, picture, go); input.setAttribute('aria-label', 'La calle, y el número si lo sabes'); said.setAttribute('aria-live', 'polite');
-      const tell = (t, p) => { said.textContent = t; said.hidden = !t; picture.hidden = !p; go.hidden = !!p; };
+      const tell = (t, p) => { picture.className = 'plate'; said.textContent = t; said.hidden = !t; picture.hidden = !p; go.hidden = !!p; };
       const leave = async h => { history.back(); await wait(80); if (h && h.id) { await A.open(h.id, h.name); } }, OFF = 'Esa casa no está en el plano. Búscala en la foto.';
       const take = async r => { list.replaceChildren(); tell(''); go.disabled = true; const h = r.x ? await place(r.x) : r.at ? null : r; go.disabled = false; if (r.at) { await leave(); road(r, r.num); } else if (h) { await leave(h); found(h.i, r.text); } else { tell(OFF, true); } };
       const show = async o => {
         if (o.h) { await leave(o.h); found(o.h.i, o.text); return; } if (o.street) { await leave(o.street.h); road(o.street, o.num); return; }
-        const row = (text, f) => el('li', {}, el('button', { type: 'button', textContent: text, onclick: f })); if (o.list) { tell('¿Cuál es?'); list.replaceChildren(...o.list.map(r => row(r.text, () => take(r)))); return; }
-        if (o.nearly) { tell(`No encuentro ${/^\S+\s/.test(o.st) && the(o.st) !== o.st ? the(o.st) : '«' + o.st + '»'}. ¿Es ${the(o.nearly.text)}?`, true); list.replaceChildren(row('Sí, es esa', () => run(o.nearly.text + (o.num ? ' ' + o.num : '')))); return; }
+        const plate = (text, f) => el('li', {}, el('button', { type: 'button', className: 'plate yes', textContent: text, onclick: f })), row = (text, f) => el('li', {}, el('button', { type: 'button', textContent: text, onclick: f })); if (o.list) { tell('¿Cuál es?'); list.replaceChildren(...o.list.map(r => row(r.text, () => take(r)))); return; }
+        if (o.nearly) { tell(`No encuentro ${/^\S+\s/.test(o.st) && the(o.st) !== o.st ? the(o.st) : '«' + o.st + '»'}. ¿Es ${the(o.nearly.text)}?`, true); picture.className = 'way'; list.replaceChildren(plate('Sí, es esa', () => run(o.nearly.text + (o.num ? ' ' + o.num : '')))); return; }
         tell(o.dead ? 'Ahora no se puede buscar. Búscala en la foto.' : o.off ? OFF : 'No la encuentro. Búscala en la foto.', true);
       }, run = async q => { input.blur(); go.disabled = true; tell(''); list.replaceChildren(); const o = await look(q); go.disabled = false; show(o); };
       input.oninput = () => { if (go.hidden) { tell(''); list.replaceChildren(); } };
       form.onsubmit = async e => {
-        e.preventDefault(); const q = input.value.trim(); if (q.length < 3 || go.disabled) { return; } if (!core(split(q)[0]).length) { tell('Escribe la calle.'); return; } run(q);
+        e.preventDefault(); const q = input.value.trim(); if (q.length < 3 || go.disabled) { return; } if (!/[a-zñçà-ú]{2}/i.test(q)) { tell('Escribe la calle.'); return; } run(q);
       }; A.sheet('¿En qué calle está?', form); input.focus();
     }
 
@@ -75,7 +75,7 @@
     let asked = -1, beat = 0; function stop() { if (asked >= 0) { cancelAnimationFrame(beat); const i = asked; asked = -1; A.light(i, -1); } }
     async function road(s, num) {   // the street, near enough to touch the houses
       stop(); night(); A.words(); Find.via = 'street'; const P = A.P, at = s.at || (streets(s.text)[0] || {}).at || [P.cx[s.h.i], P.cy[s.h.i]]; A.hint(''); ways.hidden = true; await A.fly({ x: at[0], y: at[1], z: 3.1 * A.dpr }, 1100); if (A.P !== P) { return; }
-      A.hint('Esta es ' + the(s.text), (num ? `El número ${num} no está en el plano. ` : '') + `Toca ${A.casa()}.`); ways.hidden = false; A.soon();
+      const t = the(s.text); A.hint((t.startsWith('el ') ? 'Este es ' : 'Esta es ') + t, (num ? `El número ${num} no está en el plano. ` : '') + `Toca ${A.casa()}.`); ways.hidden = false; A.soon();
     }
     async function found(i, text) {
       stop(); night(); A.words(); const P = A.P, z = Math.min(5.2 * A.dpr, Math.max(3.4 * A.dpr, innerWidth * A.dpr / 5 / Math.sqrt(P.area[i]))); A.hint(''); ways.hidden = true; await A.fly({ x: P.cx[i], y: P.cy[i] + P.H[i] * .26 - 30 * A.dpr / z, z }, 1100); if (A.P !== P) { return; }

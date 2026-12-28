@@ -25,7 +25,7 @@
     const c = new AbortController(), k = setTimeout(() => c.abort(), 9000); try { const r = await fetch(API + path, body ? { method: 'POST', body: JSON.stringify(body), signal: c.signal } : { signal: c.signal }); if (!r.ok) { const e = new Error('server ' + r.status); e.no = r.status === 400; e.later = +(r.headers.get('Retry-After') || 0); throw e; } return await r.json(); } finally { clearTimeout(k); }
   }
   let queue = keep.get('cola', {}), timer = 0, busy = false; const left = () => Object.values(queue).reduce((a, l) => a + l.length, 0);
-  function put(p, i) { (queue[p] = queue[p] || []).push(i); keep.set('cola', queue); clearTimeout(timer); timer = setTimeout(flush, 1000); }
+  function put(p, i) { (queue[p] = queue[p] || []).push(i); keep.set('cola', queue); clearTimeout(timer); timer = setTimeout(flush, touched ? 1000 : 60); }   // the first one at once: its answer says what has been done
   async function flush() {
     if (busy || !left()) { return; } busy = true; const p = Object.keys(queue).find(k => queue[k].length), houses = queue[p].slice(0, 60); let again = 0;
     try { const r = await ask('/v1/lights', { place: p, houses, via: 'web' }); queue[p] = queue[p].slice(houses.length); if (r.mun) { const j = keep.get('just', {}), now = Date.now(); for (const k in j) { if (now - j[k][2] > 6e5) { delete j[k]; } } j[T[0]] = [...r.mun, now]; keep.set('just', j); } if (p === place) { told(r); } done(p, houses.length); }   // 'just': the map of the country is up to 30 s older, it reads this

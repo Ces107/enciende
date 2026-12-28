@@ -167,6 +167,9 @@
     g.lineJoin = g.lineCap = 'round';
     if (M.lines.length && zc > .3) { g.beginPath(); for (const p of M.lines) { line(g, v, p); } g.lineWidth = Math.max(.5 * v.dpr, .3 * v.z); g.strokeStyle = '#12171c'; g.stroke(); }
     for (const w of [2, 5, 7]) { g.beginPath(); let k = 0; for (const s of M.streets) { if (s.w === w) { line(g, v, s.pts); k++; } } if (k) { g.lineWidth = Math.max((w === 2 ? .6 : 1) * v.dpr, w * v.z); g.strokeStyle = w === 2 ? '#141a1f' : w === 5 ? '#1a2026' : '#20272e'; g.stroke(); } }
+    if (M.box) { const B = M.box, X = [v.ox + B[0] * v.z, v.ox + B[2] * v.z], Y = [v.oy - B[1] * v.z, v.oy - B[3] * v.z], f = 90 * v.z;   // the streets end where the squares of the map end: they go out little by little, not with a cut
+      for (const [e, d, up] of [[X[0], 1, 0], [X[1], -1, 0], [Y[0], 1, 1], [Y[1], -1, 1]]) { if (d > 0 ? e + f < 0 || e > (up ? v.h : v.w) : e - f > (up ? v.h : v.w) || e < 0) { continue; } const G = up ? g.createLinearGradient(0, e, 0, e + d * f) : g.createLinearGradient(e, 0, e + d * f, 0); G.addColorStop(0, NIGHT); G.addColorStop(1, 'rgba(6,7,8,0)'); g.fillStyle = G; const a = Math.min(e - d * 2, e + d * f), n = f + 2; if (up) { g.fillRect(X[0] - 2, a, X[1] - X[0] + 4, n); } else { g.fillRect(a, Y[0] - 2, n, Y[1] - Y[0] + 4); } }
+    }
   };
   // the names, once a drawing: the same place when only a corner is painted again
   P.write = function (g, zc, rx, ry, rw, rh) {
@@ -212,7 +215,7 @@
         else if (tag.tunel !== 'T') { const w = /^(camino|senda)/.test(name) ? 2 : name === 'via_urbana_lin' ? 5 : 7; for (const pts of L) { M.streets.push({ name: calm(tag.nombre || ''), w, pts }); } }
       });
     }));
-    if (!got) { throw new Error('no map'); } if (!M.land.length) { M.land = null; } plan.map = M; plan.tags = null; return plan;
+    if (!got) { throw new Error('no map'); } M.box = [0, 1, 2, 3].map(k => (k === 0 || k === 3 ? Math.min : Math.max)(...M.tiles.map(q => q[k]))); if (!M.land.length) { M.land = null; } plan.map = M; plan.tags = null; return plan;
   }
   const WANT = /^(comunidad_autonoma_pol|lamina_agua_pol|altimetria_lin|portal_pto|via_urbana_lin|carretera_.*_lin|autopista.*_lin|autovia.*_lin|camino_lin|senda_lin)$/;
   function read(b, f) { let p = 0; const v = () => { let s = 0, o = 0, c; do { c = b[p++]; o += (c & 127) * 2 ** s; s += 7; } while (c > 127); return o; }; while (p < b.length) { const t = v(), w = t & 7; let d; if (w === 0) { d = v(); } else if (w === 2) { const l = v(); d = b.subarray(p, p + l); p += l; } else { d = b.subarray(p, p + (w === 5 ? 4 : 8)); p += w === 5 ? 4 : 8; } f(t >> 3, d); } }
