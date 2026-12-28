@@ -167,6 +167,7 @@
     if (!k) return [];
     const all = k.length > 2 ? [...l, ...small] : l;
     let rows = exact(all, k, where);
+    if (!good(rows) && /\S\/\S/.test(text)) return search(l, small, text.split('/')[0]);
     if (!good(rows) && where) rows = exact(all, k, '');              // the place they say is not where the list has it
     if (!good(rows) && k.length > 3) {
       const here = where ? all.filter((t) => inside(t, where)) : [], some = [here, l, small].reduce((r, x) => (r.length ? r : alike(x, k)), []);

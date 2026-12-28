@@ -12,7 +12,7 @@ jobs:
         with: { ref: main, path: site }
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
-      - run: pip install -q playwright pillow && playwright install --with-deps chromium-headless-shell
+      - run: pip install -q playwright pillow && playwright install --with-deps chromium-headless-shell webkit
       - run: mkdir -p shots && bash tour.sh 2>&1 | tee shots/log.txt
       - uses: actions/upload-artifact@v4
         if: always()
