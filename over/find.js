@@ -12,6 +12,7 @@
   window.FindHouse = function (A) {
     const { T, el, wait, NIP, CALM, ways, photo } = A, Find = { on: false }; if (!/^\d{5}$/.test(T[0])) { return Object.assign(Find, { show() { }, done() { }, night() { }, paint() { } }); }   // other countries: neither of the two exists there
     const street = el('button', { className: 'way', textContent: 'Buscar por la calle', onclick: () => ask() }), air = el('button', { className: 'way' }), again = el('button', { textContent: 'Buscar otra casa', hidden: true, onclick: () => ask() }); ways.append(street, air); A.links.prepend(again);
+    const casa = () => A.casa ? A.casa() : 'tu casa';   // for ten minutes a phone may have this file with the town.js of before
     Find.show = () => { ways.hidden = false; again.hidden = true; }; Find.done = () => { stop(); ways.hidden = !Find.on; again.hidden = !A.touched; };
 
     // ---------- by the street
@@ -75,17 +76,17 @@
     let asked = -1, beat = 0; function stop() { if (asked >= 0) { cancelAnimationFrame(beat); const i = asked; asked = -1; A.light(i, -1); } }
     async function road(s, num) {   // the street, near enough to touch the houses
       stop(); night(); A.words(); Find.via = 'street'; const P = A.P, at = s.at || (streets(s.text)[0] || {}).at || [P.cx[s.h.i], P.cy[s.h.i]]; A.hint(''); ways.hidden = true; await A.fly({ x: at[0], y: at[1], z: 3.1 * A.dpr }, 1100); if (A.P !== P) { return; }
-      const t = the(s.text); A.hint((t.startsWith('el ') ? 'Este es ' : 'Esta es ') + t, (num ? `El número ${num} no está en el plano. ` : '') + `Toca ${A.casa()}.`); ways.hidden = false; A.soon();
+      const t = the(s.text); A.hint((t.startsWith('el ') ? 'Este es ' : 'Esta es ') + t, (num ? `El número ${num} no está en el plano. ` : '') + `Toca ${casa()}.`); ways.hidden = false; A.soon();
     }
     async function found(i, text) {
       stop(); night(); A.words(); const P = A.P, z = Math.min(5.2 * A.dpr, Math.max(3.4 * A.dpr, innerWidth * A.dpr / 5 / Math.sqrt(P.area[i]))); A.hint(''); ways.hidden = true; await A.fly({ x: P.cx[i], y: P.cy[i] + P.H[i] * .26 - 30 * A.dpr / z, z }, 1100); if (A.P !== P) { return; }
       if (A.lit[i]) { A.touch(i, 'street'); return; } asked = i; const t0 = performance.now(), f = now => { if (asked !== i) { return; } A.light(i, CALM ? .5 : .32 - .32 * Math.cos((now - t0) / 260)); if (!CALM) { beat = requestAnimationFrame(f); } }; f(t0);
-      const no = el('button', { className: 'way', textContent: 'No es esta', onclick: () => { stop(); A.hint('Toca ' + A.casa()); ways.hidden = false; A.soon(); } }); A.hint('¿Es esta?', [text, el('button', { className: 'plate yes', textContent: 'Sí, enciéndela', onclick: () => { stop(); A.touch(i, 'street'); } }), no]); A.soon();
+      const no = el('button', { className: 'way', textContent: 'No es esta', onclick: () => { stop(); A.hint('Toca ' + casa()); ways.hidden = false; A.soon(); } }); A.hint('¿Es esta?', [text, el('button', { className: 'plate yes', textContent: 'Sí, enciéndela', onclick: () => { stop(); A.touch(i, 'street'); } }), no]); A.soon();
     }
 
     // ---------- the photograph from the air: the same place, by day. A tap changes it; a finger that stays sees it only while it stays
     const tiles = new Map(); let held = 0, down = 0; const mark = () => { air.textContent = Find.on ? 'Volver a la noche' : 'Ver la foto aérea'; };
-    function day() { stop(); Find.on = true; ways.hidden = false; document.body.classList.add('day'); mark(); Find.paint(); photo.classList.add('on'); A.hint('Toca ' + A.casa()); }
+    function day() { stop(); Find.on = true; ways.hidden = false; document.body.classList.add('day'); mark(); Find.paint(); photo.classList.add('on'); A.hint('Toca ' + casa()); }
     function night() { if (!Find.on) { return; } Find.on = false; document.body.classList.remove('day'); photo.classList.remove('on'); mark(); if (A.touched) { ways.hidden = true; } } Find.night = night;
     air.onpointerdown = () => { down = performance.now(); held = 0; if (!Find.on) { day(); held = 1; } }; air.onpointerup = air.onpointercancel = () => { if (held && performance.now() - down > 550) { night(); } };
     air.onclick = e => { if (e.detail === 0) { if (Find.on) { night(); } else { day(); } } else if (!held) { night(); } held = 0; }; air.oncontextmenu = e => e.preventDefault();
