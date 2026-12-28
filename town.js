@@ -172,7 +172,7 @@
   }
 
   // ---------- sending: what house it is, the picture, and out
-  const link = d => HERE + slug + '/?de=wa#' + (place === T[0] ? '' : `lugar=${place.slice(T[0].length + 1)}&`) + `casa=${last}&d=${d}`, message = d => `He encendido ${WORDS[d][2]} en ${name}. ¿Enciendes la tuya?`;
+  const link = d => HERE + slug + '/?de=wa#' + (place === T[0] ? '' : `lugar=${place.slice(T[0].length + 1)}&`) + `casa=${last}&d=${d}`, message = d => `He encendido la luz de ${WORDS[d][2]} en ${name}. ¿Enciendes la tuya?`;
   send.onclick = () => {
     let d = keep.get('d', 1), file = null, job = 0; const pic = el('div', { id: 'pic' }), which = el('div', { className: 'which' }), go = el('button', { className: 'plate', textContent: 'Enviar' }), rest_ = el('div', { className: 'links' }); which.setAttribute('role', 'radiogroup'); which.setAttribute('aria-label', '¿Qué casa es?');
     const draw = () => {
@@ -192,5 +192,5 @@
     light: (i, k) => { anim = anim.filter(a => a.i !== i); if (k >= 0) { anim.push({ i, k }); } if (P.v && !moving) { P.light(cv, i, k >= 0 ? k : lit[i]); } else { soon(); } }, words: () => { given = null; tag.classList.remove('on'); } }) : null;
   const h = hash(), v = h.lugar && /^\d{4,8}$/.test(h.lugar) ? T[0] + '-' + h.lugar : '', sent = { house: h.casa ? +h.casa : -1, d: h.d ? +h.d : 0 }; tell('open');
   if (v) { sign(T[1]); fetch(NIP.base + 'villages.json').then(r => r.json()).then(j => (j[T[0]] || []).find(a => a[0] === h.lugar)).catch(() => null).then(a => open(a ? v : T[0], a ? a[1] : T[1], a ? sent : {})); } else { open(T[0], T[1], sent); }
-  window.page = { get Find() { return Find; }, open, touch, tap, get P() { return P; }, get view() { return view; }, get lit() { return lit; }, get cost() { return cost; }, get nums() { return nums; }, get given() { return given; }, link, message };
+  window.page = { get Find() { return Find; }, get place() { return place; }, open, touch, tap, get P() { return P; }, get view() { return view; }, get lit() { return lit; }, get cost() { return cost; }, get nums() { return nums; }, get given() { return given; }, link, message };
 })();
