@@ -5,6 +5,12 @@ const N = createRequire(import.meta.url)('../site/names.js');
 const DIR = process.argv[2] || process.env.USERPROFILE + '/IdeaProjects/plusUltra/state/bigidea/round-2/town/pack/';
 // what is typed > the place (its name, or a part of it, in the list); «name [council]» a village of that council
 const L = `cudillero > Cudillero
+villafranca bierso > Villafranca del Bierzo
+villafranca bierzo > Villafranca del Bierzo
+yanes > Llanes
+san vicente barquera > San Vicente de la Barquera
+navalmoral mata > Navalmoral de la Mata
+aldea rey > Aldea del Rey
 CUDILLERO > Cudillero
 cudilero > Cudillero
 Cudillero asturias > Cudillero

@@ -1,0 +1,15 @@
+/* The houses of a family on the map of Spain. The sign, the plate, the links and the sheets are those of ../page.css */
+#plan{touch-action:manipulation}
+#sum{font-size:17px;margin-top:2px;transition:opacity .4s}#sum.wait{opacity:0}
+.casa{position:absolute;left:0;top:0;z-index:2;max-width:min(230px,56vw);min-height:44px;padding:4px 0;display:flex;flex-direction:column;justify-content:center;text-align:left;line-height:1.1;font-size:19px;font-weight:700;color:var(--core);text-decoration:none;text-shadow:0 0 4px var(--night),0 0 4px var(--night),0 0 9px var(--night);opacity:0;transition:opacity .35s}
+.casa.on{opacity:1}.casa:not(.on){pointer-events:none}.casa.l{text-align:right}
+.casa b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:2px}.casa small{font-weight:400;font-size:15px;color:var(--say);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sheet .linea{margin-bottom:0}.nota{font-size:15px;margin-top:8px}.fallo{color:var(--lamp);margin-top:10px}
+#sheet label{margin-top:14px;font-size:17px}
+.casas{list-style:none;padding:0;margin:6px 0 18px}.casas li{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;border-bottom:1px solid var(--line);line-height:1.15}
+.casas b{display:block;color:var(--core);font-weight:700}.casas small{font-size:15px}
+.casas a{color:inherit;text-decoration:none;flex:1;padding:8px 0 5px}
+.casas button,.linea2{min-height:44px;color:var(--core);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;font-size:17px}
+.mapas{display:grid;margin-top:6px}.mapas button{min-height:46px;border-bottom:1px solid var(--line);padding:6px 0 2px;line-height:1.15}.mapas button[aria-checked=true]{color:var(--core);font-weight:700}
+.hits{list-style:none;padding:0}.hits a{display:flex;flex-direction:column;justify-content:center;min-height:56px;border-bottom:1px solid var(--line);color:var(--core);text-decoration:none;line-height:1.15;padding-top:4px}.hits small{font-size:15px;color:var(--say)}.hits p{padding:16px 0}
+@media(max-height:600px){.casa{font-size:17px}.which button{min-height:44px}}
