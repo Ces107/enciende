@@ -115,8 +115,10 @@
   // from far: all the dark ones at once, in few strokes
   const FAR = ['#35414c', '#44525f', '#546471'];
   P.far = function (g, L, zc) {   // in lots of 250: one path with ten thousand outlines takes seconds
-    const z = this.v.z, lots = (A, up) => { for (let q = 0; q < A.length; q += 250) { g.beginPath(); for (let k = q; k < Math.min(A.length, q + 250); k++) { this.path(g, A[k], up ? this.H[A[k]] * K * z : 0); } g.fill('evenodd'); } };
-    g.fillStyle = '#151b20'; lots(L, false); const T = [[], [], [], []]; for (const i of L) { T[this.can[i] ? Math.floor(hash(i, 3) * 3) : 3].push(i); } T.forEach((A, t) => { g.fillStyle = t === 3 ? '#1b2127' : FAR[t]; lots(A, true); });
+    const { X, Y, at } = this, { z, ox, oy, dpr } = this.v, e = (zc < .6 ? .55 : .25) * dpr, rough = (i, up) => {   // corners that fall on the same point of the screen are left out
+      for (let r = this.first[i]; r < this.first[i + 1]; r++) { let q = at[r], n = at[r + 1], x = ox + X[q] * z, y = oy - Y[q] * z - up; if (this.hole[r] && zc < .3) { continue; } g.moveTo(x, y); for (q++; q < n; q++) { const a = ox + X[q] * z, b = oy - Y[q] * z - up; if (Math.abs(a - x) + Math.abs(b - y) < e) { continue; } g.lineTo(x = a, y = b); } g.closePath(); }
+    }; const lots = (A, up) => { for (let q = 0; q < A.length; q += 250) { g.beginPath(); for (let k = q; k < Math.min(A.length, q + 250); k++) { rough(A[k], up ? this.H[A[k]] * K * z : 0); } g.fill('evenodd'); } };
+    if (zc > .22) { g.fillStyle = '#151b20'; lots(L, false); }   // from farther the walls are less than a point const T = [[], [], [], []]; for (const i of L) { T[this.can[i] ? Math.floor(hash(i, 3) * 3) : 3].push(i); } T.forEach((A, t) => { g.fillStyle = t === 3 ? '#1b2127' : FAR[t]; lots(A, true); });
   };
   P.dots = function (g, L, zc) {   // a lit house from far: its whole roof shines, never smaller than a point that can be seen
     const { z, dpr } = this.v, least = (zc < .5 ? 1.7 : 2.2) * dpr; for (const mine of [false, true]) { g.beginPath(); for (const i of L) { if (this.mine.has(i) === mine && this.pow[i] > .3) { const s = Math.sqrt(this.area[i]) * z, m = mine ? least * 1.7 : least; if (s >= m) { this.path(g, i, this.H[i] * K * z); } else { const [x, y] = this.xy(i); g.rect(x - m / 2, y - m / 2, m, m); } } } g.fillStyle = mine ? CORE : LAMP; g.fill(); }
