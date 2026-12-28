@@ -9,7 +9,7 @@
   const es = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' }), wait = ms => new Promise(r => setTimeout(r, ms)), el = (t, a, ...k) => { const e = Object.assign(D.createElement(t), a); e.append(...k.filter(x => x !== null && x !== undefined && x !== '')); return e; };
   const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem('enciende:' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('enciende:' + k, JSON.stringify(v)); } catch (e) { /* closed store: only this visit */ } } };
   let API = 'https://gamekit-api.onrender.com'; if (LOCAL) { try { if (Q.get('api')) { sessionStorage.setItem('enciende:api', Q.get('api')); } API = sessionStorage.getItem('enciende:api') || API; } catch (e) { API = Q.get('api') || API; } NIP.base = '/pueblos/pack/'; }
-  if (T.pack) { NIP.bases[T[0].slice(0, 2)] = T.pack; }
+  const FAR = !!T.pack; if (FAR) { NIP.bases[T[0].slice(0, 2)] = T.pack; }   // a place of another country (lugar/index.html): its houses are others', and the IGN has no streets there
 
   // ---------- who comes: one word, never the address (the same piece in all the pages)
   const OURS = (() => { try { const q = Q.get('nosotros'); if (q !== null) { localStorage.setItem('adivina:nosotros', q === '0' ? '0' : '1'); } return location.hostname !== 'cesio.es' || localStorage.getItem('adivina:nosotros') === '1'; } catch (e) { return location.hostname !== 'cesio.es'; } })();
@@ -21,14 +21,14 @@
 
   // ---------- the server. Without an answer the page says no number, lets people light, and sends it later
   const fake = {}; async function ask(path, body) {
-    if (API === 'fake') { await wait(120); const p = body ? body.place : path.split('/')[3]; if (!p) { return { lit: Object.fromEntries(T[4].map((a, i) => [a[0], [22 - i, 300]])) }; } const f = fake[p] || (fake[p] = { n: 14, of: 458, mun: [14, 1204], full: '', bits: '' }); if (body) { f.n += body.houses.length; f.mun[0] += body.houses.length; } return Object.assign({}, f); }
+    if (API === 'fake') { await wait(120); const p = body ? body.place : path.split('/')[3]; if (!p) { return { lit: Object.fromEntries(T[4].map((a, i) => [a[0], [22 - i, 300]])) }; } const f = fake[p] || (fake[p] = { n: +(Q.get('n') || 14), of: 458, mun: [+(Q.get('n') || 14), 1204], full: '', bits: '' }); if (body) { f.n += body.houses.length; f.mun[0] += body.houses.length; } return Object.assign({}, f); }
     const c = new AbortController(), k = setTimeout(() => c.abort(), 9000); try { const r = await fetch(API + path, body ? { method: 'POST', body: JSON.stringify(body), signal: c.signal } : { signal: c.signal }); if (!r.ok) { const e = new Error('server ' + r.status); e.no = r.status === 400; e.later = +(r.headers.get('Retry-After') || 0); throw e; } return await r.json(); } finally { clearTimeout(k); }
   }
   let queue = keep.get('cola', {}), timer = 0, busy = false; const left = () => Object.values(queue).reduce((a, l) => a + l.length, 0);
-  function put(p, i) { (queue[p] = queue[p] || []).push(i); keep.set('cola', queue); clearTimeout(timer); timer = setTimeout(flush, 1000); }
+  function put(p, i) { (queue[p] = queue[p] || []).push(i); keep.set('cola', queue); clearTimeout(timer); timer = setTimeout(flush, touched ? 1000 : 60); }   // the first one at once: its answer says what has been done
   async function flush() {
     if (busy || !left()) { return; } busy = true; const p = Object.keys(queue).find(k => queue[k].length), houses = queue[p].slice(0, 60); let again = 0;
-    try { const r = await ask('/v1/lights', { place: p, houses, via: 'web' }); queue[p] = queue[p].slice(houses.length); if (r.mun) { const j = keep.get('just', {}), now = Date.now(); for (const k in j) { if (now - j[k][2] > 6e5) { delete j[k]; } } j[T[0]] = [...r.mun, now]; keep.set('just', j); } if (p === place) { told(r); } }   // 'just': the map of the country is up to 30 s older, it reads this
+    try { const r = await ask('/v1/lights', { place: p, houses, via: 'web' }); queue[p] = queue[p].slice(houses.length); if (r.mun) { const j = keep.get('just', {}), now = Date.now(); for (const k in j) { if (now - j[k][2] > 6e5) { delete j[k]; } } j[T[0]] = [...r.mun, now]; keep.set('just', j); } if (p === place) { told(r); } done(p, houses.length); }   // 'just': the map of the country is up to 30 s older, it reads this
     catch (e) { if (e.no) { queue[p] = queue[p].slice(houses.length); } else { again = Math.max(8, e.later) * 1000; } }
     for (const k in queue) { if (!queue[k].length) { delete queue[k]; } } keep.set('cola', queue); busy = false; clearTimeout(timer); if (left()) { timer = setTimeout(flush, again || 50); }
   }
@@ -36,42 +36,52 @@
     if (D.visibilityState !== 'hidden') { flush(); return; } if (busy || API === 'fake') { return; } for (const p in queue) { const h = queue[p].slice(0, 60); if (h.length) { try { navigator.sendBeacon(API + '/v1/lights', new Blob([JSON.stringify({ place: p, houses: h, via: 'web' })], { type: 'text/plain' })); } catch (e) { /* the next visit */ } } }
   });
 
-  // ---------- the words
-  const WORDS = [['Sin decir nada', '', 'una casa'], ['La casa de mis abuelos', 'La casa de mis abuelos', 'la casa de mis abuelos'], ['Mi casa', 'Mi casa', 'mi casa'], ['Donde nací', 'La casa donde nací', 'la casa donde nací'], ['La casa de mis padres', 'La casa de mis padres', 'la casa de mis padres'], ['Donde veraneaba', 'La casa donde veraneaba', 'la casa donde veraneaba']], ORDER = [1, 2, 3, 4, 5, 0];
+  // ---------- the words: on the button, beside the house, in the message, and what the picture asks
+  const WORDS = [['Sin decir nada', '', '', '¿Cuál es tu pueblo?'], ['La casa de mis abuelos', 'La casa de mis abuelos', 'la casa de los abuelos', '¿Es esta?'], ['Mi casa', 'Mi casa', 'mi casa', '¿Dónde está la tuya?'], ['Donde nací', 'La casa donde nací', 'la casa donde nací', '¿Dónde está la tuya?'], ['La casa de mis padres', 'La casa de mis padres', 'la casa de mis padres', '¿Es esta?'], ['Donde veraneaba', 'La casa donde veraneaba', 'la casa donde veraneaba', '¿Dónde está la tuya?']], ORDER = [1, 2, 3, 4, 5, 0];
   const month = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '), day = s => { const [, m, d] = s.split('-').map(Number); return `${d} de ${month[m - 1]}`; };
+  const source = () => FAR ? '© OpenStreetMap contributors, Microsoft, Google, Esri, Overture Maps · ODbL' : '© ' + register(T[0].slice(0, 2)) + ', IGN';
   const register = c => ({ '01': 'Diputación Foral de Álava', '20': 'Diputación Foral de Gipuzkoa', '31': 'Gobierno de Navarra', '48': 'Diputación Foral de Bizkaia' })[c] || 'Catastro';
 
   // ---------- the page
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, cv = el('canvas', { id: 'plan', tabIndex: 0 }); cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', 'Plano de noche. Con las flechas se mueve, con más y menos se acerca, con Intro se enciende la casa del centro.');
   const mute = el('button', { id: 'mute', hidden: true, innerHTML: svg('<path d="M4 9.600v4.800h3.300L12 18.400V5.600L7.300 9.600z"/><path class="on" d="M15.300 9a4.200 4.200 0 0 1 0 6M17.900 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m15.700 9.700 4.600 4.600M20.300 9.700l-4.600 4.600"/>') });
   $('sign').after(el('p', { id: 'count', className: 'wait' })); $('top').append(mute); $('count').setAttribute('aria-live', 'polite');
-  const say = el('p', { id: 'say' }), more = el('p', { hidden: true }), send = el('button', { id: 'send', className: 'plate', textContent: 'Enviar esta casa', hidden: true }), links = el('div', { className: 'links' }), tag = el('div', { id: 'tag' }), ways = el('div', { id: 'ways', hidden: true }), photo = el('canvas', { id: 'photo' }), low = el('div', { id: 'low' }, say, more, ways, send, links);
+  const say = el('p', { id: 'say' }), more = el('p', { hidden: true }), send = el('button', { id: 'send', className: 'plate', textContent: 'Enviar esta casa', hidden: true }), links = el('div', { className: 'links' }), tag = el('div', { id: 'tag' }), ways = el('div', { id: 'ways', hidden: true }), doors = el('div', { id: 'doors', hidden: true }), photo = el('canvas', { id: 'photo' }), low = el('div', { id: 'low' }, say, more, ways, doors, send, links);
   D.body.prepend(cv, photo, el('i', { id: 'cross' }), tag); D.body.append(low);
-  const other = el('button', { textContent: 'Está en otra aldea', hidden: !T[3], onclick: () => villages() }), src = el('button', { className: 'src', textContent: '© ' + register(T[0].slice(0, 2)) + ', IGN', onclick: () => credits() });
+  const other = el('button', { textContent: 'Está en otra aldea', hidden: !T[3], onclick: () => villages() }), src = el('button', { className: 'src', textContent: source(), onclick: () => credits() });
   const game = el('a', { id: 'teselo', hidden: true, href: TESELO || '#', textContent: '¿Quieres encender más de cinco en cinco? Juega a Teselo' });
-  links.append(other, el('a', { href: LOCAL ? '../' : HERE, textContent: 'Otro pueblo' }), game, src);
+  const UP = LOCAL ? '../' : HERE, FIRST = /[#&]primera\b/.test(location.hash), out = el('a', { href: UP, textContent: 'Otro pueblo', hidden: FAR }); links.append(other, out, game, src);   // #primera: who has no village has come to light one that is dark
+  doors.append(el('button', { className: 'way', textContent: 'Sí, enciendo otra casa', onclick: () => begin() }), el('a', { className: 'way', href: UP, textContent: 'Mi pueblo es otro' }));
 
-  let Find = null, place = T[0], name = T[1], P = null, lit = new Uint8Array(0), mine = [], last = -1, nums = null, view = null, dpr = 1, given = null, turn = 0, touched = 0, still = false;
+  let Find = null, place = T[0], name = T[1], P = null, lit = new Uint8Array(0), mine = [], last = -1, nums = null, view = null, dpr = 1, given = null, turn = 0, touched = 0, still = false, guest = -1, ahead = null, line = false; const first = new Set(), began = {}, fresh = {};   // guest: what the link said of its house
   const hash = () => Object.fromEntries(location.hash.slice(1).split('&').map(s => s.split('=')).filter(a => a[1]));
-  function told(r) { nums = r; if (r.mun && r.mun[0] === r.mun[1] && !keep.get('win', {})[T[0]]) { const w = keep.get('win', {}); w[T[0]] = 1; keep.set('win', w); if (touched) { tell('win'); } } count(); }
+  function told(r) { nums = r; if (r.mun && !(place in began)) { began[place] = amount()[0]; } if (r.mun && r.mun[0] === r.mun[1] && !keep.get('win', {})[T[0]]) { const w = keep.get('win', {}); w[T[0]] = 1; keep.set('win', w); if (touched) { tell('win'); } } count(); }
+  const amount = () => place !== T[0] ? [nums.n, nums.of] : nums.mun, casa = () => guest >= 0 || FIRST ? 'una casa' : 'tu casa';
+  function done(p, k) {   // what has been done, only with the answer of the server
+    fresh[p] = (fresh[p] || 0) + k; if (p !== place || !touched || !nums || !nums.mun || !(line || say.hidden)) { return; } const [n, of] = amount(), own = place !== T[0] ? fresh[p] : Object.values(fresh).reduce((a, b) => a + b, 0); if (began[place] === 0 && n === own) { first.add(place); }
+    const d = ahead && ahead[1] - nums.mun[0]; hint(n >= of ? `${name} está entero encendido.` : touched > 1 && d > 0 ? `${ahead[0]} lleva ${es(ahead[1])} casas. Os gana por ${es(d)}.` : first.has(place) && touched === 1 ? `${name} ya no está a oscuras.` : n === 1 ? `Ya hay una casa con luz en ${name}.` : `Ya son ${es(n)} casas con luz en ${name}.`); line = true; say.className = 'done'; if (P) { shot = null; soon(); }
+  }
   function count() {   // «Cudillero» is on the sign: the line goes on from it
-    const c = $('count'); if (!nums) { c.classList.add('wait'); return; } const sub = place !== T[0], [n, of] = sub ? [nums.n, nums.of] : nums.mun; c.replaceChildren();
+    const c = $('count'); if (!nums) { c.classList.add('wait'); return; } const [n, of] = amount(); c.replaceChildren();
     if (!n) { c.append('está a oscuras'); } else if (n >= of) { c.append(nums.full ? `está entero encendido desde el ${day(nums.full)}` : 'está entero encendido'); } else { c.append(el('b', { textContent: es(n) }), n === 1 ? ` casa encendida de ${es(of)}` : ` casas encendidas de ${es(of)}`); } c.classList.remove('wait');
   }
   function sign(n, under) { $('sign').firstElementChild.textContent = n; $('sign').style.setProperty('--n', (n.length < 13 ? 38 : n.length < 19 ? 32 : n.length < 30 ? 27 : 24) + 'px'); const s = $('sign').querySelector('small'); if (s) { s.remove(); } if (under) { $('sign').append(el('small', { textContent: under })); } }
-  function hint(s, b) { say.textContent = s || ''; say.hidden = !s; more.replaceChildren(...[].concat(b || [])); more.hidden = !b; }
+  function hint(s, b) { line = false; say.className = ''; doors.hidden = true; out.hidden = FAR; say.textContent = s || ''; say.hidden = !s; more.replaceChildren(...[].concat(b || [])); more.hidden = !b; }
 
   // ---------- drawing: once, and only what changes again. While the picture moves and the phone is slow, the last picture is moved instead
-  const snap = D.createElement('canvas'); let cost = 8, asked = 0, moving = false, rest = 0, shot = null;
+  const snap = D.createElement('canvas'), wide = D.createElement('canvas'); let whole = null, later = 0, cost = 8, asked = 0, moving = false, rest = 0, shot = null;
   const pad = () => { const a = $('sign').getBoundingClientRect(), b = low.getBoundingClientRect(), wide = innerWidth > 819; return { t: (a.bottom + (wide ? 20 : 46)) * dpr, b: (innerHeight - b.top - (wide ? 40 : 52)) * dpr, l: 14 * dpr, r: 14 * dpr }; };
   const clear = () => [$('count').getBoundingClientRect().bottom * dpr, (innerHeight - (say.hidden ? more.hidden ? send.hidden ? links : send : more : say).getBoundingClientRect().top + 8) * dpr];
   function size() { dpr = Math.min(3, devicePixelRatio || 1); const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
   function paint(quick) {
     asked = 0; if (!P || !view) { return; } const g = cv.getContext('2d');
-    if (quick && moving && cost > 15 && shot) { const k = view.z / shot.z, x = cv.width / 2 - (view.x - shot.x) * view.z - cv.width / 2 * k, y = cv.height / 2 + (view.y - shot.y) * view.z - cv.height / 2 * k; g.fillStyle = '#060708'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(snap, x, y, cv.width * k, cv.height * k); P.v = Object.assign(P.v, { z: view.z, x: view.x, y: view.y, ox: cv.width / 2 - view.x * view.z, oy: cv.height / 2 + view.y * view.z }); label(); if (Find) { Find.paint(); } return; }
-    const t = performance.now(); P.draw(cv, { lit, mine: given ? given.dark ? mine.filter(i => i !== given.i) : mine.concat(given.i) : mine, at: view, dpr, clear: clear(), labels: !still && !(given && moving), keep: moving, only: anim.map(a => [a.i, a.k]) }); cost = cost * .7 + (performance.now() - t) * .3;
-    if (!moving && cost > 9) { if (snap.width !== cv.width || snap.height !== cv.height) { snap.width = cv.width; snap.height = cv.height; } snap.getContext('2d').drawImage(cv, 0, 0); shot = Object.assign({}, view); } label(); if (Find) { Find.paint(); }
+    const there = () => Object.assign({}, P.v, { z: view.z, x: view.x, y: view.y, ox: cv.width / 2 - view.x * view.z, oy: cv.height / 2 + view.y * view.z, w: cv.width, h: cv.height, dpr });
+    if (quick && moving && cost > 15 && shot) { g.fillStyle = '#060708'; g.fillRect(0, 0, cv.width, cv.height); for (const [c, s] of [[wide, whole], [snap, shot]]) { if (s) { const k = view.z / s.z; g.drawImage(c, cv.width / 2 - (view.x - s.x) * view.z - cv.width / 2 * k, cv.height / 2 + (view.y - s.y) * view.z - cv.height / 2 * k, cv.width * k, cv.height * k); } } P.v = there(); label(); if (Find) { Find.paint(); } return; }
+    if (given) { P.v = there(); label(); }
+    const t = performance.now(); P.draw(cv, { lit, mine: given ? given.dark ? mine.filter(i => i !== given.i) : mine.concat(given.i) : mine, at: view, dpr, clear: clear(), avoid: box, labels: !still && !(given && moving), keep: moving, only: anim.map(a => [a.i, a.k]) }); cost = cost * .7 + (performance.now() - t) * .3;
+    if (!moving && cost > 9) { if (snap.width !== cv.width || snap.height !== cv.height) { snap.width = cv.width; snap.height = cv.height; } snap.getContext('2d').drawImage(cv, 0, 0); shot = Object.assign({}, view); if (cost > 15 && !whole) { clearTimeout(later); later = setTimeout(around, 40); } } label(); if (Find) { Find.paint(); }
   }
+  function around() { if (!P || !view || moving || whole) { return; } const f = P.fit(cv.width, cv.height, pad()), z = f.z * .62, was = [P.v, P.o, P.tags, P.old, P.mine, P.pow.slice()]; wide.width = cv.width >> 1; wide.height = cv.height >> 1; P.draw(wide, { lit, mine, at: { x: f.x, y: f.y, z: z / 2 }, dpr: dpr / 2, labels: false }); [P.v, P.o, P.tags, P.old, P.mine] = was; P.pow.set(was[5]); whole = { x: f.x, y: f.y, z }; }
   const soon = () => { if (!asked) { asked = requestAnimationFrame(() => paint(true)); } }, move = () => { moving = true; clearTimeout(rest); rest = setTimeout(() => { moving = false; soon(); }, 110); soon(); };
   function bound() { const f = P.fit(cv.width, cv.height, pad()), [a, b, c, d] = P.box, m = 60; view.z = Math.max(f.z * .8, Math.min(10 * dpr, view.z)); view.x = Math.max(Math.min(a, f.x) - m, Math.min(Math.max(c, f.x) + m, view.x)); view.y = Math.max(Math.min(b, f.y) - m, Math.min(Math.max(d, f.y) + m, view.y)); }
   let flight = 0; function fly(to, ms, ease) {   // zoom and place go together, as when one comes near
@@ -83,6 +93,7 @@
   let anim = []; function light(i, slow) {
     const a = { i, k: 0 }, t0 = performance.now(), ms = slow || 250; if (CALM) { lit[i] = 1; paint(); return; } anim.push(a);
     const f = now => { const t = Math.min(1, (now - t0) / ms); a.k = 1 - (1 - t) ** 3; if (t >= 1) { lit[i] = 1; anim = anim.filter(x => x !== a); } if (P && P.v && !moving) { P.light(cv, i, a.k); if (t >= 1) { shot = null; soon(); } } if (t < 1) { requestAnimationFrame(f); } }; requestAnimationFrame(f);
+    setTimeout(() => { if (anim.includes(a)) { lit[i] = 1; anim = anim.filter(x => x !== a); if (P && view) { shot = null; paint(); } } }, ms + 200);   // a browser that gives no frames (starting, saving battery) lights it all the same
   }
   let ac = null, quiet = keep.get('mudo', 0); const NOTES = [0, 4, 7, 9, 12, 16, 19]; let step = 0;
   function note() {   // one soft note for each house, going up; only after a finger has touched the page
@@ -97,11 +108,11 @@
     const dark = !lit[i] && !anim.some(a => a.i === i); last = i; note(); if (!mine.includes(i)) { mine.push(i); const m = keep.get('mias', {}); m[place] = mine.slice(-400); keep.set('mias', m); }
     if (dark) { put(place, i);   // the number goes up when the server has it, in told()
       light(i); if (navigator.vibrate && !quiet) { try { navigator.vibrate(8); } catch (e) { /* no matter */ } } } else { soon(); }
-    if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched === 1) { tell('play', how || (Find && Find.on ? 'photo' : 'finger')); mute.hidden = false; after(); } if (touched === 3 && TESELO) { game.hidden = false; }
-    hint(''); if (Find) { Find.done(); } send.hidden = false;
+    if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched === 1) { tell('play', how || (Find && (Find.on ? 'photo' : Find.via)) || 'finger'); mute.hidden = false; after(); } if (touched === 3 && TESELO) { game.hidden = false; }
+    if (!line) { hint(''); } if (FIRST) { out.textContent = 'Otro pueblo a oscuras'; out.href = UP + '#primera'; } if (Find) { Find.done(); } send.hidden = false; whole = null;
   }
-  async function after() {   // the nearest village that is ahead: only true numbers, and only if it has lights
-    const r = await ask('/v1/lights').catch(() => null); if (!r || !nums || !nums.mun) { return; } await wait(1500); for (const [id, n] of T[4]) { const o = r.lit[id]; if (o && o[0] > nums.mun[0]) { more.replaceChildren(`${n} lleva ${es(o[0])}${o[0] === 1 ? ' casa' : ' casas'}. Os gana por ${es(o[0] - nums.mun[0])}.`); more.hidden = false; return; } }
+  async function after() {   // the nearest village that is ahead: only true numbers, and only if it has lights. It is said from the second house on
+    const r = await ask('/v1/lights').catch(() => null); if (r && nums && nums.mun) { const a = T[4].find(([id]) => r.lit[id] && r.lit[id][0] > Math.max(1, nums.mun[0])); ahead = a ? [a[1], r.lit[a[0]][0]] : null; }
   }
 
   // ---------- fingers, mouse, keys
@@ -123,38 +134,43 @@
   D.addEventListener('gesturestart', e => e.preventDefault());
   function tap(x, y) {
     if (view.z < near()) {   // the houses are smaller than a finger: first it comes near, to where the finger is
-      const wx = view.x + (x * dpr - cv.width / 2) / view.z, wy = view.y - (y * dpr - cv.height / 2) / view.z, z = 3.1 * dpr; hint('Ahora toca tu casa'); fly({ x: wx, y: wy, z }, 620); return;
+      const wx = view.x + (x * dpr - cv.width / 2) / view.z, wy = view.y - (y * dpr - cv.height / 2) / view.z, z = 3.1 * dpr; if (!doors.hidden) { begin(); } hint('Ahora toca ' + casa()); fly({ x: wx, y: wy, z }, 620); return;
     }
     const f = Find && Find.on, i = f ? P.nearest((x * dpr - P.v.ox) / view.z, (P.v.oy - y * dpr) / view.z, 18 * dpr / view.z) : P.pick(x * dpr, y * dpr); if (i >= 0) { touch(i); if (f) { Find.night(); } }
   }
   cv.addEventListener('keydown', e => { if (!P) { return; } const s = 60 * dpr / view.z, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key]; if (k) { view.x += k[0]; view.y += k[1]; bound(); move(); } else if (e.key === '+' || e.key === '-') { zoomAt(innerWidth / 2, innerHeight / 2, e.key === '+' ? 1.4 : .714); move(); } else if (e.key === 'Enter' || e.key === ' ') { tap(innerWidth / 2, innerHeight / 2); } else { return; } e.preventDefault(); });
-  addEventListener('resize', () => { if (!P || !view) { return; } const w = cv.width; size(); if (w !== cv.width && !touched && !given) { view = P.fit(cv.width, cv.height, pad()); } shot = null; soon(); });
+  addEventListener('resize', () => { if (!P || !view) { return; } whole = null; const w = cv.width; size(); if (w !== cv.width && !touched && !given) { view = P.fit(cv.width, cv.height, pad()); } shot = null; soon(); });
 
   // ---------- the words beside the house
-  function label() { if (!given || !tag.classList.contains('on')) { return; } const [x, y] = P.xy(given.i), W = tag.offsetWidth, a = x / dpr, b = y / dpr, l = Math.max(16, Math.min(innerWidth - 16 - W, a - Math.min(W / 2, 90))), t = Math.max(b + 10, P.foot(given.i) / dpr) + 42; tag.style.transform = `translate(${l.toFixed(1)}px,${t.toFixed(1)}px)`; tag.style.setProperty('--at', Math.max(3, Math.min(W - 3, a - l)).toFixed(1) + 'px'); }
+  let box = null; function label() {   // under its house, or over it when below there is no room; away when the house is away
+    box = null; if (!given || !tag.classList.contains('on')) { return; } const i = given.i, [x, y] = P.xy(i), W = tag.offsetWidth, H = tag.offsetHeight, a = x / dpr, b = y / dpr, foot = Math.max(b + 10, P.foot(i) / dpr), roof = (P.v.oy - (P.y1[i] + P.H[i] * .52) * P.v.z) / dpr, [c, e] = clear(), hi = c / dpr + 6, lo = innerHeight - e / dpr;
+    const l = Math.max(16, Math.min(innerWidth - 16 - W, a - Math.min(W / 2, 90))), under = foot + 42 + H < lo, up = !under && roof - 42 - H > hi, t = up ? roof - 42 - H : foot + 42, off = a < 0 || a > innerWidth || foot < hi || (!under && !up); tag.classList.toggle('off', off); tag.classList.toggle('up', up); if (off) { return; }
+    tag.style.transform = `translate(${l.toFixed(1)}px,${t.toFixed(1)}px)`; tag.style.setProperty('--at', Math.max(3, Math.min(W - 3, a - l)).toFixed(1) + 'px'); box = [l - 4, t - 4, l + W + 4, t + H + 4].map(v => v * dpr);
+  }
 
   // ---------- opening a place
   async function open(id, n, o) {
-    const me = ++turn; o = o || {}; if (Find) { Find.done(); Find.night(); } place = id; name = n; P = null; nums = null; last = -1; given = null; tag.classList.remove('on'); send.hidden = true; more.hidden = true; count(); sign(n, id === T[0] ? '' : T[1]); cv.classList.remove('on'); hint(''); other.textContent = id === T[0] ? 'Está en otra aldea' : 'Otra aldea';
+    const me = ++turn; o = o || {}; if (Find) { Find.done(); Find.night(); } place = id; name = n; P = null; nums = null; last = -1; given = null; guest = -1; whole = null; tag.classList.remove('on'); send.hidden = true; more.hidden = true; count(); sign(n, id === T[0] ? '' : T[1]); cv.classList.remove('on'); hint(''); other.textContent = id === T[0] ? 'Está en otra aldea' : 'Otra aldea';
     const lights = ask('/v1/lights/' + id).catch(() => null), font = D.fonts ? D.fonts.load('600 12px Overpass').catch(() => null) : null; let q; try { q = await NIP.load(id); } catch (e) { q = await wait(1500).then(() => NIP.load(id)).catch(() => null); }
     if (me !== turn) { return; } if (!q) { hint('No se ha podido abrir el plano.', el('button', { className: 'plate', textContent: 'Probar otra vez', onclick: () => open(id, n, o) })); return; }
-    P = q; mine = (keep.get('mias', {})[id] || []).filter(i => i < P.n); lit = new Uint8Array(P.n); for (const i of mine) { lit[i] = 1; } const guest = o.house >= 0 && o.house < P.n && P.can[o.house];
-    const r = await Promise.race([lights, wait(guest ? 900 : 700)]); await Promise.race([font, wait(300)]); if (me !== turn) { return; } const put_ = a => { if (!a) { return; } const b = NIP.bits(a.bits, P.n); for (let i = 0; i < P.n; i++) { if (b[i] && !(given && given.dark && given.i === i)) { lit[i] = 1; } } told(a); };
-    size(); if (guest) { given = { i: o.house, d: o.d, dark: true }; } if (r) { put_(r); } else { lights.then(a => { if (a && me === turn) { put_(a); soon(); } }); }
-    P.streets().then(() => { if (me === turn) { shot = null; if (!moving) { soon(); } } }).catch(() => null);
-    if (guest) { await arrive(me); } else { view = P.fit(cv.width, cv.height, pad()); shot = null; paint(); cv.classList.add('on'); start(); } setTimeout(flush, 1500);
+    P = q; mine = (keep.get('mias', {})[id] || []).filter(i => i < P.n); lit = new Uint8Array(P.n); for (const i of mine) { lit[i] = 1; } const link_ = o.house >= 0 && o.house < P.n && P.can[o.house]; guest = link_ ? WORDS[o.d] ? o.d : 0 : -1;
+    const r = await Promise.race([lights, wait(link_ ? 900 : 700)]); await Promise.race([font, wait(300)]); if (me !== turn) { return; } const put_ = a => { if (!a) { return; } const b = NIP.bits(a.bits, P.n); for (let i = 0; i < P.n; i++) { if (b[i] && !(given && given.dark && given.i === i)) { lit[i] = 1; } } told(a); };
+    size(); if (link_) { given = { i: o.house, d: o.d, dark: true }; } if (r) { put_(r); } else { lights.then(a => { if (a && me === turn) { put_(a); soon(); } }); }
+    if (!FAR) P.streets().then(() => { if (me === turn) { shot = whole = null; if (!moving) { soon(); } } }).catch(() => null);
+    if (link_) { await arrive(me); } else { view = P.fit(cv.width, cv.height, pad()); shot = null; paint(); cv.classList.add('on'); start(); } setTimeout(flush, 1500);
   }
+  function begin() { hint('Toca una casa'); if (Find) { Find.show(); } if (P && view) { shot = null; soon(); } }
   function start() {
     if (Find) { Find.show(); }
-    if (T[2] && place === T[0]) { hint('Toca tu casa', [`De ${name} solo está el centro. ¿Y el pueblo de tu familia? `, el('a', { href: LOCAL ? '../' : HERE, textContent: 'Búscalo' })]); } else { hint('Toca tu casa'); }
+    if (FIRST) { hint(nums && nums.mun && !amount()[0] ? 'Enciende su primera casa' : 'Toca una casa y enciéndela'); } else if (T[2] && place === T[0]) { hint('Toca tu casa', [`De ${name} solo está el centro. ¿Y el pueblo de tu familia? `, el('a', { href: LOCAL ? '../' : HERE, textContent: 'Búscalo' })]); } else { hint('Toca tu casa'); }
   }
   // who opens a link: that house in the dark, its light comes on, its words, and then the whole village
   async function arrive(me) {
     const i = given.i, W = WORDS[given.d] || WORDS[0]; lit[i] = 0; still = true; const m = { t: 150 * dpr, b: 190 * dpr, l: 0, r: 0 }, c = P.close(i, cv.width, cv.height, m, dpr); view = Object.assign({}, c, { z: c.z * .93 }); view = P.close(i, cv.width, cv.height, m, dpr); shot = null; paint(); cv.classList.add('on');
     await wait(CALM ? 200 : 1000); if (me !== turn || !given || given.i !== i) { still = false; return; } given.dark = false; light(i, 520);   // it is not kept as one of mine
    
-    tag.replaceChildren(...[W[1] && D.createTextNode(W[1]), el('small', { textContent: W[1] ? 'Te lo manda quien ha encendido esta luz.' : 'Quien te manda esto ha encendido esta casa.' })].filter(Boolean)); await wait(420); if (me !== turn || !given) { still = false; return; } tag.classList.add('on'); label();
-    const go = flight; await wait(CALM ? 900 : 2300); if (me !== turn) { still = false; return; } hint('Toca la tuya'); if (Find) { Find.show(); } if (go !== flight || touched) { still = false; soon(); return; } await fly(P.fit(cv.width, cv.height, pad()), CALM ? 0 : 2100, t => t < .5 ? 8 * t ** 4 : 1 - (2 - 2 * t) ** 4 / 2); still = false; soon();
+    tag.replaceChildren(...[W[1] && D.createTextNode(W[1]), W[3] === '¿Es esta?' && el('small', { textContent: '¿No es esta? Toca la buena.' })].filter(Boolean)); await wait(420); if (me !== turn || !given) { still = false; return; } if (tag.firstChild) { tag.classList.add('on'); label(); }
+    const go = flight; await wait(CALM ? 900 : 2300); if (me !== turn) { still = false; return; } if (!touched && say.hidden) { hint(`¿Conoces ${name}?`); doors.hidden = false; out.hidden = true; } if (go !== flight || touched) { still = false; soon(); return; } await fly(P.fit(cv.width, cv.height, pad()), CALM ? 0 : 2100, t => t < .5 ? 8 * t ** 4 : 1 - (2 - 2 * t) ** 4 / 2); still = false; soon();
   }
 
   // ---------- sheets
@@ -162,8 +178,10 @@
     const over = !!$('sheet'); shut(); if (!over) { back = D.activeElement; } const s = el('section', { id: 'sheet' }, el('header', {}, el('h2', { textContent: title }), el('button', { className: 'x', ariaLabel: 'Cerrar', innerHTML: svg('<path d="M5 5l14 14M19 5 5 19"/>'), onclick: () => history.back() })), ...kids); s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', title); D.body.append(s); if (!over) { history.pushState({ sheet: 1 }, ''); } s.querySelector('.x').focus({ preventScroll: true }); return s;
   }
   function shut() { const s = $('sheet'); if (s) { s.remove(); if (back) { back.focus({ preventScroll: true }); } } } addEventListener('popstate', shut); addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheet')) { history.back(); } });
+  const HOUSES = '<p>Cada edificio es uno real, dibujado con su forma y sus plantas: © Dirección General del Catastro, © Bizkaiko Foru Aldundia, © Gipuzkoako Foru Aldundia (CC BY-SA 4.0), © Arabako Foru Aldundia, Gobierno de Navarra. Los tejados y las ventanas son inventados.</p><p>Calles, números, relieve y foto aérea: CC BY 4.0 scne.es, Instituto Geográfico Nacional. Tu navegador se los pide a ese instituto.</p><p>Si buscas tu casa por la calle, esa calle se pregunta al Instituto Geográfico Nacional. A nosotros no nos llega la calle: solo contamos si la casa se encontró por la calle, en la foto o con el dedo.</p>';
+  const HOUSES_FAR = '<p>Los edificios: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Microsoft, <a href="https://creativecommons.org/licenses/by/4.0/">Google Open Buildings</a>, <a href="https://creativecommons.org/licenses/by/4.0/">Esri Community Maps contributors</a>, TomTom · Overture Maps Foundation · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Muchos los ha encontrado un programa en fotos aéreas: puede faltar alguna casa. Los tejados y las ventanas son inventados. Los nombres de los pueblos: GeoNames (CC BY 4.0). Los nombres de iglesias, plazas y escuelas: Copyright 2024 Foursquare Labs, Inc. All rights reserved (Apache 2.0).</p>';
   function credits() {
-    sheet('Datos y privacidad', el('div', { className: 'text', innerHTML: `<p>Cada edificio es uno real, dibujado con su forma y sus plantas: © Dirección General del Catastro, © Bizkaiko Foru Aldundia, © Gipuzkoako Foru Aldundia (CC BY-SA 4.0), © Arabako Foru Aldundia, Gobierno de Navarra. Los tejados y las ventanas son inventados.</p><p>Calles, números, relieve y foto aérea: CC BY 4.0 scne.es, Instituto Geográfico Nacional. Tu navegador se los pide a ese instituto.</p><p>Si buscas tu casa por la calle, esa calle se pregunta al Instituto Geográfico Nacional. A nosotros no nos llega la calle: solo contamos si la casa se encontró por la calle, en la foto o con el dedo.</p><p>Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.</p><p>Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.</p><p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato.</p><p>Una vez encendida, la luz ya no se apaga.</p><p><a href="/pueblos/${slug}/">${el('i', { textContent: T[1] }).innerHTML}, casa a casa desde 1900</a></p>` }));
+    sheet('Datos y privacidad', el('div', { className: 'text', innerHTML: `${FAR ? HOUSES_FAR : HOUSES}<p>Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.</p><p>Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.</p><p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato.</p><p>Una vez encendida, la luz ya no se apaga.</p><p>Hecho por Cesio, en Valencia. <a href="mailto:hello@cesio.dev">hello@cesio.dev</a></p>${FAR ? '' : `<p><a href="/pueblos/${slug}/">${el('i', { textContent: T[1] }).innerHTML}, casa a casa desde 1900</a></p>`}` }));
   }
   async function villages() {
     const box = el('ul', { className: 'list' }), s = sheet('Las aldeas de ' + T[1], box), plain = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); let L; try { L = (await fetch(NIP.base + 'villages.json').then(r => r.json()))[T[0]] || []; } catch (e) { box.replaceWith(el('p', { textContent: 'No se ha podido abrir la lista. Prueba otra vez.' })); return; }
@@ -172,25 +190,27 @@
   }
 
   // ---------- sending: what house it is, the picture, and out
-  const link = d => HERE + slug + '/?de=wa#' + (place === T[0] ? '' : `lugar=${place.slice(T[0].length + 1)}&`) + `casa=${last}&d=${d}`, message = d => `He encendido la luz de ${WORDS[d][2]} en ${name}. ¿Enciendes la tuya?`;
-  send.onclick = () => {
-    let d = keep.get('d', 1), file = null, job = 0; const pic = el('div', { id: 'pic' }), which = el('div', { className: 'which' }), go = el('button', { className: 'plate', textContent: 'Enviar' }), rest_ = el('div', { className: 'links' }); which.setAttribute('role', 'radiogroup'); which.setAttribute('aria-label', '¿Qué casa es?');
+  const link = d => HERE + slug + '/?de=wa#' + (FAR ? T[0] + '&' : place === T[0] ? '' : `lugar=${place.slice(T[0].length + 1)}&`) + `casa=${last}&d=${d}`, message = d => {   // it asks what who reads it can answer. On an iPhone only the preview of the link is seen, and the house of the sender is not in it: «Ábrelo»
+    const [, , it, q] = WORDS[d]; return !d ? (first.has(place) ? `${name} estaba a oscuras y he encendido la primera luz. ` : `He encendido una luz en ${name}. `) + q : `He encendido la luz de ${it} en ${name}. ${q === '¿Es esta?' ? 'Ábrelo: ¿es esta?' : q}`; };
+  const sentOnce = new Set(); send.onclick = () => {
+    let d = FIRST ? 0 : keep.get('d', guest === 4 ? 4 : 1), file = null, job = 0; const pic = el('div', { id: 'pic' }), which = el('div', { className: 'which' }), go = el('button', { className: 'plate', textContent: 'Enviar' }), rest_ = el('div', { className: 'links' }); which.setAttribute('role', 'radiogroup'); which.setAttribute('aria-label', '¿Qué casa es?');
     const draw = () => {
-      const me = ++job; file = null; for (const b of which.children) { b.setAttribute('aria-checked', +b.value === d); } const c = NIP.card(P, { lit, house: last, words: WORDS[d][1], ask: '¿Enciendes la tuya?', sign: name, under: place === T[0] ? '' : T[1], link: 'cesio.es/enciende/' + (slug.length < 26 ? slug : ''), credit: '© ' + register(T[0].slice(0, 2)) + ', IGN' }); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name} de noche con una casa encendida`);
+      const me = ++job; file = null; for (const b of which.children) { b.setAttribute('aria-checked', +b.value === d); } const c = NIP.card(P, { lit, house: last, words: WORDS[d][1], ask: WORDS[d][3], sign: name, under: place === T[0] ? '' : T[1], link: 'cesio.es/enciende/' + (slug.length < 26 && !FAR ? slug : ''), credit: source() }); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name} de noche con una casa encendida`);
       const r = pic.getBoundingClientRect(), k = Math.min((r.width || 320) / c.width, (r.height || 280) / c.height); c.style.width = c.width * k + 'px'; c.style.height = c.height * k + 'px'; pic.replaceChildren(c); c.toBlob(b => { if (b && me === job) { file = new File([b], slug + '.jpg', { type: 'image/jpeg' }); } }, 'image/jpeg', .9);
     };
     for (const k of ORDER) { const b = el('button', { textContent: WORDS[k][0], value: k, onclick: () => { d = k; keep.set('d', d); draw(); } }); b.setAttribute('role', 'radio'); which.append(b); }
     const words = () => `${message(d)} ${link(d)}`; go.onclick = async () => {
-      const both = !IPHONE && file && navigator.canShare && navigator.canShare({ files: [file] }); if (navigator.share && (both || IPHONE || matchMedia('(pointer:coarse)').matches)) { try { await navigator.share(both ? { files: [file], text: words() } : { text: words() }); tell('share'); } catch (e) { if (e.name !== 'AbortError') { away(); } } } else { away(); }
+      const both = !IPHONE && file && navigator.canShare && navigator.canShare({ files: [file] }); if (navigator.share && (both || IPHONE || matchMedia('(pointer:coarse)').matches)) { try { await navigator.share(both ? { files: [file], text: words() } : { text: words() }); tell('share'); gone(); } catch (e) { if (e.name !== 'AbortError') { away(); } } } else { away(); }
     };
-    const away = () => { tell('share'); window.open('https://wa.me/?text=' + encodeURIComponent(words()), '_blank', 'noopener'); };
-    rest_.append(el('button', { textContent: 'Copiar el enlace', onclick: e => { const b = e.currentTarget; navigator.clipboard.writeText(words()).then(() => { b.textContent = 'Copiado'; tell('share'); }, () => { b.textContent = link(d); }); } }), el('button', { textContent: 'Guardar la imagen', onclick: () => { if (file) { const u = URL.createObjectURL(file); el('a', { href: u, download: file.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 9000); } } }), el('button', { textContent: 'Imprimir para la pared', onclick: async e => {   // the sheet of paper: pared.js comes only when somebody wants it
+    const away = () => { tell('share'); gone(); window.open('https://wa.me/?text=' + encodeURIComponent(words()), '_blank', 'noopener'); };
+    rest_.append(el('button', { textContent: 'Copiar el enlace', onclick: e => { const b = e.currentTarget; navigator.clipboard.writeText(words()).then(() => { b.textContent = 'Copiado'; tell('share'); gone(); }, () => { b.textContent = link(d); }); } }), el('button', { textContent: 'Guardar la imagen', onclick: () => { if (file) { const u = URL.createObjectURL(file); el('a', { href: u, download: file.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 9000); } } }), el('button', { textContent: 'Imprimir para la pared', onclick: async e => {   // the sheet of paper: pared.js comes only when somebody wants it
       const b = e.currentTarget; try { await (window.Pared || new Promise((yes, no) => { const j = el('script', { src: '../pared.js', onload: yes, onerror: no }); D.head.append(j); })); Pared.open({ P, mine: mine.includes(last) ? mine : mine.concat(last), last, sign: name, under: place === T[0] ? '' : T[1], line: WORDS[d][1], slug, sheet, tell }); } catch (x) { b.textContent = 'Ahora no se puede. Prueba otra vez'; }
     } }));
+    const paper = [...rest_.children].pop(), key = place + ' ' + last, gone = () => { sentOnce.add(key); paper.hidden = FAR; }; paper.hidden = FAR || !sentOnce.has(key);   // the paper only after sending: before, it takes the eye away
     sheet('¿Qué casa es?', pic, which, go, rest_); draw();
   };
 
-  Find = window.FindHouse ? FindHouse({ T, el, svg, wait, NIP, CALM, cv, photo, ways, more, links, hint, sheet, fly, touch, open, soon, get P() { return P; }, get view() { return view; }, get dpr() { return dpr; }, get place() { return place; }, get touched() { return touched; }, get lit() { return lit; },
+  Find = window.FindHouse ? FindHouse({ T, el, svg, wait, NIP, CALM, cv, photo, ways, more, links, hint, sheet, fly, touch, open, soon, get P() { return P; }, get view() { return view; }, get dpr() { return dpr; }, get place() { return place; }, get touched() { return touched; }, get lit() { return lit; }, casa,
     light: (i, k) => { anim = anim.filter(a => a.i !== i); if (k >= 0) { anim.push({ i, k }); } if (P.v && !moving) { P.light(cv, i, k >= 0 ? k : lit[i]); } else { soon(); } }, words: () => { given = null; tag.classList.remove('on'); } }) : null;
   const h = hash(), v = h.lugar && /^\d{4,8}$/.test(h.lugar) ? T[0] + '-' + h.lugar : '', sent = { house: h.casa ? +h.casa : -1, d: h.d ? +h.d : 0 }; tell('open');
   if (v) { sign(T[1]); fetch(NIP.base + 'villages.json').then(r => r.json()).then(j => (j[T[0]] || []).find(a => a[0] === h.lugar)).catch(() => null).then(a => open(a ? v : T[0], a ? a[1] : T[1], a ? sent : {})); } else { open(T[0], T[1], sent); }

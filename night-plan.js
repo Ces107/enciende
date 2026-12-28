@@ -6,7 +6,7 @@
      P.draw(canvas, { lit, mine, at, pad, dpr, labels })     the whole picture, at canvas.width x canvas.height real pixels; dpr: how many real pixels a pixel of the page has (lines, letters)
         keep: true while the picture moves: the names stay the same ones, they are chosen again in the next draw without it
         at: { x, y, z } metres from the middle, real pixels a metre · or a house number, to look at it closely · nothing: the whole village inside pad { t, r, b, l }
-        clear: [top, bottom] real pixels where no name is written (something lies over them)
+        clear: [top, bottom] real pixels where no name is written (something lies over them) · avoid: [x0, y0, x1, y1] the same, a rectangle
      P.light(canvas, house, k)             k 0…1: paints again only that house and what is around it (use it for the quarter of a second)
      P.pick(x, y, reach) -> house or -1    P.xy(house) -> [x, y]    P.fit(w, h, pad) and P.close(house, w, h, pad, dpr) -> { x, y, z }    P.near(house, k) -> the k nearest that can be lit, itself first
      P.streets() -> Promise: streets with their names, numbers, water, from the vector map of the IGN; draw again when it is ready. Without it, or without a network, the plan is complete all the same
@@ -115,8 +115,10 @@
   // from far: all the dark ones at once, in few strokes
   const FAR = ['#35414c', '#44525f', '#546471'];
   P.far = function (g, L, zc) {   // in lots of 250: one path with ten thousand outlines takes seconds
-    const z = this.v.z, lots = (A, up) => { for (let q = 0; q < A.length; q += 250) { g.beginPath(); for (let k = q; k < Math.min(A.length, q + 250); k++) { this.path(g, A[k], up ? this.H[A[k]] * K * z : 0); } g.fill('evenodd'); } };
-    g.fillStyle = '#151b20'; lots(L, false); const T = [[], [], [], []]; for (const i of L) { T[this.can[i] ? Math.floor(hash(i, 3) * 3) : 3].push(i); } T.forEach((A, t) => { g.fillStyle = t === 3 ? '#1b2127' : FAR[t]; lots(A, true); });
+    const { X, Y, at } = this, { z, ox, oy, dpr } = this.v, e = (zc < .6 ? .55 : .25) * dpr, rough = (i, up) => {   // corners that fall on the same point of the screen are left out
+      for (let r = this.first[i]; r < this.first[i + 1]; r++) { let q = at[r], n = at[r + 1], x = ox + X[q] * z, y = oy - Y[q] * z - up; if (this.hole[r] && zc < .3) { continue; } g.moveTo(x, y); for (q++; q < n; q++) { const a = ox + X[q] * z, b = oy - Y[q] * z - up; if (Math.abs(a - x) + Math.abs(b - y) < e) { continue; } g.lineTo(x = a, y = b); } g.closePath(); }
+    }; const lots = (A, up) => { for (let q = 0; q < A.length; q += 250) { g.beginPath(); for (let k = q; k < Math.min(A.length, q + 250); k++) { rough(A[k], up ? this.H[A[k]] * K * z : 0); } g.fill('evenodd'); } };
+    if (zc > .22) { g.fillStyle = '#151b20'; lots(L, false); } const T = [[], [], [], []]; for (const i of L) { T[this.can[i] ? Math.floor(hash(i, 3) * 3) : 3].push(i); } T.forEach((A, t) => { g.fillStyle = t === 3 ? '#1b2127' : FAR[t]; lots(A, true); });
   };
   P.dots = function (g, L, zc) {   // a lit house from far: its whole roof shines, never smaller than a point that can be seen
     const { z, dpr } = this.v, least = (zc < .5 ? 1.7 : 2.2) * dpr; for (const mine of [false, true]) { g.beginPath(); for (const i of L) { if (this.mine.has(i) === mine && this.pow[i] > .3) { const s = Math.sqrt(this.area[i]) * z, m = mine ? least * 1.7 : least; if (s >= m) { this.path(g, i, this.H[i] * K * z); } else { const [x, y] = this.xy(i); g.rect(x - m / 2, y - m / 2, m, m); } } } g.fillStyle = mine ? CORE : LAMP; g.fill(); }
@@ -165,12 +167,15 @@
     g.lineJoin = g.lineCap = 'round';
     if (M.lines.length && zc > .3) { g.beginPath(); for (const p of M.lines) { line(g, v, p); } g.lineWidth = Math.max(.5 * v.dpr, .3 * v.z); g.strokeStyle = '#12171c'; g.stroke(); }
     for (const w of [2, 5, 7]) { g.beginPath(); let k = 0; for (const s of M.streets) { if (s.w === w) { line(g, v, s.pts); k++; } } if (k) { g.lineWidth = Math.max((w === 2 ? .6 : 1) * v.dpr, w * v.z); g.strokeStyle = w === 2 ? '#141a1f' : w === 5 ? '#1a2026' : '#20272e'; g.stroke(); } }
+    if (M.box) { const B = M.box, X = [v.ox + B[0] * v.z, v.ox + B[2] * v.z], Y = [v.oy - B[1] * v.z, v.oy - B[3] * v.z], f = 90 * v.z, o = 160 * v.z;   // the streets end where the squares of the map end (some lines pass it a little): they go out little by little, not with a cut
+      for (const [e, d, up] of [[X[0], 1, 0], [X[1], -1, 0], [Y[0], 1, 1], [Y[1], -1, 1]]) { const l = up ? v.h : v.w; if (d > 0 ? e + f < 0 || e - o > l : e - f > l || e + o < 0) { continue; } const G = up ? g.createLinearGradient(0, e, 0, e + d * f) : g.createLinearGradient(e, 0, e + d * f, 0); G.addColorStop(0, NIGHT); G.addColorStop(1, 'rgba(6,7,8,0)'); g.fillStyle = G; const a = Math.min(e - d * o, e + d * f), n = f + o; if (up) { g.fillRect(X[0] - o, a, X[1] - X[0] + 2 * o, n); } else { g.fillRect(a, Y[0] - o, n, Y[1] - Y[0] + 2 * o); } }
+    }
   };
   // the names, once a drawing: the same place when only a corner is painted again
   P.write = function (g, zc, rx, ry, rw, rh) {
     const v = this.v, { z, ox, oy, dpr, w, h } = v; if (!this.tags) {
-      const T = this.tags = [], pad = 5 * dpr; const clear = this.o.clear || [4, 4]; this.tagz = z; const free = (x, y, a, b) => { for (const t of T) { if (Math.abs(t.x - x) < t.a + a + pad && Math.abs(t.y - y) < t.b + b + pad) { return false; } } return true; };
-      const put = (s, x, y, rot, size, kind) => { g.font = `${kind === 'n' ? 500 : 600} ${size * dpr}px ${FONT}`; const m = g.measureText(s).width / 2, c = Math.abs(Math.cos(rot)), n = Math.abs(Math.sin(rot)), q = size * dpr * .55, a = m * c + q * n, b = m * n + q * c; if (x - a < 4 || x + a > w - 4 || y - b < clear[0] || y + b > h - clear[1] || !free(x, y, a, b)) { return false; } T.push({ s, x, y, rot, size, kind, a, b, wx: (x - ox) / z, wy: (oy - y) / z }); return true; };
+      const T = this.tags = [], pad = 5 * dpr; const clear = this.o.clear || [4, 4], no = this.o.avoid; this.tagz = z; const free = (x, y, a, b) => { for (const t of T) { if (Math.abs(t.x - x) < t.a + a + pad && Math.abs(t.y - y) < t.b + b + pad) { return false; } } return true; };
+      const put = (s, x, y, rot, size, kind) => { g.font = `${kind === 'n' ? 500 : 600} ${size * dpr}px ${FONT}`; const m = g.measureText(s).width / 2, c = Math.abs(Math.cos(rot)), n = Math.abs(Math.sin(rot)), q = size * dpr * .55, a = m * c + q * n, b = m * n + q * c; if (x - a < 4 || x + a > w - 4 || y - b < clear[0] || y + b > h - clear[1] || (no && x + a > no[0] && x - a < no[2] && y + b > no[1] && y - b < no[3]) || !free(x, y, a, b)) { return false; } T.push({ s, x, y, rot, size, kind, a, b, wx: (x - ox) / z, wy: (oy - y) / z }); return true; };
       const main = m => m.church ? /^(iglesia|catedral|bas[ií]lica|parroquia|esgl[eé]sia|igrexa|santa? |sant |san )/i.test(m.name) ? 0 : 1 : /^(ayuntamiento|concello|casa consistorial|ajuntament|udaletxea)/i.test(m.name) ? 2 : 3, N = this.names.slice().sort((a, b) => main(a) - main(b)); let k = 0;
       for (const t of this.old || []) { if (t.kind === 's' && zc > 1.5) { put(t.s, ox + t.wx * z, oy - t.wy * z, t.rot, t.size, 's'); } }   // the ones that were there stay
       for (const m of N) { if (k >= (zc < 1.05 ? 1 : 6)) { break; } if (zc > .28 && put(m.name.length > 34 ? m.name.slice(0, 32).trim() + '…' : m.name, ox + m.x * z, oy - (m.i < 0 ? m.y : this.y0[m.i]) * z + 11 * dpr, 0, 13, 'm')) { k++; } }
@@ -193,7 +198,7 @@
     for (const t of this.tags) { if ((t.kind === 'n' && z < this.tagz * .96) || (t.kind === 's' && z < this.tagz * .7) || t.x + t.a < rx || t.x - t.a > rx + rw || t.y + t.b < ry || t.y - t.b > ry + rh) { continue; } g.save(); g.translate(t.x, t.y); g.rotate(t.rot); g.font = `${t.kind === 'n' ? 500 : 600} ${t.size * dpr}px ${FONT}`; g.lineWidth = 3.4 * dpr; g.strokeStyle = 'rgba(6,7,8,.86)'; g.strokeText(t.s, 0, 0); g.fillStyle = t.kind === 'm' ? SAY : DIM; g.fillText(t.s, 0, 0); g.restore(); }
   };
 
-  const calm = s => s.replace(/[A-ZÀ-Ü]{3,}[A-ZÀ-Ü']*/g, w => /^(XX|II|III|VII|VIII|XII|XIII|XIV|XVI|XVII|XIX|XXI|XXII|XXIII)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase()); NP.calm = calm;   // 'Poblado BLASCO IBAÑEZ'
+  const calm = s => s.replace(/[A-ZÀ-Ü]{3,}[A-ZÀ-Ü']*/g, w => /^(XX|II|III|VII|VIII|XII|XIII|XIV|XVI|XVII|XIX|XXI|XXII|XXIII)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase()).replace(/^([^\s/]+) ([^/]+?),? \(?(de las?|de los|de|del|las?|los|el|els|les|dels|as|os)\)?$/i, (m, k, n, a) => k + ' ' + a.toLowerCase() + ' ' + n).replace(/ (DE|DEL|LAS?|LOS|EL|DA|DO|EN|AL|Y)(?= )/g, m => m.toLowerCase()); NP.calm = calm;   // the registers write the article behind: 'Camino Atalaya DE LA'   // 'Poblado BLASCO IBAÑEZ'
 
   // ---------- streets, numbers and water of the vector map of the IGN (scne.es, CC BY 4.0). A few tiles, asked for by the page itself
   P.streets = function () { if (/^[a-z]{2}-/.test(this.id)) { return Promise.resolve(this); } return this.asked || (this.asked = streets(this).catch(e => { this.asked = null; throw e; })); };
@@ -210,7 +215,7 @@
         else if (tag.tunel !== 'T') { const w = /^(camino|senda)/.test(name) ? 2 : name === 'via_urbana_lin' ? 5 : 7; for (const pts of L) { M.streets.push({ name: calm(tag.nombre || ''), w, pts }); } }
       });
     }));
-    if (!got) { throw new Error('no map'); } if (!M.land.length) { M.land = null; } plan.map = M; plan.tags = null; return plan;
+    if (!got) { throw new Error('no map'); } M.box = [0, 1, 2, 3].map(k => (k === 0 || k === 3 ? Math.min : Math.max)(...M.tiles.map(q => q[k]))); if (!M.land.length) { M.land = null; } plan.map = M; plan.tags = null; return plan;
   }
   const WANT = /^(comunidad_autonoma_pol|lamina_agua_pol|altimetria_lin|portal_pto|via_urbana_lin|carretera_.*_lin|autopista.*_lin|autovia.*_lin|camino_lin|senda_lin)$/;
   function read(b, f) { let p = 0; const v = () => { let s = 0, o = 0, c; do { c = b[p++]; o += (c & 127) * 2 ** s; s += 7; } while (c > 127); return o; }; while (p < b.length) { const t = v(), w = t & 7; let d; if (w === 0) { d = v(); } else if (w === 2) { const l = v(); d = b.subarray(p, p + l); p += l; } else { d = b.subarray(p, p + (w === 5 ? 4 : 8)); p += w === 5 ? 4 : 8; } f(t >> 3, d); } }

@@ -31,15 +31,19 @@
     // the houses: none is cut by the edge
     const path = i => { for (let r = P.first[i]; r < P.first[i + 1]; r++) { for (let q = P.at[r]; q < P.at[r + 1]; q++) { const x = v.ox + P.X[q] * v.z, y = v.oy - P.Y[q] * v.z; if (q === P.at[r]) { g.moveTo(x, y); } else { g.lineTo(x, y); } } g.closePath(); } };
     const seen = i => { const a = v.ox + P.x0[i] * v.z, b = v.ox + P.x1[i] * v.z, c = v.oy - P.y1[i] * v.z, d = v.oy - P.y0[i] * v.z; return a >= M && b <= W - M && c >= TOP && d <= LOW && d > y0 - 2 && c < y0 + h + 2; };
+    const seen0 = i => { const a = v.ox + P.x0[i] * v.z, b = v.ox + P.x1[i] * v.z, c = v.oy - P.y1[i] * v.z, d = v.oy - P.y0[i] * v.z; return a >= M && b <= W - M && c >= TOP && d <= LOW; };   // on the sheet, whatever strip is being painted
     g.fillStyle = g.strokeStyle = INK; g.lineJoin = 'round'; g.lineWidth = .1; for (let i = 0; i < P.n; i++) { if (!own.has(i) && seen(i)) { g.beginPath(); path(i); g.fill('evenodd'); g.stroke(); } }   // the thin line closes the seam between two houses that touch
     for (const [k, c] of [[1.5, '#fff'], [.5, INK]]) { g.lineWidth = k; g.strokeStyle = c; for (const i of own) { if (i < P.n && seen(i)) { g.beginPath(); path(i); g.stroke(); } } }   // black around the yellow: a printer without colour shows them too
     g.fillStyle = YELLOW; for (const i of own) { if (i < P.n && seen(i)) { g.beginPath(); path(i); g.fill('evenodd'); } }
+    // the house of the words: a ring around it and the thin line down to them, as in the picture that is sent; white at both sides, to be seen over the black houses
+    const l0 = o.line && P.can[o.last] && seen0(o.last) ? o.last : -1, rx = l0 < 0 ? W / 2 : v.ox + (P.x0[l0] + P.x1[l0]) / 2 * v.z, ry = l0 < 0 ? 0 : v.oy - (P.y0[l0] + P.y1[l0]) / 2 * v.z, rr = l0 < 0 ? 0 : Math.max(4.2, Math.hypot(P.x1[l0] - P.x0[l0], P.y1[l0] - P.y0[l0]) * v.z / 2 + 1.6), words = o.line ? letters(g, 700, 10, o.line, W - 2 * M, 2) : null, wy = words && words.L.length > 1 ? 260 : 266;
+    if (l0 >= 0) { for (const [k, c] of [[2, '#fff'], [.55, INK]]) { g.lineWidth = k; g.strokeStyle = c; g.beginPath(); g.arc(rx, ry, rr, 0, 7); g.moveTo(rx, ry + rr); g.lineTo(rx, wy - words.size * .95); g.stroke(); } }
     // the sign with the name
     g.textBaseline = 'alphabetic'; g.textAlign = 'center'; const t = letters(g, 700, 13, o.sign, W - 2 * M - 14, 2), k = t.size, lh = k * .98; let w = t.w, small = 0; if (o.under) { small = k * .46; g.font = `500 ${small}px ${FONT}`; w = Math.max(w, g.measureText(o.under).width); }
     const bw = w + k, bh = t.L.length * lh + k * .62 + small * 1.2, bx = (W - bw) / 2, by = Math.max(8, (TOP - 4 - bh) / 2 + 3); g.lineWidth = .7; g.strokeStyle = INK; g.beginPath(); g.roundRect(bx, by, bw, bh, 2.2); g.stroke();
     g.fillStyle = INK; g.font = `700 ${k}px ${FONT}`; t.L.forEach((l, i) => g.fillText(l, W / 2, by + k * .31 + lh * i + k * .8)); if (small) { g.font = `500 ${small}px ${FONT}`; g.fillText(o.under, W / 2, by + k * .31 + lh * t.L.length + small * .85); }
     // the line, and the small print
-    if (o.line) { const q = letters(g, 700, 10, o.line, W - 2 * M, 2); q.L.forEach((l, i) => g.fillText(l, W / 2, (q.L.length > 1 ? 260 : 266) + i * q.size * 1.12)); }
+    if (words) { letters(g, 700, 10, o.line, W - 2 * M, 2); const x = Math.max(M + words.w / 2, Math.min(W - M - words.w / 2, l0 < 0 ? W / 2 : W / 2 + (rx - W / 2) * .7)); words.L.forEach((l, i) => g.fillText(l, x, wy + i * words.size * 1.12)); }
     g.textAlign = 'left'; g.font = `600 3.8px ${FONT}`; g.fillText('cesio.es/enciende', M, 287); g.textAlign = 'right'; g.fillStyle = '#444'; credit(P.id).forEach((l, i) => { letters(g, 400, 2.3, l, W - 2 * M - 40, 1); g.fillText(l, W - M, 284 + i * 3); }); g.restore();
   }
 
