@@ -101,22 +101,23 @@ def packed(L, B):   # the shape read by map.js: provinces with their points, the
     return base64.b64encode(bytes(k.b)).decode()
 
 
-CREDIT = '''<p>Municipios y límites: © Instituto Geográfico Nacional (CC BY 4.0). Casas: © Dirección General del Catastro, © Bizkaiko Foru Aldundia, © Gipuzkoako Foru Aldundia (CC BY-SA 4.0), © Arabako Foru Aldundia, Gobierno de Navarra.</p>
+WHO = '<p>Hecho por Cesio, en Valencia. <a href="mailto:hello@cesio.dev">hello@cesio.dev</a></p>'
+CREDIT = WHO + '''<p>Municipios y límites: © Instituto Geográfico Nacional (CC BY 4.0). Casas: © Dirección General del Catastro, © Bizkaiko Foru Aldundia, © Gipuzkoako Foru Aldundia (CC BY-SA 4.0), © Arabako Foru Aldundia, Gobierno de Navarra.</p>
 <p class="no"><button class="datos">Datos y privacidad</button></p><p class="no"><a href="/pueblos/">Todos los pueblos de España, casa a casa</a></p>'''
 # the text of D2, the same as in the sheet of each village; only the last sentence is of these pages
 PRIVACY = '''<dialog id="datos" aria-labelledby="datos-t"><form method="dialog"><h2 id="datos-t">Datos y privacidad</h2><button>Cerrar</button></form>
 <p>Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.</p>
 <p>Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Tu dirección de internet nos llega, como a cualquier página, y la usamos para frenar a los robots.</p>
-<p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato. El nombre del pueblo que escribes se busca en la propia página y no se envía.</p></dialog>'''
+<p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato. El nombre del pueblo que escribes se busca en la propia página y no se envía.</p>''' + WHO + '</dialog>'
 
 
-OPEN = False   # True on Wednesday 30 December at 12:00, when the lead says so: the front page may then be found in Google
+OPEN = (H / 'OPEN').exists()   # open.sh makes that file on Wednesday 30 December at 19:00: Google may then list the front page and the 50 provinces; the villages never from here
 def css(up): return (SITE / 'map.css').read_text(encoding='utf8').strip().replace('url(overpass', f'url({up}overpass')   # inside the page: one trip less before the first picture; cesio.es loads the file
 def shell(title, desc, path, pic, body, tail):
     u = URL + path; up = '../' * path.count('/')
     return f'''<!DOCTYPE html>
 <html lang="es" class="n"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="theme-color" content="#060708"><meta name="color-scheme" content="dark">{'<meta name="robots" content="noindex,follow">' if path or not OPEN else '<meta name="robots" content="max-image-preview:large">'}<link rel="canonical" href="{u}">
+<title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="theme-color" content="#060708"><meta name="color-scheme" content="dark">{'<meta name="robots" content="noindex,follow">' if not OPEN else '<meta name="robots" content="max-image-preview:large">'}<link rel="canonical" href="{u}">
 <meta property="og:type" content="website"><meta property="og:url" content="{u}"><meta property="og:locale" content="es_ES"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{URL}compartir/{pic}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="preload" href="{up}overpass.woff2" as="font" type="font/woff2" crossorigin><style>{css(up)}</style></head>
 {body}
@@ -125,7 +126,8 @@ def shell(title, desc, path, pic, body, tail):
 '''
 
 
-BOX = '''<div class="busca"><input class="sign" type="text" placeholder="Escribe tu pueblo" aria-label="Escribe tu pueblo" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" hidden></ul></div><p class="que">Cada punto es un municipio. Escribe el tuyo y enciende tu casa.</p>'''
+BOX = '''<div class="busca"><input class="sign" type="text" placeholder="Escribe tu pueblo" aria-label="Escribe tu pueblo" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" hidden></ul></div><p class="que">Un pueblo se enciende cuando alguien toca allí su casa. Escribe el tuyo.</p>'''
+NONE = '<button class="uno sin" hidden>¿No tienes pueblo? <span>Enciende uno que esté a oscuras</span></button>'   # only on the front page
 
 
 def main():
@@ -138,8 +140,8 @@ def main():
     print('spain.js', (SITE / 'spain.js').stat().st_size, 'lines', len(B), 'points', sum(len(b[2]) for b in B))
     order = sorted(name, key=lambda p: key(name[p]['name'])); href = lambda p, up='': up + (name[p]['slug'] + '/' if name[p]['one'] else f'provincia/{name[p]["slug"]}/')
     li = ''.join(f'<li><a href="{href(p)}" data-p="{int(p)}">{E(name[p]["name"])}<small></small></a></li>' for p in order)
-    front = f'''<body><main class="noche" data-mapa><h1 class="wait"><span class="solo">Enciende tu pueblo</span></h1>{BOX}<div class="mapa"><canvas role="img" aria-label="Mapa de España de noche, con un punto por cada municipio"></canvas></div></main>
-<div class="mas"><p>Un pueblo tiene luz desde que alguien enciende allí la primera casa.</p><p class="meta" hidden>El 5 de enero es la noche de Reyes. Ojalá no quede ningún pueblo a oscuras.</p><div class="acts"><button class="uno" hidden>Llévame a un pueblo a oscuras</button></div>
+    front = f'''<body><main class="noche" data-mapa><h1 class="wait"><span class="solo">Enciende tu pueblo</span></h1>{BOX}{NONE}<div class="mapa"><canvas role="img" aria-label="Mapa de España de noche, con un punto por cada municipio"></canvas></div></main>
+<div class="mas"><p class="meta" hidden>El 5 de enero es la noche de Reyes. Ojalá no quede ningún pueblo a oscuras.</p>
 <h2>¿Cuántos pueblos quedan a oscuras en tu provincia?</h2><ul class="lugares provs">{li}</ul><footer class="pie">{CREDIT}</footer>{PRIVACY}</div>
 <noscript><style>.noche h1.wait{{opacity:1}}</style></noscript></body>'''
     (SITE / 'index.html').write_text(shell('Enciende tu pueblo: los 8.132 de España, de noche', 'Todos los pueblos de España están a oscuras. Escribe el tuyo, toca tu casa y enciende su luz.', '', 'espana', front, '<script src="@@spain.js"></script><script src="@@map.js"></script>'), encoding='utf8', newline='\n')
@@ -150,11 +152,12 @@ def main():
         me = int(p); b = [x for x in fine if me in x[:2]]; l = sorted(l, key=lambda t: key(t['name'])); q = packed(sorted(l, key=lambda t: t['id']), b); o = SITE / 'provincia' / d['slug']; o.mkdir(parents=True, exist_ok=True)
         rows = ''.join(f'<li><a href="../../{t["slug"]}/" data-i="{t["id"]}">{E(t["name"])}</a></li>' for t in l)
         body = f'''<body class="prov"><main class="noche" data-mapa data-prov="{me}"><a class="up" href="../../">Toda España</a><h1 class="wait"><span class="solo">Pueblos {E(d["of"])}</span></h1>{BOX}<div class="mapa"><canvas role="img" aria-label="Mapa {E(d["of"])} de noche, con un punto por cada municipio"></canvas></div></main>
-<div class="mas"><div class="acts"><button class="uno" hidden>Llévame a un pueblo {E(d["of"])} a oscuras</button><button class="foto">Descargar el mapa</button><button class="copia">Copiar la lista</button></div>
+<div class="mas"><div class="acts"><button class="uno" hidden>Llévame a un pueblo {E(d["of"])} a oscuras</button><button class="foto">Descargar el mapa</button><button class="copia">Copiar la lista</button></div><p class="meta">Podéis publicar este mapa citando cesio.es/enciende y el Instituto Geográfico Nacional.</p>
 <section class="on" hidden><h2>Ya tienen casas encendidas</h2><ul class="lugares"></ul></section><section class="off"><h2>Los {es(len(l))} municipios {E(d["of"])}</h2><ul class="lugares">{rows}</ul></section>
 <footer class="pie">{CREDIT}</footer>{PRIVACY}</div><noscript><style>.noche h1.wait{{opacity:1}}</style></noscript></body>'''
         tail = f'<script>window.SPAIN={{prov:{{{me}:{json.dumps([d["name"], d["slug"], d["of"]], ensure_ascii=False)}}},map:"{q}"}}</script><script src="@@map.js"></script>'
         (o / 'index.html').write_text(shell(f'Pueblos {d["of"]} que siguen a oscuras', f'Los {es(len(l))} municipios {d["of"]}, de noche: cuáles tienen ya una luz y cuáles no.', f'provincia/{d["slug"]}/', d['slug'], body, tail), encoding='utf8', newline='\n'); n += 1
+    if OPEN: (SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{URL}{u}</loc></url>\n' for u in [''] + [f'provincia/{d["slug"]}/' for d in sorted(name.values(), key=lambda d: d['slug']) if not d['one']]) + '</urlset>\n', encoding='utf8', newline='\n')
     (H / 'provinces.json').write_text(json.dumps(name, ensure_ascii=False, indent=1), encoding='utf8'); print(n, 'pages; the heaviest', max(f.stat().st_size for f in (SITE / 'provincia').glob('*/index.html')))
 
 
