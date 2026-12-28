@@ -94,7 +94,7 @@
   }
   // the village where this person has just lit a house: town.js leaves { "33021": [lit, of, Date.now()] } with the numbers of the server's answer, because the list of the whole country is up to 30 s older
   function just() { try { const o = JSON.parse(localStorage.getItem('enciende:just') || '{}'), r = {}; for (const id in o) { if (Date.now() - o[id][2] < 600000) { r[id] = o[id]; } } return r; } catch (e) { return {}; } }
-  const called = new Set(); function sayName(t) { const say = () => { if (!t.name || D.hidden || plates.size > 1) { return; } const p = plate(t, [el('small', { textContent: say('Se ha encendido') + ' ' }), t.name], 'go new', hrefOf(t)); p.ring = true; paint(); setTimeout(() => { p.off(); paint(); }, 5000); }; if (t.name) { say(); } else { getNames().then(say, () => null); } }
+  const called = new Set(); function sayName(t) { const show = () => { if (!t.name || D.hidden || plates.size > 1) { return; } const p = plate(t, [el('small', { textContent: say('Se ha encendido') + ' ' }), t.name], 'go new', hrefOf(t)); p.ring = true; paint(); setTimeout(() => { p.off(); paint(); }, 5000); }; if (t.name) { show(); } else { getNames().then(show, () => null); } }
   function take(j) {
     const now = performance.now(), born = [], own = just(); for (const id in own) { if (byId.has(id) && !((j.lit[id] || [0])[0] >= own[id][0])) { j.lit[id] = own[id]; } }
     for (const id in j.lit) { const t = byId.get(id), n = Number(j.lit[id][0]) || 0; if (!t || n < 1) { continue; } if (!t.n) { born.push(t); } else { t.n = n; } t.want = n; }
