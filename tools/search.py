@@ -13,7 +13,7 @@ with sync_playwright() as p:
             I = [i for i in g.query_selector_all('input') if i.is_visible() and (i.get_attribute('type') or 'text') in ('text', 'search')]
             if not I: res.append('no box to write in'); bad += u.endswith('cudillero/') is False
             for q, want in Q if I else []:
-                I[0].focus(); I[0].fill(''); I[0].type(q, delay=25); g.wait_for_timeout(1200); t = g.evaluate("[...document.querySelectorAll('li,[role=option]')].filter(e => e.offsetParent).slice(0, 8).map(e => e.innerText.replace(/\\n/g, ' ')).join(' · ')"); good = want.lower() in t.lower(); n += good; res.append(f'{q}: {"ok" if good else "NO " + t[:120]}')
+                I[0].focus(); I[0].fill(''); I[0].type(q, delay=25); g.wait_for_timeout(1200); t = g.evaluate("[...document.querySelectorAll(document.getElementById('hits') ? '#hits > *' : 'li,[role=option]')].filter(e => e.offsetParent).slice(0, 8).map(e => e.innerText.replace(/\\n/g, ' ')).join(' · ')"); good = want.lower() in t.lower(); n += good; res.append(f'{q}: {"ok" if good else "NO " + t[:120]}')
                 if q == 'ovinana': g.screenshot(path=f'{out}-{w}-{u.split("/")[3]}{len(u)}.png')
             bad += len(err) + (len(Q) - n if I else 0); print(w, u, res, err[:4]); c.close()
     b.close()
