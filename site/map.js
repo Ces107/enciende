@@ -94,8 +94,10 @@
     const now = performance.now(), born = [], own = just(); for (const id in own) { if (byId.has(id) && !((j.lit[id] || [0])[0] >= own[id][0])) { j.lit[id] = own[id]; } }
     for (const id in j.lit) { const t = byId.get(id), n = Number(j.lit[id][0]) || 0; if (!t || n < 1) { continue; } if (!t.n) { born.push(t); } else { t.n = n; } t.want = n; }
     if (first) { for (const t of born) { t.n = t.want; t.at = CALM ? now : now + Math.random() * 1100; if (own[t.id] && !called.has(t.id)) { called.add(t.id); t.fresh = true; t.at = now + 1500; setTimeout(sayName, 1700, t); } } first = false; } else { born.forEach((t, i) => { if (i > 60) { t.n = t.want; t.at = now; } else { setTimeout(light, i * Math.min(2600, 27000 / born.length), t); } }); }   // the new ones of these 30 seconds, one after another
-    known = true; { const p = box.querySelector('.que'); if (p && p.dataset.was) { p.textContent = p.dataset.was; delete p.dataset.was; } } count(); paint();
+    known = true; { const p = box.querySelector('.que'); if (p && p.dataset.was) { p.textContent = p.dataset.was; delete p.dataset.was; } } count(); paint(); if (jump) { jump = false; toDark(); }
   }
+  let jump = !one && location.hash === '#primera';   // «Otro pueblo a oscuras», from a village: straight to another one still dark, and the button «back» does not stop here
+  async function toDark() { const L = T.filter(t => !t.n), t = L[Math.floor(Math.random() * L.length)]; if (!t) { return; } try { if (!t.name) { await getNames(); } location.replace(hrefOf(t) + '#primera'); } catch (e) { /* no list of names: the front page stays, with its link */ } }
   function light(t) { if (t.n) { return; } t.n = t.want; t.at = performance.now(); t.fresh = true; count(); paint(); sayName(t); }
 
   // ---------- the words
@@ -136,7 +138,7 @@
   addEventListener('pageshow', e => { if (e.persisted) { clear(); flight = null; C = home; baseKey = ''; paint(); ask(); } });
   for (const b of $$('.uno')) {
     b.onclick = async () => {
-      const L = T.filter(t => !t.n), t = L[Math.floor(Math.random() * L.length)]; if (!t) { return; } if (!t.name) { try { await getNames(); } catch (e) { return; } } const go = () => { location.href = hrefOf(t); }; if (CALM) { go(); return; }
+      const L = T.filter(t => !t.n), t = L[Math.floor(Math.random() * L.length)]; if (!t) { return; } if (!t.name) { try { await getNames(); } catch (e) { return; } } const go = () => { location.href = hrefOf(t) + '#primera'; }; if (CALM) { go(); return; }
       box.scrollIntoView({ behavior: 'smooth', block: 'start' }); clear(); await new Promise(r => setTimeout(r, scrollY > 40 ? 450 : 60)); spot = t; const p = plate(t, t.name, 'say'); paint(); const r = one ? 160 : 420; setTimeout(() => fly([t.x - r, t.y - r, t.x + r, t.y + r], () => setTimeout(() => { p.off(); go(); }, 420)), 260);
     };
   }
@@ -183,6 +185,6 @@
   for (const p of $$('.meta')) { p.hidden = Date.now() > Date.UTC(2027, 0, 5, 23); }
   size(); new ResizeObserver(() => { if (map.clientWidth !== W || map.clientHeight !== H) { size(); } }).observe(map); if (D.fonts && D.fonts.ready) { D.fonts.ready.then(() => { baseKey = ''; paint(); }); }
   { const d = $('#datos'), b = $('.datos'); if (d && b) { b.onclick = () => { if (d.showModal) { d.showModal(); } else { d.setAttribute('open', ''); } }; d.addEventListener('click', e => { if (e.target === d) { d.close(); } }); } }
-  ask(); setTimeout(() => { if (!known) { head(); } }, 2500); setTimeout(() => { const p = box.querySelector('.que'); if (!known && p) { p.dataset.was = p.textContent; p.textContent = 'Cada punto es un municipio. Ahora no podemos saber cuáles tienen luz.'; } }, 9000); D.addEventListener('visibilitychange', () => { if (!D.hidden) { ask(); } }); tell('open'); addEventListener('load', () => setTimeout(() => getNames().catch(() => null), 1200));
+  ask(); setTimeout(() => { if (!known) { head(); } }, 2500); setTimeout(() => { const p = box.querySelector('.que'); if (!known && p) { p.dataset.was = p.textContent; p.textContent = 'Un pueblo se enciende cuando alguien toca allí su casa. Ahora no podemos saber cuáles tienen luz.'; } }, 9000); D.addEventListener('visibilitychange', () => { if (!D.hidden) { ask(); } }); tell('open'); addEventListener('load', () => setTimeout(() => getNames().catch(() => null), 1200));
   window.Spain = { towns: T, provs, get known() { return known; }, get cam() { return C; }, get drawn() { return drawn; }, light: id => { const t = byId.get(id); t.want = 1; light(t); }, picture };
 })();
