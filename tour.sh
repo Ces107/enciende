@@ -1,2 +1,2 @@
 cp -r over/. site/
-python tools/big.py big
+python tools/check.py shots/k
