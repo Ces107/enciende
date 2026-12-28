@@ -111,11 +111,20 @@
     const dark = !lit[i] && !anim.some(a => a.i === i); last = i; note(); if (!mine.includes(i)) { mine.push(i); const m = keep.get('mias', {}); m[place] = mine.slice(-400); keep.set('mias', m); }
     if (dark) { put(place, i);   // the number goes up when the server has it, in told()
       light(i); if (navigator.vibrate && !quiet) { try { navigator.vibrate(8); } catch (e) { /* no matter */ } } } else { soon(); }
-    if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched === 1) { tell('play', how || (Find && (Find.on ? 'photo' : Find.via)) || 'finger'); mute.hidden = false; after(); } if (touched === 3 && TESELO) { game.hidden = false; }
+    if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched >= 3) { shelf(); } if (touched === 1) { tell('play', how || (Find && (Find.on ? 'photo' : Find.via)) || 'finger'); mute.hidden = false; after(); } if (touched === 3 && TESELO) { game.hidden = false; }
     if (!line) { hint(''); } if (FIRST) { out.textContent = 'Otro pueblo a oscuras'; out.href = UP + '#primera'; } if (Find) { Find.done(); } send.hidden = false; whole = null;
   }
   async function after() {   // the nearest village that is ahead: only true numbers, and only if it has lights. It is said from the second house on
     const r = await ask('/v1/lights').catch(() => null); if (r && nums && nums.mun) { const a = T[4].find(([id]) => r.lit[id] && r.lit[id][0] > Math.max(1, nums.mun[0])); ahead = a ? [a[1], r.lit[a[0]][0]] : null; }
+  }
+
+  // the book of all the villages, open at the page of this one: after the third house or after sending, once a visit. Nothing is seen while /pueblos/book-page.js has no address of the book
+  let shelved = false; async function shelf() {
+    if (shelved || FAR || D.body.classList.contains('playing')) { return; } shelved = true; try {
+      await new Promise((ok, no) => D.head.append(el('script', { src: '/pueblos/book-page.js', onload: ok, onerror: no }))); const t = { id: T[0], name: T[1], lat: P.lat, lon: P.lon }, o = { small: true, tell };
+      const a = await window.BookPage.card(t, o); if (!a) { return; } const b = innerHeight > 760 ? await window.BookPage.drowned(t, o) : null; while ($('sheet') || D.body.classList.contains('playing')) { await wait(400); }
+      if (b) { b.style.cssText = 'text-align:left;padding:11px 0;width:fit-content'; } const d = el('div', { id: 'libro' }, a, b); d.style.cssText = 'margin-top:12px;color:#fff2d9'; links.before(d); if (P && view && !F.size) { fly({ x: view.x, y: view.y - (d.offsetHeight + 12) / 2 * dpr / view.z, z: view.z }, CALM ? 0 : 400); }   // the plan goes up as much, so that no light is covered
+    } catch (e) { /* the page is as it was */ }
   }
 
   // ---------- fingers, mouse, keys
@@ -210,7 +219,7 @@
     rest_.append(el('button', { textContent: 'Copiar el enlace', onclick: e => { const b = e.currentTarget; navigator.clipboard.writeText(words()).then(() => { b.textContent = 'Copiado'; tell('share'); gone(); }, () => { b.textContent = link(d); }); } }), el('button', { textContent: 'Guardar la imagen', onclick: () => { if (file) { const u = URL.createObjectURL(file); el('a', { href: u, download: file.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 9000); } } }), el('button', { textContent: 'Imprimir para la pared', onclick: async e => {   // the sheet of paper: pared.js comes only when somebody wants it
       const b = e.currentTarget; try { await (window.Pared || new Promise((yes, no) => { const j = el('script', { src: '../pared.js', onload: yes, onerror: no }); D.head.append(j); })); Pared.open({ P, mine: mine.includes(last) ? mine : mine.concat(last), last, sign: name, under: place === T[0] ? '' : T[1], line: WORDS[d][1], slug, sheet, tell }); } catch (x) { b.textContent = 'Ahora no se puede. Prueba otra vez'; }
     } }));
-    const paper = [...rest_.children].pop(), key = place + ' ' + last, gone = () => { sentOnce.add(key); paper.hidden = FAR; }; paper.hidden = FAR || !sentOnce.has(key);   // the paper only after sending: before, it takes the eye away
+    const paper = [...rest_.children].pop(), key = place + ' ' + last, gone = () => { sentOnce.add(key); paper.hidden = FAR; shelf(); }; paper.hidden = FAR || !sentOnce.has(key);   // the paper only after sending: before, it takes the eye away
     sheet('¿Qué casa es?', pic, which, go, rest_); draw();
   };
 
