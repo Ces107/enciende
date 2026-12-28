@@ -57,7 +57,7 @@
     g.setTransform(1, 0, 0, 1, 0, 0); if (key === baseKey) { g.drawImage(base, 0, 0); g.setTransform(R, 0, 0, R, 0, 0); } else { g.setTransform(R, 0, 0, R, 0, 0); still(g, C, W, H, S); }
     if (hot) { g.strokeStyle = NIGHT.say; g.lineWidth = 1.6; g.beginPath(); for (const L of hot.lines) { const d = L.d; g.moveTo(d[0] * C.k + C.x, d[1] * C.k + C.y); for (let i = 2; i < d.length; i += 2) { g.lineTo(d[i] * C.k + C.x, d[i + 1] * C.k + C.y); } } g.stroke(); }
     if (lights(g, C, W, H, S, now)) { more = true; }
-    if (spot) { const r = dot(C.k) + 6; g.strokeStyle = NIGHT.core; g.lineWidth = 2; g.beginPath(); g.arc(spot.x * C.k + C.x, spot.y * C.k + C.y, r, 0, 7); g.stroke(); }
+    for (const t of new Set([spot, ...[...plates].map(p => p.ring && p.t)])) { if (t) { const r = dot(C.k) + 6; g.strokeStyle = NIGHT.core; g.lineWidth = 2; g.beginPath(); g.arc(t.x * C.k + C.x, t.y * C.k + C.y, r, 0, 7); g.stroke(); } }
     for (const p of plates) { p.place(); } if (more) { paint(); }
   }
   function paint() { if (!run) { run = requestAnimationFrame(frame); } }
@@ -89,12 +89,12 @@
   }
   // the village where this person has just lit a house: town.js leaves { "33021": [lit, of, Date.now()] } with the numbers of the server's answer, because the list of the whole country is up to 30 s older
   function just() { try { const o = JSON.parse(localStorage.getItem('enciende:just') || '{}'), r = {}; for (const id in o) { if (Date.now() - o[id][2] < 600000) { r[id] = o[id]; } } return r; } catch (e) { return {}; } }
-  const called = new Set(); function sayName(t) { const say = () => { if (!t.name || D.hidden || plates.size > 4) { return; } const p = plate(t, t.name, 'say'); setTimeout(() => p.off(), 3800); }; if (t.name) { say(); } else { getNames().then(say, () => null); } }
+  const called = new Set(); function sayName(t) { const say = () => { if (!t.name || D.hidden || plates.size > 1) { return; } const p = plate(t, [el('small', { textContent: 'Se ha encendido ' }), t.name], 'go new', hrefOf(t)); p.ring = true; paint(); setTimeout(() => { p.off(); paint(); }, 5000); }; if (t.name) { say(); } else { getNames().then(say, () => null); } }
   function take(j) {
     const now = performance.now(), born = [], own = just(); for (const id in own) { if (byId.has(id) && !((j.lit[id] || [0])[0] >= own[id][0])) { j.lit[id] = own[id]; } }
     for (const id in j.lit) { const t = byId.get(id), n = Number(j.lit[id][0]) || 0; if (!t || n < 1) { continue; } if (!t.n) { born.push(t); } else { t.n = n; } t.want = n; }
     if (first) { for (const t of born) { t.n = t.want; t.at = CALM ? now : now + Math.random() * 1100; if (own[t.id] && !called.has(t.id)) { called.add(t.id); t.fresh = true; t.at = now + 1500; setTimeout(sayName, 1700, t); } } first = false; } else { born.forEach((t, i) => { if (i > 60) { t.n = t.want; t.at = now; } else { setTimeout(light, i * Math.min(2600, 27000 / born.length), t); } }); }   // the new ones of these 30 seconds, one after another
-    known = true; count(); paint();
+    known = true; { const p = box.querySelector('.que'); if (p && p.dataset.was) { p.textContent = p.dataset.was; delete p.dataset.was; } } count(); paint();
   }
   function light(t) { if (t.n) { return; } t.n = t.want; t.at = performance.now(); t.fresh = true; count(); paint(); sayName(t); }
 
@@ -126,7 +126,7 @@
   function townAt(x, y, px) { let best = px / C.k, w = null; for (const t of T) { const d = Math.hypot(t.x - x, t.y - y); if (d < best) { best = d; w = t; } } return w; }
   const about = P => [P.name, ...(known ? [el('small', { textContent: '  ' + darkIn(P, left(P.t)) })] : [])];
   function look(e, fine) {
-    const [x, y] = at(e); if (one) { const t = townAt(x, y, 26); if (t === spot) { return t; } clear(); if (t) { spot = t; tag = plate(t, t.name, fine ? 'say' : 'go', fine ? '' : hrefOf(t)); } paint(); return t; }
+    const [x, y] = at(e); if (one) { const t = townAt(x, y, 26); if (t === spot) { return t; } clear(); if (t) { spot = t; tag = plate(t, fine ? t.name : [t.name, el('small', { textContent: '  Entrar' })], fine ? 'say' : 'go', fine ? '' : hrefOf(t)); } paint(); return t; }
     const P = provAt(x, y); if (P === hot) { return P; } clear(); if (P) { hot = P; tag = plate({ x: (P.box[0] + P.box[2]) / 2, y: P.box[1] }, about(P), 'prov'); } paint(); return P;
   }
   cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !flight) { const w = look(e, true); cv.style.cursor = w ? 'pointer' : 'default'; } }); cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !flight) { clear(); paint(); } });
@@ -145,11 +145,12 @@
   const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   let rows = [], cur = -1, turn = 0; const NO = 'No encontramos ese nombre. Prueba con el del ayuntamiento.', ERR = 'No se ha podido cargar la lista de pueblos. Comprueba la conexión y vuelve a escribir.';
   const link = (t, M) => t.of ? `${ROOT}${M.get(t.of).slug}/#lugar=${t.id.slice(6)}` : `${ROOT}${t.slug}/`, open = y => { hits.hidden = !y; input.setAttribute('aria-expanded', String(!!y)); };
+  const both = (a, b) => a === b ? a : `${a}, ${b}`;
   async function find() {
     const q = input.value.trim(), n = ++turn; if (!q) { rows = []; open(false); return; } let M, L; try { M = await getNames(); L = await TownData.find(q); } catch (e) { if (n === turn) { rows = []; hits.replaceChildren(el('li', {}, el('p', { textContent: ERR }))); open(true); } return; } if (n !== turn) { return; }
     if (one) { const p = String(one).padStart(2, '0'); L = [...L.filter(t => t.id.startsWith(p)), ...L.filter(t => !t.id.startsWith(p))]; } L = L.slice(0, wide() ? 7 : 6); cur = -1;
     const up = s => s.charAt(0).toUpperCase() + s.slice(1), k = flat(q.split(/[,(]/)[0]), by = t => !t.of && !flat(t.name).includes(k) && (t.alt || []).find(a => flat(a).includes(k));   // found by its main town or by another name: that name is the one shown
-    rows = L.map((t, i) => { const m = byId.get(t.id), other = by(t), a = el('a', { href: link(t, M), id: 'h' + i }, el('span', {}, el('b', { textContent: up(other || t.name) }), el('small', { textContent: t.of ? `${t.ofName}, ${t.prov}` : other ? `${up(t.name)}, ${t.prov}` : t.prov })), known && m ? el('i', { className: m.n ? 'on' : '', textContent: m.n ? m.n === 1 ? '1 casa encendida' : `${num(m.n)} casas encendidas` : 'a oscuras' }) : null); a.setAttribute('role', 'option'); return a; });
+    rows = L.map((t, i) => { const m = byId.get(t.id), other = by(t), a = el('a', { href: link(t, M), id: 'h' + i }, el('span', {}, el('b', { textContent: up(other || t.name) }), el('small', { textContent: t.of ? both(t.ofName, t.prov) : other ? both(up(t.name), t.prov) : t.prov })), known && t.of && byId.has(t.of) ? el('i', { textContent: byId.get(t.of).n ? 'municipio con luz' : 'a oscuras' }) : known && m ? el('i', { className: m.n ? 'on' : '', textContent: m.n ? m.n === 1 ? '1 casa encendida' : `${num(m.n)} casas encendidas` : 'a oscuras' }) : null); a.setAttribute('role', 'option'); return a; });
     hits.replaceChildren(...(rows.length ? rows.map(a => el('li', {}, a)) : [el('li', {}, el('p', { textContent: NO }))])); open(true); if (goWhen && rows[0] && (L[0].keys || []).some(x => x === k || x === k.replace(/^(el|la|los|las|a|o|as|os|l) /, ''))) { location.href = rows[0].href; }   // Enter before the answers came: only the very same name opens by itself
   }
   let goWhen = false; const mark = i => { cur = rows.length ? (i + rows.length) % rows.length : -1; rows.forEach((a, k) => a.setAttribute('aria-selected', String(k === cur))); input.setAttribute('aria-activedescendant', cur < 0 ? '' : 'h' + cur); };
@@ -162,10 +163,10 @@
   const when = () => { const d = new Date(), M = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '); return `${d.getDate()} de ${M[d.getMonth()]} de ${d.getFullYear()}, ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const site = () => (ROOT + (one ? `provincia/${provs.get(one).slug}/` : '')).replace(/^https?:\/\//, '').replace(/^(localhost|127[.\d]+)(:\d+)?/, 'cesio.es'), title = () => h1.textContent && [...h1.childNodes].map(x => x.textContent).join(' ').replace(/\s+/g, ' ');
   const done = (b, t) => { const was = b.dataset.t || (b.dataset.t = b.textContent); b.textContent = t; setTimeout(() => { b.textContent = was; }, 2600); };
-  for (const b of $$('.copia')) { b.onclick = async () => { const L = $$('.off li a').map(a => a.firstChild.textContent), text = `${title()} (${when()})\n\n${L.join('\n')}\n\n${known ? 'Lista al momento' : 'Página'}: https://${site()}`; try { await navigator.clipboard.writeText(text); done(b, 'Lista copiada'); } catch (e) { const a = el('textarea', { value: text }); D.body.append(a); a.select(); const ok = D.execCommand('copy'); a.remove(); done(b, ok ? 'Lista copiada' : 'No se ha podido copiar'); } }; }
+  for (const b of $$('.copia')) { b.onclick = async () => { const L = $$('.off li a').map(a => a.firstChild.textContent), text = `${title()} (${when()})\n\n${L.join('\n')}\n\n${known ? 'La lista actualizada está en' : 'Página'}: https://${site()}`; try { await navigator.clipboard.writeText(text); done(b, 'Lista copiada'); } catch (e) { const a = el('textarea', { value: text }); D.body.append(a); a.select(); const ok = D.execCommand('copy'); a.remove(); done(b, ok ? 'Lista copiada' : 'No se ha podido copiar'); } }; }
   function picture() {   // 2,400 pixels wide, its words inside
     const b = provs.get(one).box, tall = (b[3] - b[1]) / (b[2] - b[0]), w = 1200, h = Math.round(clamp(w * tall, 700, 1500)) + 210, c = el('canvas', { width: w * 2, height: h * 2 }), x = c.getContext('2d'); x.scale(2, 2); const F = fit(b, w, h, [140, 60, 90, 60]), r = R; still(x, F, w, h, NIGHT); lights(x, F, w, h, NIGHT, 1e12);
-    x.textBaseline = 'alphabetic'; x.fillStyle = NIGHT.core; let s = 46; do { x.font = `700 ${s}px ${FONT}`; s -= 2; } while (x.measureText(title()).width > w - 120 && s > 20); x.fillText(title(), 60, 84); x.fillStyle = NIGHT.say; x.font = `400 22px ${FONT}`; x.fillText(when(), 60, h - 36); x.textAlign = 'right'; x.fillText(site() + '  ·  Límites: IGN', w - 60, h - 36); return c;
+    x.textBaseline = 'alphabetic'; x.fillStyle = NIGHT.core; let s = 46; do { x.font = `700 ${s}px ${FONT}`; s -= 2; } while (x.measureText(title()).width > w - 120 && s > 20); x.fillText(title(), 60, 84); x.fillStyle = NIGHT.say; x.font = `400 22px ${FONT}`; x.fillText(when(), 60, h - 36); if (known) { x.fillText('Cada punto es un municipio. Los que brillan ya tienen alguna casa encendida.', 60, 120); } x.textAlign = 'right'; x.fillText(site() + '  ·  Mapa: Instituto Geográfico Nacional', w - 60, h - 36); return c;
   }
   for (const b of $$('.foto')) { b.onclick = () => picture().toBlob(f => { const a = el('a', { href: URL.createObjectURL(f), download: `pueblos-a-oscuras-${provs.get(one).slug}.png` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); done(b, 'Mapa descargado'); }, 'image/png'); }
   const note = el('p', { className: 'papel' }); map.after(note);
@@ -181,6 +182,6 @@
   function tell(ev) { if (OURS || !location.pathname.startsWith('/enciende/')) { return; } try { navigator.sendBeacon('https://gamekit-api.onrender.com/v1/city/web', new Blob([JSON.stringify({ ev, city: 'enciende', block: one, src: SRC })], { type: 'text/plain' })); } catch (e) { /* not counted */ } }
   for (const p of $$('.meta')) { p.hidden = Date.now() > Date.UTC(2027, 0, 5, 23); }
   size(); new ResizeObserver(() => { if (map.clientWidth !== W || map.clientHeight !== H) { size(); } }).observe(map); if (D.fonts && D.fonts.ready) { D.fonts.ready.then(() => { baseKey = ''; paint(); }); }
-  ask(); setTimeout(() => { if (!known) { head(); } }, 2500); D.addEventListener('visibilitychange', () => { if (!D.hidden) { ask(); } }); tell('open'); addEventListener('load', () => setTimeout(() => getNames().catch(() => null), 1200));
+  ask(); setTimeout(() => { if (!known) { head(); } }, 2500); setTimeout(() => { const p = box.querySelector('.que'); if (!known && p) { p.dataset.was = p.textContent; p.textContent = 'Cada punto es un municipio. Ahora no podemos saber cuáles tienen luz.'; } }, 9000); D.addEventListener('visibilitychange', () => { if (!D.hidden) { ask(); } }); tell('open'); addEventListener('load', () => setTimeout(() => getNames().catch(() => null), 1200));
   window.Spain = { towns: T, provs, get known() { return known; }, get cam() { return C; }, get drawn() { return drawn; }, light: id => { const t = byId.get(id); t.want = 1; light(t); }, picture };
 })();
