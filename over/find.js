@@ -17,7 +17,7 @@
       const num = (q.match(/\d+/) || [0])[0], W = core(q.replace(/\d.*/, '')), seen = new Set(), out = []; for (const x of R.flatMap(r => r.value || [])) {
         if (x.type !== 'portal' || !x.lat) { continue; } const head = x.address.replace(/\s*[,(].*/, ''), key = head + x.refCatastral, [mx, my] = A.P.metres(x.lng, x.lat);
         if (seen.has(key) || (x.muniCode !== T[0] && !(Math.hypot(mx, my) < A.P.R + 60 && A.P.nearest(mx, my, 15) >= 0))) { continue; } seen.add(key); const a = core(head);
-        out.push({ x, same: +num > 0 && +x.portalNumber === +num, all: W.length > 0 && W.every(w => a.some(v => v.startsWith(w))), text: NIP.calm(head.replace(/^\S+ \/ /, '')).replace(/^./, c => c.toUpperCase()) + (x.poblacion && plain(x.poblacion) !== plain(name) ? ', ' + x.poblacion : '') });
+        out.push({ x, same: +num > 0 && +x.portalNumber === +num, all: W.length > 0 && W.every(w => a.some(v => v.startsWith(w))), text: NIP.calm(head.replace(/^\S+ \/ /, '')).replace(/^./, c => c.toUpperCase()) + (x.poblacion && !plain(T[1]).includes(plain(x.poblacion)) ? ', ' + x.poblacion : '') });
       }
       return out.sort((a, b) => (b.all - a.all) || (b.same - a.same)).slice(0, 7);
     }
