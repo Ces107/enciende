@@ -10,8 +10,8 @@ for b in re.split(r'\n\s*\n', (H / 'table.txt').read_text(encoding='utf8')):
     if not l: continue
     assert len(l) == 4, l
     assert l[0] not in T, l[0]; T[l[0]] = l[1:]
-    want = {re.sub(r'^(de|en|del) ', '', p) for p in re.findall(r'\{([^}]+)\}', l[0])}
-    for x in l[1:]: assert {re.sub(r'^(de|en|del) ', '', p) for p in re.findall(r'\{([^}]+)\}', x)} == want, l
+    want = {re.sub(r'^(de|en|del|el) ', '', p) for p in re.findall(r'\{([^}]+)\}', l[0])}
+    for x in l[1:]: assert {re.sub(r'^(de|en|del|el) ', '', p) for p in re.findall(r'\{([^}]+)\}', x)} == want, l
 N = {}
 for l in (H / 'names.txt').read_text(encoding='utf8').splitlines():
     if l and l[0] != '#': a = l.split('|'); N[a[0]] = [a[1], a[2], a[3] or a[2]]
@@ -19,7 +19,7 @@ assert set(N) == {v['name'] for v in json.loads((R / 'provinces.json').read_text
 assert not set(N) & set(T)
 F = ['site/town.js', 'site/map.js', 'site/find.js', 'site/pared.js', 'make_pages.py', 'make_provinces.py', 'make_pictures.py']; S = {f: (R / f).read_text(encoding='utf8') for f in F}; every = '\n'.join(S.values())
 flat = lambda s: re.sub(r'\s+', ' ', html.unescape(s))
-COMPOSED = {'Quedan {n} pueblos a oscuras', 'Queda {n} pueblo a oscuras', 'Quedan {n} pueblos {de x} a oscuras', 'Queda {n} pueblo {de x} a oscuras', '{x} lleva {n} casa. Os gana por {k}.', '{x} lleva {n} casas. Os gana por {k}.'}   # put together by the code: only looked at by its pieces
+COMPOSED = {'He encendido la luz de {casa} en {x}.', 'Esta es {calle}', 'Este es {calle}', 'No encuentro {calle}. ¿Es {otra}?', 'Ahora toca tu casa', 'Ahora toca una casa', 'Quedan {n} pueblos a oscuras', 'Queda {n} pueblo a oscuras', 'Quedan {n} pueblos {de x} a oscuras', 'Queda {n} pueblo {de x} a oscuras', '{x} lleva {n} casa. Os gana por {k}.', '{x} lleva {n} casas. Os gana por {k}.'}   # put together by the code: only looked at by its pieces
 code = flat(re.sub(r'\$?\{+(?:[^{}]|\{[^{}]*\})*\}+', '\u0001', every)); code = code + ' ' + flat(every)
 for k in T:
     parts = [p for p in re.split(r'\{[^}]+\}', k)]; gone = [p for p in parts if re.search(r'\w{2,}', p) and p.strip(' .,') not in code]

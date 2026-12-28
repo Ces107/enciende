@@ -16,9 +16,10 @@
     m = x.match(/^((?:Els|El|Les|La|Es|Ses|Sa|Sos)(?= )|[SL]['’]) ?(.+)$/i); if (m) { const a = m[1].toLowerCase().replace("'", '’'), r = m[2].charAt(0).toUpperCase() + m[2].slice(1); if (a === 'el' || a === 'els') { return (de ? 'd' + a : a === 'el' ? 'al' : 'als') + ' ' + r; } if (a === 'es') { return (de ? 'des ' : 'a es ') + r; } return (de ? 'de ' : 'a ') + a + (a.endsWith('’') ? '' : ' ') + r; }
     return de ? vowel(x) ? 'd’' + x : 'de ' + x : 'a ' + x;
   }
+  const mid = (l, x) => { x = name(l, x); return cat(l) && x !== 'Es Bòrdes' ? x.replace(/^(?:(?:Els|El|Les|La|Es|Ses|Sa|Sos)(?= )|[SL](?=['’]))/, a => a.toLowerCase()).replace(/^([ls])'/, '$1’') : x; };   // «Coneixes l’Escala?»: the article, small, in the middle of a sentence
   const date = (l, [d, m]) => { const M = (MONTHS[l] || MONTHS.es).split(' ')[m - 1]; return d + (cat(l) && vowel(M) ? ' d’' : ' de ') + M; };
   const since = (l, d) => (cat(l) && (d[0] === 1 || d[0] === 11) ? 'de l’' : 'del ') + date(l, d);
-  const fill = (l, s, v) => s.replace(/\{([^}]+)\}/g, (all, k) => k === 'de x' ? join(l, v.x, true) : k === 'en x' ? join(l, v.x, false) : k === 'de m' ? (/^(1|11|11\..*)$/.test(v.m) ? 'd’' : 'de ') + v.m : k === 'x' ? name(l, v.x) : k === 'd' && Array.isArray(v.d) ? date(l, v.d) : k === 'del d' ? since(l, v.d) : k in v ? String(v[k]) : all);
+  const fill = (l, s, v) => s.replace(/\{([^}]+)\}/g, (all, k) => k === 'de x' ? join(l, v.x, true) : k === 'en x' ? join(l, v.x, false) : k === 'de m' ? (/^(1|11|11\..*)$/.test(v.m) ? 'd’' : 'de ') + v.m : k === 'x' ? name(l, v.x) : k === 'el x' ? mid(l, v.x) : k === 'd' && Array.isArray(v.d) ? date(l, v.d) : k === 'del d' ? since(l, v.d) : k in v ? String(v[k]) : all);
   const P = { fill, date, name, de: (l, x) => join(l, x, true), en: (l, x) => join(l, x, false) }; root.Prep = P;
   // t('Las aldeas de {x}', { x: 'A Baña' }): the sentence in the language of the page. Without translation, the Spanish one. t.l = 'es' | 'gl' | 'ca' | 'va'
   root.t = (k, v) => fill(root.t.l, (root.WORDS || {})[k] || k, v || {}); root.t.l = root.LANG || 'es'; if (typeof module !== 'undefined') { module.exports = P; }
