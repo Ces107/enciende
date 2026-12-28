@@ -17,7 +17,7 @@ a,button{font:inherit;color:inherit}button{background:none;border:0;padding:0;cu
 #mute{position:absolute;right:8px;top:14px;width:48px;height:48px;display:grid;place-items:center;pointer-events:auto}#mute svg{width:26px;height:26px;fill:none;stroke:var(--say);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
 /* the words that come with a house */
 #tag{position:absolute;left:0;top:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .45s;color:var(--core);font-weight:700;font-size:26px;line-height:1.05;max-width:min(300px,calc(100vw - 32px));text-shadow:0 0 5px var(--night),0 0 5px var(--night),0 0 14px var(--night),0 0 22px var(--night)}#tag.on{opacity:1}#tag small{display:block;font-weight:400;font-size:15px;line-height:1.3;color:var(--say);margin-top:7px}
-#tag::before{content:"";position:absolute;left:var(--at,20px);top:-34px;height:28px;width:2px;background:var(--core)}#tag.up::before{top:auto;bottom:-32px}#tag.off{opacity:0;transition-duration:.15s}
+#tag::before{content:"";position:absolute;left:var(--at,20px);top:-34px;height:28px;width:2px;background:var(--core)}#tag.up::before{top:auto;bottom:-32px}#tag.over::before{display:none}#tag.off{opacity:0;transition-duration:.15s}
 /* below: one thing to do */
 #low{position:absolute;left:0;right:0;bottom:0;padding:74px 16px calc(6px + var(--safe));pointer-events:none;background:linear-gradient(rgba(6,7,8,0),rgba(6,7,8,.78) 44%,rgba(6,7,8,.96))}#low>*{pointer-events:auto}
 #say{font-weight:700;font-size:26px;line-height:1.08;color:var(--core);pointer-events:none;letter-spacing:-.01em}#say+p{margin-top:5px}

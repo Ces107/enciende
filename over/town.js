@@ -144,7 +144,7 @@
   // ---------- the words beside the house
   let box = null; function label() {   // under its house, or over it when below there is no room; away when the house is away
     box = null; if (!given || !tag.classList.contains('on')) { return; } const i = given.i, [x, y] = P.xy(i), W = tag.offsetWidth, H = tag.offsetHeight, a = x / dpr, b = y / dpr, foot = Math.max(b + 10, P.foot(i) / dpr), roof = (P.v.oy - (P.y1[i] + P.H[i] * .52) * P.v.z) / dpr, [c, e] = clear(), hi = c / dpr + 6, lo = innerHeight - e / dpr;
-    const l = Math.max(16, Math.min(innerWidth - 16 - W, a - Math.min(W / 2, 90))), under = foot + 42 + H < lo, up = !under && roof - 42 - H > hi, t = up ? roof - 42 - H : foot + 42, off = a < 0 || a > innerWidth || foot < hi || (!under && !up); tag.classList.toggle('off', off); tag.classList.toggle('up', up); if (off) { return; }
+    const l = Math.max(16, Math.min(innerWidth - 16 - W, a - Math.min(W / 2, 90))), under = foot + 42 + H < lo, up = !under && roof - 42 - H > hi, over = !under && !up, t = up ? roof - 42 - H : over ? lo - H - 4 : foot + 42, off = (P.v.ox + P.x1[i] * P.v.z) < 0 || (P.v.ox + P.x0[i] * P.v.z) / dpr > innerWidth || foot < hi || roof > lo; tag.classList.toggle('over', over); tag.classList.toggle('off', off); tag.classList.toggle('up', up); if (off) { return; }
     tag.style.transform = `translate(${l.toFixed(1)}px,${t.toFixed(1)}px)`; tag.style.setProperty('--at', Math.max(3, Math.min(W - 3, a - l)).toFixed(1) + 'px'); box = [l - 4, t - 4, l + W + 4, t + H + 4].map(v => v * dpr);
   }
 
@@ -166,7 +166,8 @@
   }
   // who opens a link: that house in the dark, its light comes on, its words, and then the whole village
   async function arrive(me) {
-    const i = given.i, W = WORDS[given.d] || WORDS[0]; lit[i] = 0; still = true; const m = { t: 150 * dpr, b: 190 * dpr, l: 0, r: 0 }, c = P.close(i, cv.width, cv.height, m, dpr); view = Object.assign({}, c, { z: c.z * .93 }); view = P.close(i, cv.width, cv.height, m, dpr); shot = null; paint(); cv.classList.add('on');
+    const i = given.i, W = WORDS[given.d] || WORDS[0]; lit[i] = 0; still = true; const m = { t: 150 * dpr, b: 190 * dpr, l: 0, r: 0 }, c = P.close(i, cv.width, cv.height, m, dpr), tall = P.y1[i] - P.y0[i] + P.H[i] * .52, z = Math.min(c.z, (cv.height - 385 * dpr) / tall, (cv.width - 36 * dpr) / (P.x1[i] - P.x0[i])); view = z < c.z ? { z, x: (P.x0[i] + P.x1[i]) / 2, y: P.y0[i] + (cv.height / 2 - 230 * dpr) / z } : c;   // a long house comes whole, with room for its words under it
+    shot = null; paint(); cv.classList.add('on');
     await wait(CALM ? 200 : 1000); if (me !== turn || !given || given.i !== i) { still = false; return; } given.dark = false; light(i, 520);   // it is not kept as one of mine
    
     tag.replaceChildren(...[W[1] && D.createTextNode(W[1]), W[3] === '¿Es esta?' && el('small', { textContent: '¿No es esta? Toca la buena.' })].filter(Boolean)); await wait(420); if (me !== turn || !given) { still = false; return; } if (tag.firstChild) { tag.classList.add('on'); label(); }
