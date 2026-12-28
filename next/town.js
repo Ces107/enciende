@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const D = document, $ = i => D.getElementById(i), Q = new URLSearchParams(location.search), T = window.T, LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), CALM = matchMedia('(prefers-reduced-motion:reduce)').matches, NIP = window.NightPlan;
-  const HERE = 'https://cesio.es/enciende/', slug = location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop(), TESELO = '';   // the door that is still closed: the game with this village chosen. Empty: no line
+  const HERE = 'https://cesio.es/enciende/', slug = location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop();   // the door that is still closed: the game with this village chosen. Empty: no line
   const IPHONE = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);   // there a picture and a text together lose one of the two: only the text with its link
   const es = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' }), wait = ms => new Promise(r => setTimeout(r, ms)), el = (t, a, ...k) => { const e = Object.assign(D.createElement(t), a); e.append(...k.filter(x => x !== null && x !== undefined && x !== '')); return e; };
   const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem('enciende:' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('enciende:' + k, JSON.stringify(v)); } catch (e) { /* closed store: only this visit */ } } };
@@ -49,17 +49,18 @@
   const say = el('p', { id: 'say' }), more = el('p', { hidden: true }), send = el('button', { id: 'send', className: 'plate', textContent: 'Enviar esta casa', hidden: true }), links = el('div', { className: 'links' }), tag = el('div', { id: 'tag' }), ways = el('div', { id: 'ways', hidden: true }), doors = el('div', { id: 'doors', hidden: true }), photo = el('canvas', { id: 'photo' }), low = el('div', { id: 'low' }, say, more, ways, doors, send, links);
   D.body.prepend(cv, photo, el('i', { id: 'cross' }), tag); D.body.append(low);
   const other = el('button', { textContent: 'Está en otra aldea', hidden: !T[3], onclick: () => villages() }), src = el('button', { className: 'src', textContent: source(), onclick: () => credits() });
-  const game = el('a', { id: 'teselo', hidden: true, href: TESELO || '#', textContent: '¿Quieres encender más de cinco en cinco? Juega a Teselo' });
-  const UP = LOCAL ? '../' : HERE, FIRST = /[#&]primera\b/.test(location.hash), out = el('a', { href: UP, textContent: 'Otro pueblo', hidden: FAR }); links.append(other, out, game, src);   // #primera: who has no village has come to light one that is dark
+  const game = el('a', { id: 'teselo', hidden: true, className: 'way', href: '#' });
+  const UP = LOCAL ? '../' : HERE, FIRST = /[#&]primera\b/.test(location.hash), out = el('a', { href: UP, textContent: 'Otro pueblo', hidden: FAR }); links.append(other, out, src); send.after(game);   // #primera: who has no village has come to light one that is dark
   doors.append(el('button', { className: 'way', textContent: 'Sí, enciendo otra casa', onclick: () => begin() }), el('a', { className: 'way', href: UP, textContent: 'Mi pueblo es otro' }));
 
   let Find = null, place = T[0], name = T[1], P = null, lit = new Uint8Array(0), mine = [], last = -1, nums = null, view = null, dpr = 1, given = null, turn = 0, touched = 0, still = false, guest = -1, ahead = null, line = false, playing = null, offered = false; const first = new Set(), began = {}, fresh = {};   // guest: what the link said of its house
   const hash = () => Object.fromEntries(location.hash.slice(1).split('&').map(s => s.split('=')).filter(a => a[1]));
   function told(r) { nums = r; if (r.mun && !(place in began)) { began[place] = amount()[0]; } if (r.mun && r.mun[0] === r.mun[1] && !keep.get('win', {})[T[0]]) { const w = keep.get('win', {}); w[T[0]] = 1; keep.set('win', w); if (touched) { tell('win'); } } count(); }
   const OPENS = '2027-01-07', SHARE = .5, BOARD = !FAR && (LOCAL ? Q.has('board') : new Date().toISOString().slice(0, 10) >= OPENS && Math.random() < SHARE);   // the board: from what day, and for how many of those who light a house
+  const DOOR = !FAR && (LOCAL ? Q.has('door') : new Date().toISOString().slice(0, 10) >= OPENS); game.onclick = () => tell('game_door', 'touched');
   const amount = () => place !== T[0] ? [nums.n, nums.of] : nums.mun, casa = () => guest >= 0 || FIRST ? 'una casa' : 'tu casa';
   function done(p, k) {   // what has been done, only with the answer of the server
-    fresh[p] = (fresh[p] || 0) + k; if (p !== place || !touched || !nums || !nums.mun || !(line || say.hidden)) { return; } const [n, of] = amount(), own = place !== T[0] ? fresh[p] : Object.values(fresh).reduce((a, b) => a + b, 0); if (began[place] === 0 && n === own) { first.add(place); } if (playing) { return; } if (BOARD && !offered && k) { offered = true; setTimeout(offer, CALM ? 600 : 2300); }
+    fresh[p] = (fresh[p] || 0) + k; if (p !== place || !touched || !nums || !nums.mun || !(line || say.hidden)) { return; } const [n, of] = amount(), own = place !== T[0] ? fresh[p] : Object.values(fresh).reduce((a, b) => a + b, 0); if (began[place] === 0 && n === own) { first.add(place); } if (playing) { return; } if (BOARD && !offered && k) { offered = true; setTimeout(offer, CALM ? 600 : 2300); } else if (!BOARD) { door(); }
     const d = ahead && ahead[1] - nums.mun[0]; hint(n >= of ? `${name} está entero encendido.` : touched > 1 && d > 0 ? `${ahead[0]} lleva ${es(ahead[1])} casas. Os gana por ${es(d)}.` : first.has(place) && touched === 1 ? `${name} ya no está a oscuras.` : n === 1 ? `Ya hay una casa con luz en ${name}.` : `Ya son ${es(n)} casas con luz en ${name}.`); line = true; say.className = 'done'; if (P) { shot = null; soon(); }
   }
   function count() {   // «Cudillero» is on the sign: the line goes on from it
@@ -96,17 +97,25 @@
     const f = now => { const t = Math.min(1, (now - t0) / ms); a.k = 1 - (1 - t) ** 3; if (t >= 1) { lit[i] = 1; anim = anim.filter(x => x !== a); } if (P && P.v && !moving) { P.light(cv, i, a.k); if (t >= 1) { shot = null; soon(); } } if (t < 1) { requestAnimationFrame(f); } }; requestAnimationFrame(f);
     setTimeout(() => { if (anim.includes(a)) { lit[i] = 1; anim = anim.filter(x => x !== a); if (P && view) { shot = null; paint(); } } }, ms + 200);   // a browser that gives no frames (starting, saving battery) lights it all the same
   }
+  function frame(I) {   // these houses, whole, in the middle of what is free between the sign and the words
+    const a = Math.min(...I.map(i => P.x0[i])), b = Math.max(...I.map(i => P.x1[i])), c = Math.min(...I.map(i => P.y0[i])), d = Math.max(...I.map(i => P.y1[i] + P.H[i] * .52)), [t, l] = clear(), low_ = cv.height - l, z = Math.max(1.2 * dpr, Math.min(4.2 * dpr, (cv.width - 70 * dpr) / (b - a), (low_ - t - 34 * dpr) / (d - c))); whole = null; return fly({ z, x: (a + b) / 2, y: (c + d) / 2 + ((t + low_) / 2 - cv.height / 2) / z }, 1100);
+  }
+  // the door to the game: when the house is saved, never before and never while there is a board
+  async function door() {
+    if (!DOOR || playing || !game.hidden || !nums || !nums.mun) { return; } const [n, of] = amount(); let text = 'Enciende las casas de al lado jugando', to = place + (last >= 0 ? '&casa=' + last : '');
+    if (n >= of) { const l = await ask('/v1/lights').catch(() => null), a = l && T[4].find(([id]) => !l.lit[id]); if (!a) { return; } text = `${a[1]} sigue a oscuras: enciende sus casas jugando`; to = a[0]; }
+    game.textContent = text; game.href = 'https://cesio.es/teselo/#pueblo=' + to; game.hidden = false; tell('game_door', 'seen'); shot = null; soon();
+  }
   // ---------- the small board: when the house is saved, the ones beside it are offered. board.js comes only now
   async function offer() {
-    if ($('sheet')) { setTimeout(offer, 1500); return; } if (!P || last < 0 || playing || say.hidden) { return; } const home = last, me = turn, dark = () => P.near(home, 9).filter(i => i !== home && !lit[i] && !anim.some(a => a.i === i)), L = dark().slice(0, 3); if (L.length < 3) { return; }
-    try { await Promise.all([window.Board || new Promise((yes, no) => D.head.append(el('script', { src: '../board.js', onload: yes, onerror: no }))), $('boardcss') || new Promise((yes, no) => D.head.append(el('link', { id: 'boardcss', rel: 'stylesheet', href: '../board.css', onload: yes, onerror: no })))]); } catch (e) { return; }
+    if ($('sheet')) { setTimeout(offer, 1500); return; } if (!P || last < 0 || playing || say.hidden || innerHeight < 590) { door(); return; } const home = last, me = turn, dark = () => P.near(home, 9).filter(i => i !== home && !lit[i] && !anim.some(a => a.i === i)), L = dark().slice(0, 3); if (L.length < 3) { door(); return; }
+    try { await Promise.all([window.Board || new Promise((yes, no) => D.head.append(el('script', { src: '../board.js', onload: yes, onerror: no }))), $('boardcss') || new Promise((yes, no) => D.head.append(el('link', { id: 'boardcss', rel: 'stylesheet', href: '../board.css', onload: yes, onerror: no })))]); } catch (e) { door(); return; }
     if (me !== turn || $('sheet')) { return; } const had = fresh[place] || 0; D.body.classList.add('playing'); out.classList.add('small'); other.classList.add('small'); hint('Las de al lado siguen a oscuras'); say.className = 'done'; let gone = false;
     const over = async () => {   // the number, only when the server has them all
-      for (let t = 0; t < 14 && (fresh[place] || 0) < had + 3; t++) { await wait(250); } if (gone) { return; } gone = true; playing.close(); playing = null; D.body.classList.remove('playing'); if (me !== turn) { return; } const n = fresh[place] || 0; hint(n >= had + 3 ? `Has encendido ${es(n)} casas de ${name}.` : ''); line = !!n; say.className = 'done'; shot = null; soon();
+      for (let t = 0; t < 14 && (fresh[place] || 0) < had + 3; t++) { await wait(250); } if (gone) { return; } gone = true; playing.close(); playing = null; D.body.classList.remove('playing'); if (me !== turn) { return; } const n = fresh[place] || 0; hint(n >= had + 3 ? `Has encendido ${es(n)} casas de ${name}.` : ''); line = !!n; say.className = 'done'; await door(); frame([home, ...L]);
     };
-    playing = window.Board.open({ el, low, before: send, CALM, dpr, next: () => { const a = dark(); return a.length ? a[0] : -1; }, light: i => touch(i, 'board'), xy: i => P.xy(i).map(v => v / dpr), tell: k => tell('board', k), end: over });
-    const I = [home, ...L], a = Math.min(...I.map(i => P.x0[i])), b = Math.max(...I.map(i => P.x1[i])), c = Math.min(...I.map(i => P.y0[i])), d = Math.max(...I.map(i => P.y1[i] + P.H[i] * .52)), top = $('count').getBoundingClientRect().bottom * dpr, low_ = say.getBoundingClientRect().top * dpr, z = Math.max(1.2 * dpr, Math.min(4.2 * dpr, (cv.width - 70 * dpr) / (b - a), (low_ - top - 34 * dpr) / (d - c)));
-    whole = null; fly({ z, x: (a + b) / 2, y: (c + d) / 2 + ((top + low_) / 2 - cv.height / 2) / z }, 1100);
+    playing = window.Board.open({ el, low, before: send, CALM, dpr, next: () => { const a = dark(); return a.length ? a[0] : -1; }, light: i => { touch(i, 'board'); say.hidden = true; }, xy: i => P.xy(i).map(v => v / dpr), tell: k => tell('board', k), end: over });
+    frame([home, ...L]);
   }
   let ac = null, quiet = keep.get('mudo', 0); const NOTES = [0, 4, 7, 9, 12, 16, 19]; let step = 0;
   function note() {   // one soft note for each house, going up; only after a finger has touched the page
@@ -121,7 +130,7 @@
     const dark = !lit[i] && !anim.some(a => a.i === i); if (how !== 'board') { last = i; } note(); if (!mine.includes(i)) { mine.push(i); const m = keep.get('mias', {}); m[place] = mine.slice(-400); keep.set('mias', m); }
     if (dark) { put(place, i);   // the number goes up when the server has it, in told()
       light(i); if (navigator.vibrate && !quiet) { try { navigator.vibrate(8); } catch (e) { /* no matter */ } } } else { soon(); }
-    if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched === 1) { tell('play', how || (Find && (Find.on ? 'photo' : Find.via)) || 'finger'); mute.hidden = false; after(); } if (touched === 3 && TESELO) { game.hidden = false; }
+    if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched === 1) { tell('play', how || (Find && (Find.on ? 'photo' : Find.via)) || 'finger'); mute.hidden = false; after(); }
     if (!line && !playing) { hint(''); } if (FIRST) { out.textContent = 'Otro pueblo a oscuras'; out.href = UP + '#primera'; } if (Find) { Find.done(); } send.hidden = false; whole = null;
   }
   async function after() {   // the nearest village that is ahead: only true numbers, and only if it has lights. It is said from the second house on
@@ -163,7 +172,7 @@
 
   // ---------- opening a place
   async function open(id, n, o) {
-    const me = ++turn; o = o || {}; if (Find) { Find.done(); Find.night(); } place = id; name = n; P = null; nums = null; last = -1; given = null; guest = -1; whole = null; tag.classList.remove('on'); send.hidden = true; more.hidden = true; count(); sign(n, id === T[0] ? '' : T[1]); cv.classList.remove('on'); hint(''); other.textContent = id === T[0] ? 'Está en otra aldea' : 'Otra aldea';
+    const me = ++turn; o = o || {}; if (Find) { Find.done(); Find.night(); } place = id; name = n; P = null; nums = null; last = -1; given = null; guest = -1; offered = false; game.hidden = true; whole = null; tag.classList.remove('on'); send.hidden = true; more.hidden = true; count(); sign(n, id === T[0] ? '' : T[1]); cv.classList.remove('on'); hint(''); other.textContent = id === T[0] ? 'Está en otra aldea' : 'Otra aldea';
     const lights = ask('/v1/lights/' + id).catch(() => null), font = D.fonts ? D.fonts.load('600 12px Overpass').catch(() => null) : null; let q; try { q = await NIP.load(id); } catch (e) { q = await wait(1500).then(() => NIP.load(id)).catch(() => null); }
     if (me !== turn) { return; } if (!q) { hint('No se ha podido abrir el plano.', el('button', { className: 'plate', textContent: 'Probar otra vez', onclick: () => open(id, n, o) })); return; }
     P = q; mine = (keep.get('mias', {})[id] || []).filter(i => i < P.n); lit = new Uint8Array(P.n); for (const i of mine) { lit[i] = 1; } const link_ = o.house >= 0 && o.house < P.n && P.can[o.house]; guest = link_ ? WORDS[o.d] ? o.d : 0 : -1;

@@ -4,8 +4,8 @@
    One board, made by hand: each piece has one place, a drop near it falls in it, and it cannot be lost. Written for this page: nothing of the game's code is in it, only the look of its tiles. */
 (function () {
   'use strict';
-  const COLS = 8, ROWS = 4, INK = ['#1fa99a', '#5590f0', '#eb9600', '#ef7444', '#9873ee', '#ec5a92', '#5aae3c'], START = ['........', 'ooo..ooo', 'oo...ooo', 'ooo...oo'];
-  const PIECES = [{ ink: 2, q: [[1, 3], [1, 4], [2, 4]] }, { ink: 5, q: [[2, 2], [2, 3], [3, 3]] }, { ink: 1, q: [[3, 4], [3, 5]] }], MAGNET = 2.4;
+  const COLS = 8, ROWS = 4, INK = ['#1fa99a', '#5590f0', '#eb9600', '#ef7444', '#9873ee', '#ec5a92', '#5aae3c'], START = ['........', 'ooo..ooo', 'oo...ooo', 'oo....oo'];
+  const PIECES = [{ ink: 2, q: [[1, 3], [1, 4], [2, 4]] }, { ink: 5, q: [[2, 2], [2, 3], [3, 2], [3, 3]] }, { ink: 1, q: [[3, 4], [3, 5]] }], MAGNET = 2.4;
   const mix = (hex, k) => { const n = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), t = k < 0 ? 0 : 255, a = Math.abs(k); return `rgb(${n.map(v => Math.round(v + (t - v) * a)).join(',')})`; };
   const out = t => 1 - (1 - t) ** 3, soft = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, clamp = t => Math.max(0, Math.min(1, t));
 

@@ -1,0 +1,3 @@
+/* the door to the game: hook.py puts it at the end of page.css */
+#teselo{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;text-wrap:balance;text-decoration:none;min-height:50px;margin-top:9px;font-weight:600;font-size:17px}
+@media(min-width:820px){#teselo{width:360px}}
