@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# bash tools/github.sh <file with the commands>: runs them on a machine of GitHub (branch «look-map» of Ces107/enciende, never the site itself) and brings the pictures to shots/gh-<hour>/. Only public files go: my pages and these tools. It deletes nothing
+set -e
+job="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+here="$(cd "$(dirname "$0")/.." && pwd)"
+look="$here/../enciende-look"
+out="$here/shots/gh-$(date +%H%M%S)"
+mkdir -p "$look/site" "$look/tools"
+cd "$here/site"
+cp index.html map.js map.css spain.js icon.svg overpass.woff2 "$look/site/"
+cp -r provincia compartir "$look/site/"
+cp "$here/tools/look.mjs" "$here/tools/path_map.mjs" "$here/tools/serve_map.py" "$here/tools/lights_stub.mjs" "$look/tools/"
+cp "$job" "$look/run.sh"
+cd "$look"
+git add -A
+git -c user.name=Ces107 -c user.email=145301084+Ces107@users.noreply.github.com commit -q --allow-empty -m "Look"
+git push -q origin look-map
+sha=$(git rev-parse HEAD)
+for i in $(seq 1 20); do
+  id=$(gh run list -R Ces107/enciende -b look-map -c "$sha" --json databaseId --jq '.[0].databaseId')
+  [ -n "$id" ] && break
+  sleep 3
+done
+gh run watch "$id" -R Ces107/enciende --exit-status >/dev/null || true
+gh run download "$id" -R Ces107/enciende -n shots -D "$out"
+echo "pictures: $out"
+cat "$out/log.txt"

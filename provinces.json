@@ -1,0 +1,366 @@
+{
+ "01": {
+  "slug": "araba-alava",
+  "name": "Álava",
+  "of": "de Álava",
+  "n": 51,
+  "one": false
+ },
+ "02": {
+  "slug": "albacete",
+  "name": "Albacete",
+  "of": "de Albacete",
+  "n": 87,
+  "one": false
+ },
+ "03": {
+  "slug": "alicante",
+  "name": "Alicante",
+  "of": "de Alicante",
+  "n": 141,
+  "one": false
+ },
+ "04": {
+  "slug": "almeria",
+  "name": "Almería",
+  "of": "de Almería",
+  "n": 103,
+  "one": false
+ },
+ "05": {
+  "slug": "avila",
+  "name": "Ávila",
+  "of": "de Ávila",
+  "n": 248,
+  "one": false
+ },
+ "06": {
+  "slug": "badajoz",
+  "name": "Badajoz",
+  "of": "de Badajoz",
+  "n": 165,
+  "one": false
+ },
+ "07": {
+  "slug": "illes-balears",
+  "name": "Baleares",
+  "of": "de las Islas Baleares",
+  "n": 67,
+  "one": false
+ },
+ "08": {
+  "slug": "barcelona",
+  "name": "Barcelona",
+  "of": "de Barcelona",
+  "n": 311,
+  "one": false
+ },
+ "09": {
+  "slug": "burgos",
+  "name": "Burgos",
+  "of": "de Burgos",
+  "n": 371,
+  "one": false
+ },
+ "10": {
+  "slug": "caceres",
+  "name": "Cáceres",
+  "of": "de Cáceres",
+  "n": 223,
+  "one": false
+ },
+ "11": {
+  "slug": "cadiz",
+  "name": "Cádiz",
+  "of": "de Cádiz",
+  "n": 45,
+  "one": false
+ },
+ "12": {
+  "slug": "castellon",
+  "name": "Castellón",
+  "of": "de Castellón",
+  "n": 135,
+  "one": false
+ },
+ "13": {
+  "slug": "ciudad-real",
+  "name": "Ciudad Real",
+  "of": "de Ciudad Real",
+  "n": 102,
+  "one": false
+ },
+ "14": {
+  "slug": "cordoba",
+  "name": "Córdoba",
+  "of": "de Córdoba",
+  "n": 77,
+  "one": false
+ },
+ "15": {
+  "slug": "a-coruna",
+  "name": "A Coruña",
+  "of": "de A Coruña",
+  "n": 93,
+  "one": false
+ },
+ "16": {
+  "slug": "cuenca",
+  "name": "Cuenca",
+  "of": "de Cuenca",
+  "n": 238,
+  "one": false
+ },
+ "17": {
+  "slug": "girona",
+  "name": "Girona",
+  "of": "de Girona",
+  "n": 221,
+  "one": false
+ },
+ "18": {
+  "slug": "granada",
+  "name": "Granada",
+  "of": "de Granada",
+  "n": 174,
+  "one": false
+ },
+ "19": {
+  "slug": "guadalajara",
+  "name": "Guadalajara",
+  "of": "de Guadalajara",
+  "n": 288,
+  "one": false
+ },
+ "20": {
+  "slug": "gipuzkoa",
+  "name": "Gipuzkoa",
+  "of": "de Gipuzkoa",
+  "n": 88,
+  "one": false
+ },
+ "21": {
+  "slug": "huelva",
+  "name": "Huelva",
+  "of": "de Huelva",
+  "n": 80,
+  "one": false
+ },
+ "22": {
+  "slug": "huesca",
+  "name": "Huesca",
+  "of": "de Huesca",
+  "n": 202,
+  "one": false
+ },
+ "23": {
+  "slug": "jaen",
+  "name": "Jaén",
+  "of": "de Jaén",
+  "n": 97,
+  "one": false
+ },
+ "24": {
+  "slug": "leon",
+  "name": "León",
+  "of": "de León",
+  "n": 211,
+  "one": false
+ },
+ "25": {
+  "slug": "lleida",
+  "name": "Lleida",
+  "of": "de Lleida",
+  "n": 231,
+  "one": false
+ },
+ "26": {
+  "slug": "la-rioja",
+  "name": "La Rioja",
+  "of": "de La Rioja",
+  "n": 174,
+  "one": false
+ },
+ "27": {
+  "slug": "lugo",
+  "name": "Lugo",
+  "of": "de Lugo",
+  "n": 67,
+  "one": false
+ },
+ "28": {
+  "slug": "madrid",
+  "name": "Madrid",
+  "of": "de Madrid",
+  "n": 179,
+  "one": false
+ },
+ "29": {
+  "slug": "malaga",
+  "name": "Málaga",
+  "of": "de Málaga",
+  "n": 103,
+  "one": false
+ },
+ "30": {
+  "slug": "murcia",
+  "name": "Murcia",
+  "of": "de Murcia",
+  "n": 45,
+  "one": false
+ },
+ "31": {
+  "slug": "navarra",
+  "name": "Navarra",
+  "of": "de Navarra",
+  "n": 272,
+  "one": false
+ },
+ "32": {
+  "slug": "ourense",
+  "name": "Ourense",
+  "of": "de Ourense",
+  "n": 92,
+  "one": false
+ },
+ "33": {
+  "slug": "asturias",
+  "name": "Asturias",
+  "of": "de Asturias",
+  "n": 78,
+  "one": false
+ },
+ "34": {
+  "slug": "palencia",
+  "name": "Palencia",
+  "of": "de Palencia",
+  "n": 191,
+  "one": false
+ },
+ "35": {
+  "slug": "las-palmas",
+  "name": "Las Palmas",
+  "of": "de Las Palmas",
+  "n": 34,
+  "one": false
+ },
+ "36": {
+  "slug": "pontevedra",
+  "name": "Pontevedra",
+  "of": "de Pontevedra",
+  "n": 61,
+  "one": false
+ },
+ "37": {
+  "slug": "salamanca",
+  "name": "Salamanca",
+  "of": "de Salamanca",
+  "n": 362,
+  "one": false
+ },
+ "38": {
+  "slug": "santa-cruz-de-tenerife",
+  "name": "Santa Cruz de Tenerife",
+  "of": "de Santa Cruz de Tenerife",
+  "n": 54,
+  "one": false
+ },
+ "39": {
+  "slug": "cantabria",
+  "name": "Cantabria",
+  "of": "de Cantabria",
+  "n": 102,
+  "one": false
+ },
+ "40": {
+  "slug": "segovia",
+  "name": "Segovia",
+  "of": "de Segovia",
+  "n": 209,
+  "one": false
+ },
+ "41": {
+  "slug": "sevilla",
+  "name": "Sevilla",
+  "of": "de Sevilla",
+  "n": 106,
+  "one": false
+ },
+ "42": {
+  "slug": "soria",
+  "name": "Soria",
+  "of": "de Soria",
+  "n": 183,
+  "one": false
+ },
+ "43": {
+  "slug": "tarragona",
+  "name": "Tarragona",
+  "of": "de Tarragona",
+  "n": 184,
+  "one": false
+ },
+ "44": {
+  "slug": "teruel",
+  "name": "Teruel",
+  "of": "de Teruel",
+  "n": 236,
+  "one": false
+ },
+ "45": {
+  "slug": "toledo",
+  "name": "Toledo",
+  "of": "de Toledo",
+  "n": 204,
+  "one": false
+ },
+ "46": {
+  "slug": "valencia",
+  "name": "Valencia",
+  "of": "de Valencia",
+  "n": 266,
+  "one": false
+ },
+ "47": {
+  "slug": "valladolid",
+  "name": "Valladolid",
+  "of": "de Valladolid",
+  "n": 225,
+  "one": false
+ },
+ "48": {
+  "slug": "bizkaia",
+  "name": "Bizkaia",
+  "of": "de Bizkaia",
+  "n": 113,
+  "one": false
+ },
+ "49": {
+  "slug": "zamora",
+  "name": "Zamora",
+  "of": "de Zamora",
+  "n": 248,
+  "one": false
+ },
+ "50": {
+  "slug": "zaragoza",
+  "name": "Zaragoza",
+  "of": "de Zaragoza",
+  "n": 293,
+  "one": false
+ },
+ "51": {
+  "slug": "ceuta",
+  "name": "Ceuta",
+  "of": "de Ceuta",
+  "n": 1,
+  "one": true
+ },
+ "52": {
+  "slug": "melilla",
+  "name": "Melilla",
+  "of": "de Melilla",
+  "n": 1,
+  "one": true
+ }
+}

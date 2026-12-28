@@ -1,0 +1,53 @@
+# provinces: Spanish name of provinces.json | gl | ca | va (empty = as in ca)
+Álava|Álava|Àlaba|
+Albacete|Albacete|Albacete|
+Alicante|Alacante|Alacant|
+Almería|Almería|Almeria|
+Ávila|Ávila|Àvila|
+Badajoz|Badaxoz|Badajoz|
+Baleares|Illas Baleares|Illes Balears|
+Barcelona|Barcelona|Barcelona|
+Burgos|Burgos|Burgos|
+Cáceres|Cáceres|Càceres|
+Cádiz|Cádiz|Cadis|
+Castellón|Castellón|Castelló|
+Ciudad Real|Cidade Real|Ciudad Real|
+Córdoba|Córdoba|Còrdova|
+A Coruña|A Coruña|La Corunya|
+Cuenca|Cuenca|Conca|
+Girona|Xirona|Girona|
+Granada|Granada|Granada|
+Guadalajara|Guadalaxara|Guadalajara|
+Gipuzkoa|Guipúscoa|Guipúscoa|
+Huelva|Huelva|Huelva|
+Huesca|Huesca|Osca|
+Jaén|Xaén|Jaén|
+León|León|Lleó|
+Lleida|Lleida|Lleida|
+La Rioja|A Rioxa|La Rioja|
+Lugo|Lugo|Lugo|
+Madrid|Madrid|Madrid|
+Málaga|Málaga|Màlaga|
+Murcia|Murcia|Múrcia|
+Navarra|Navarra|Navarra|
+Ourense|Ourense|Ourense|
+Asturias|Asturias|Astúries|
+Palencia|Palencia|Palència|
+Las Palmas|As Palmas|Las Palmas|
+Pontevedra|Pontevedra|Pontevedra|
+Salamanca|Salamanca|Salamanca|
+Santa Cruz de Tenerife|Santa Cruz de Tenerife|Santa Cruz de Tenerife|
+Cantabria|Cantabria|Cantàbria|
+Segovia|Segovia|Segòvia|
+Sevilla|Sevilla|Sevilla|
+Soria|Soria|Sòria|
+Tarragona|Tarragona|Tarragona|
+Teruel|Teruel|Terol|
+Toledo|Toledo|Toledo|
+Valencia|Valencia|València|
+Valladolid|Valladolid|Valladolid|
+Bizkaia|Biscaia|Biscaia|
+Zamora|Zamora|Zamora|
+Zaragoza|Zaragoza|Saragossa|
+Ceuta|Ceuta|Ceuta|
+Melilla|Melilla|Melilla|

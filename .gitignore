@@ -1,0 +1,7 @@
+site/
+look/
+shots/
+__pycache__/
+*.pyc
+*.png
+*.jpg
