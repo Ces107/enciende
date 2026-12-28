@@ -46,7 +46,7 @@
     async function found(i, text) {
       stop(); night(); A.words(); const P = A.P, z = Math.min(5.2 * A.dpr, Math.max(3.4 * A.dpr, innerWidth * A.dpr / 5 / Math.sqrt(P.area[i]))); A.hint(''); ways.hidden = true; await A.fly({ x: P.cx[i], y: P.cy[i] + P.H[i] * .26 - 30 * A.dpr / z, z }, 1100); if (A.P !== P) { return; }
       if (A.lit[i]) { A.touch(i, 'street'); return; } asked = i; const t0 = performance.now(), f = now => { if (asked !== i) { return; } A.light(i, CALM ? .5 : .32 - .32 * Math.cos((now - t0) / 260)); if (!CALM) { beat = requestAnimationFrame(f); } }; f(t0);
-      const no = el('button', { className: 'way', textContent: 'No es esta', onclick: () => { stop(); A.hint('Toca tu casa'); ways.hidden = false; A.soon(); } }); A.hint('¿Es esta?', [text, el('button', { className: 'plate yes', textContent: 'Sí, enciéndela', onclick: () => { stop(); A.touch(i, 'street'); } }), no]);
+      const no = el('button', { className: 'way', textContent: 'No es esta', onclick: () => { stop(); A.hint('Toca tu casa'); ways.hidden = false; A.soon(); } }); A.hint('¿Es esta?', [text, el('button', { className: 'plate yes', textContent: 'Sí, enciéndela', onclick: () => { stop(); A.touch(i, 'street'); } }), no]); A.soon();
     }
 
     // ---------- the photograph from the air: the same place, by day. A tap changes it; a finger that stays sees it only while it stays

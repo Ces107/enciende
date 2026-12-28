@@ -184,7 +184,10 @@
           let r = best.r; if (r > Math.PI / 2) { r -= Math.PI; } if (r <= -Math.PI / 2) { r += Math.PI; } if (put(s.name, best.cx, best.cy, r, 12, 's')) { old.push([best.cx, best.cy]); done.set(s.name, old); }
         }
       }
-      if (this.map && zc > 4.6) { for (const d of this.map.doors) { const x = ox + d.x * z, y = oy - d.y * z; if (x > 0 && x < w && y > 0 && y < h) { put(d.n, x, y, 0, 10.5, 'n'); } } }
+      if (this.map && zc > 4.6) { for (const d of this.map.doors) {   // each number on the roof of its own house, not on the ground, where the house in front would seem to wear it
+        let x = ox + d.x * z, y = oy - d.y * z; if (x < 0 || x > w || y < 0 || y > h + 40 * K * z) { continue; } if (d.i === undefined) { d.i = this.nearest(d.x, d.y, 9); } const i = d.i; if (i < 0) { continue; }
+        x = ox + (d.x * .62 + this.cx[i] * .38) * z; y = oy - (d.y * .62 + this.cy[i] * .38 + this.H[i] * K) * z; put(d.n, x, y, 0, 10.5, 'n');
+      } }
     }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     for (const t of this.tags) { if ((t.kind === 'n' && z < this.tagz * .96) || (t.kind === 's' && z < this.tagz * .7) || t.x + t.a < rx || t.x - t.a > rx + rw || t.y + t.b < ry || t.y - t.b > ry + rh) { continue; } g.save(); g.translate(t.x, t.y); g.rotate(t.rot); g.font = `${t.kind === 'n' ? 500 : 600} ${t.size * dpr}px ${FONT}`; g.lineWidth = 3.4 * dpr; g.strokeStyle = 'rgba(6,7,8,.86)'; g.strokeText(t.s, 0, 0); g.fillStyle = t.kind === 'm' ? SAY : DIM; g.fillText(t.s, 0, 0); g.restore(); }
@@ -203,7 +206,7 @@
       got++; const w0 = (x / n * 360 - 180 - plan.lon) * kx, w1 = ((x + 1) / n * 360 - 180 - plan.lon) * kx, n0 = (back(y) - plan.lat) * ky, n1 = (back(y + 1) - plan.lat) * ky; M.tiles.push([w0, n0, w1, n1]);
       tile(t, (name, geo, tag) => {
         const L = geo.map(p => { for (let q = 0; q < p.length; q += 2) { p[q] = w0 + p[q] * (w1 - w0); p[q + 1] = n0 + p[q + 1] * (n1 - n0); } return p; });
-        if (name === 'comunidad_autonoma_pol') { M.land.push(...L); } else if (name === 'lamina_agua_pol') { M.water.push(...L); } else if (name === 'altimetria_lin') { M.lines.push(...L); } else if (name === 'portal_pto') { for (const p of L) { const s = String(tag.ref || ''); if (s && s !== '0' && s.length < 6) { const k = s + Math.round(p[0] / 4) + ' ' + Math.round(p[1] / 4); if (!seen.has(k)) { seen.add(k); M.doors.push({ n: s, x: p[0], y: p[1] }); } } } }
+        if (name === 'comunidad_autonoma_pol') { M.land.push(...L); } else if (name === 'lamina_agua_pol') { M.water.push(...L); } else if (name === 'altimetria_lin') { M.lines.push(...L); } else if (name === 'portal_pto') { for (const p of L) { const s = String(tag.ref || ''); if (/[1-9]/.test(s) && s.length < 6) { const k = s + Math.round(p[0] / 4) + ' ' + Math.round(p[1] / 4); if (!seen.has(k)) { seen.add(k); M.doors.push({ n: s, x: p[0], y: p[1] }); } } } }
         else if (tag.tunel !== 'T') { const w = /^(camino|senda)/.test(name) ? 2 : name === 'via_urbana_lin' ? 5 : 7; for (const pts of L) { M.streets.push({ name: calm(tag.nombre || ''), w, pts }); } }
       });
     }));

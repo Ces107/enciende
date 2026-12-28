@@ -102,8 +102,8 @@
   const left = L => L.filter(t => !t.n).length, spain = () => T.length;
   function head() {
     h1.classList.remove('wait'); if (!known) { return; } const L = T, n = left(L), P = one && provs.get(one), b = el('b', { textContent: num(n) });
-    if (one) { h1.replaceChildren(...(n ? [n === 1 ? 'Queda ' : 'Quedan ', b, ` ${n === 1 ? 'pueblo' : 'pueblos'} ${P.of} a oscuras`] : [el('span', { className: 'solo', textContent: `Todos los pueblos ${P.of} tienen luz` })])); }
-    else { h1.replaceChildren(...(n ? [n === 1 ? 'Queda ' : 'Quedan ', b, ` ${n === 1 ? 'pueblo' : 'pueblos'} a oscuras`] : [el('span', { className: 'solo', textContent: `Los ${num(spain())} pueblos de España tienen luz` })])); }
+    if (one) { h1.replaceChildren(...(n ? [n === 1 ? 'Queda ' : 'Quedan ', b, ` ${n === 1 ? 'pueblo' : 'pueblos'} ${P.of} a oscuras`] : [el('span', { className: 'solo', textContent: `Todos los pueblos ${P.of} ya tienen una casa encendida` })])); }
+    else { h1.replaceChildren(...(n ? [n === 1 ? 'Queda ' : 'Quedan ', b, ` ${n === 1 ? 'pueblo' : 'pueblos'} a oscuras`] : [el('span', { className: 'solo', textContent: `Los ${num(spain())} pueblos de España ya tienen una casa encendida` })])); }
   }
   const darkIn = (P, n) => P.t.length === 1 ? n ? 'a oscuras' : 'con luz' : n ? `${num(n)} a oscuras` : 'todos con luz';
   function count() {
@@ -182,6 +182,7 @@
   function tell(ev) { if (OURS || !location.pathname.startsWith('/enciende/')) { return; } try { navigator.sendBeacon('https://gamekit-api.onrender.com/v1/city/web', new Blob([JSON.stringify({ ev, city: 'enciende', block: one, src: SRC })], { type: 'text/plain' })); } catch (e) { /* not counted */ } }
   for (const p of $$('.meta')) { p.hidden = Date.now() > Date.UTC(2027, 0, 5, 23); }
   size(); new ResizeObserver(() => { if (map.clientWidth !== W || map.clientHeight !== H) { size(); } }).observe(map); if (D.fonts && D.fonts.ready) { D.fonts.ready.then(() => { baseKey = ''; paint(); }); }
+  { const d = $('#datos'), b = $('.datos'); if (d && b) { b.onclick = () => { if (d.showModal) { d.showModal(); } else { d.setAttribute('open', ''); } }; d.addEventListener('click', e => { if (e.target === d) { d.close(); } }); } }
   ask(); setTimeout(() => { if (!known) { head(); } }, 2500); setTimeout(() => { const p = box.querySelector('.que'); if (!known && p) { p.dataset.was = p.textContent; p.textContent = 'Cada punto es un municipio. Ahora no podemos saber cuáles tienen luz.'; } }, 9000); D.addEventListener('visibilitychange', () => { if (!D.hidden) { ask(); } }); tell('open'); addEventListener('load', () => setTimeout(() => getNames().catch(() => null), 1200));
   window.Spain = { towns: T, provs, get known() { return known; }, get cam() { return C; }, get drawn() { return drawn; }, light: id => { const t = byId.get(id); t.want = 1; light(t); }, picture };
 })();
