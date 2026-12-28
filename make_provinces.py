@@ -101,24 +101,33 @@ def packed(L, B):   # the shape read by map.js: provinces with their points, the
     return base64.b64encode(bytes(k.b)).decode()
 
 
-WHO = '<p>Hecho por Cesio, en Valencia. <a href="mailto:hello@cesio.dev">hello@cesio.dev</a></p>'
-CREDIT = WHO + '''<p>Municipios y límites: © Instituto Geográfico Nacional (CC BY 4.0). Casas: © Dirección General del Catastro, © Bizkaiko Foru Aldundia, © Gipuzkoako Foru Aldundia (CC BY-SA 4.0), © Arabako Foru Aldundia, Gobierno de Navarra.</p>
-<p class="no"><button class="datos">Datos y privacidad</button></p><p class="no"><a href="/pueblos/">Todos los pueblos de España, casa a casa</a></p>'''
-# the text of D2, the same as in the sheet of each village; only the last sentence is of these pages
-PRIVACY = '''<dialog id="datos" aria-labelledby="datos-t"><form method="dialog"><h2 id="datos-t">Datos y privacidad</h2><button>Cerrar</button></form>
-<p>Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.</p>
-<p>Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Tu dirección de internet nos llega, como a cualquier página, y la usamos para frenar a los robots.</p>
-<p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato. El nombre del pueblo que escribes se busca en la propia página y no se envía.</p>''' + WHO + '</dialog>'
+SPOKEN = {'gl': ['15', '27', '32', '36'], 'ca': ['08', '17', '25', '43', '07'], 'va': ['03', '12', '46']}   # the provinces that have their page in that language too: the same list is in map.js
+CALLED = {'es': 'Castellano', 'gl': 'Galego', 'ca': 'Català', 'va': 'Valencià'}; CODE = {'es': 'es', 'gl': 'gl', 'ca': 'ca', 'va': 'ca-valencia'}; WORDS = {l: json.loads((H / f'words/{l}.json').read_text(encoding='utf8')) for l in SPOKEN}; MISSING = set()
+OF = {'gl': {'15': 'da Coruña', '27': 'de Lugo', '32': 'de Ourense', '36': 'de Pontevedra'}, 'ca': {'08': 'de Barcelona', '17': 'de Girona', '25': 'de Lleida', '43': 'de Tarragona', '07': 'de les Illes Balears'}, 'va': {'03': 'd’Alacant', '12': 'de Castelló', '46': 'de València'}}
+def w(l, k, **v):   # a sentence of words/table.txt in the language l; what has no words stays in Spanish and is said at the end
+    t = k if l == 'es' else WORDS[l].get(k)
+    if t is None: MISSING.add(k); t = k
+    for a, b in v.items(): t = t.replace('{de x}' if a == 'of' else '{' + a + '}', str(b))
+    return t
+CREDIT = 'Municipios y límites: © Instituto Geográfico Nacional (CC BY 4.0). Casas: © Dirección General del Catastro, © Bizkaiko Foru Aldundia, © Gipuzkoako Foru Aldundia (CC BY-SA 4.0), © Arabako Foru Aldundia, Gobierno de Navarra.'
+DATA = ['Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.', 'Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Tu dirección de internet nos llega, como a cualquier página, y la usamos para frenar a los robots.', 'Cuáles has encendido tú y tus ajustes se guardan solo en este aparato. El nombre del pueblo que escribes se busca en la propia página y no se envía.']   # the text of D2; only the last sentence is of these pages
+def who(l): return '<p>' + E(w(l, 'Hecho por Cesio, en Valencia.')) + ' <a href="mailto:hello@cesio.dev">hello@cesio.dev</a></p>'
+def foot(l): return f'''<footer class="pie">{who(l)}<p>{E(w(l, CREDIT))}</p><p class="no"><button class="datos">{E(w(l, 'Datos y privacidad'))}</button></p><p class="no"><a href="/pueblos/">{E(w(l, 'Todos los pueblos de España, casa a casa'))}</a></p></footer>
+<dialog id="datos" aria-labelledby="datos-t"><form method="dialog"><h2 id="datos-t">{E(w(l, 'Datos y privacidad'))}</h2><button>{E(w(l, 'Cerrar'))}</button></form>''' + ''.join(f'<p>{E(w(l, x))}</p>' for x in DATA) + who(l) + '</dialog>'
 
 
 OPEN = (H / 'OPEN').exists()   # open.sh makes that file on Wednesday 30 December at 19:00: Google may then list the front page and the 50 provinces; the villages never from here
 def css(up): return (SITE / 'map.css').read_text(encoding='utf8').strip().replace('url(overpass', f'url({up}overpass')   # inside the page: one trip less before the first picture; cesio.es loads the file
-def shell(title, desc, path, pic, body, tail):
-    u = URL + path; up = '../' * path.count('/')
+def there(l, path): return URL + ('' if l == 'es' else l + '/') + path
+def shell(l, title, desc, path, pic, body, tail, also=()):   # also: the languages in which this same page exists
+    u = there(l, path); up = '../' * (path.count('/') + (l != 'es')); alt = ''.join(f'<link rel="alternate" hreflang="{CODE[x]}" href="{there(x, path)}">' for x in (['es', *also] if also else []))
+    # a page inside an article (?marco=1) knows it before the first picture. The front page opens in the language of the phone, or in the one chosen by hand; never a link that somebody has sent (?de=, #)
+    head = "if(/[?&]marco=1/.test(location.search))document.documentElement.classList.add('marco');"
+    if l == 'es' and not path: head += "else if(!location.search&&!location.hash)try{var a=localStorage.getItem('enciende:l'),n=navigator.language;a=a||(/^gl/i.test(n)?'gl':/^ca.*valencia/i.test(n)?'va':/^ca/i.test(n)?'ca':'');if(/^(gl|ca|va)$/.test(a))location.replace(a+'/')}catch(e){}"
     return f'''<!DOCTYPE html>
-<html lang="es" class="n"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="theme-color" content="#060708"><meta name="color-scheme" content="dark">{'<meta name="robots" content="noindex,follow">' if not OPEN else '<meta name="robots" content="max-image-preview:large">'}<link rel="canonical" href="{u}">
-<meta property="og:type" content="website"><meta property="og:url" content="{u}"><meta property="og:locale" content="es_ES"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{URL}compartir/{pic}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<html lang="{CODE[l]}" class="n"><head><meta charset="utf-8"><script>{head}</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="theme-color" content="#060708"><meta name="color-scheme" content="dark">{'<meta name="robots" content="noindex,follow">' if not OPEN else '<meta name="robots" content="max-image-preview:large">'}<link rel="canonical" href="{u}">{alt}
+<meta property="og:type" content="website"><meta property="og:url" content="{u}"><meta property="og:locale" content="{"gl_ES" if l == "gl" else "es_ES" if l == "es" else "ca_ES"}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{URL}compartir/{pic}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="preload" href="{up}overpass.woff2" as="font" type="font/woff2" crossorigin><style>{css(up)}</style></head>
 {body}
 {tail.replace('@@', up)}
@@ -126,8 +135,10 @@ def shell(title, desc, path, pic, body, tail):
 '''
 
 
-BOX = '''<div class="busca"><input class="sign" type="text" placeholder="Escribe tu pueblo" aria-label="Escribe tu pueblo" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" hidden></ul></div><p class="que">Un pueblo se enciende cuando alguien toca allí su casa. Escribe el tuyo.</p>'''
-NONE = '<button class="uno sin" hidden>¿No tienes pueblo? <span>Enciende uno que esté a oscuras</span></button>'   # only on the front page
+def box(l): p = E(w(l, 'Escribe tu pueblo')); return f'''<div class="busca"><input class="sign" type="text" placeholder="{p}" aria-label="{p}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" hidden></ul></div><p class="que">{E(w(l, 'Un pueblo se enciende cuando alguien toca allí su casa. Escribe el tuyo.'))}</p>'''
+def langs(here, others, path):   # the same page in its other languages, each with its own name
+    up = '../' * (path.count('/') + (here != 'es')); return '<nav class="lang">' + ''.join(f'<a href="{up}{"" if x == "es" else x + "/"}{path or ("./" if x == "es" and not up else "")}" lang="{CODE[x]}" data-l="{x}">{CALLED[x]}</a>' for x in others) + '</nav>'
+def sign(l, path): return f'<p class="firma"><a href="{there(l, path)}?de=press" target="_blank" rel="noopener">cesio.es/enciende</a><span>{E(w(l, "Mapa: Instituto Geográfico Nacional"))}</span></p>'   # only seen inside an article
 
 
 def main():
@@ -139,25 +150,33 @@ def main():
     (SITE / 'spain.js').write_text(f'// made by make_provinces.py: 8,132 municipalities and the borders of 52 provinces (© Instituto Geográfico Nacional, CC BY 4.0)\nwindow.SPAIN={{prov:{json.dumps(P, ensure_ascii=False, separators=(",", ":"))},map:"{s}"}};\n', encoding='utf8', newline='\n')
     print('spain.js', (SITE / 'spain.js').stat().st_size, 'lines', len(B), 'points', sum(len(b[2]) for b in B))
     order = sorted(name, key=lambda p: key(name[p]['name'])); href = lambda p, up='': up + (name[p]['slug'] + '/' if name[p]['one'] else f'provincia/{name[p]["slug"]}/')
-    li = ''.join(f'<li><a href="{href(p)}" data-p="{int(p)}">{E(name[p]["name"])}<small></small></a></li>' for p in order)
-    front = f'''<body><main class="noche" data-mapa><h1 class="wait"><span class="solo">Enciende tu pueblo</span></h1>{BOX}{NONE}<div class="mapa"><canvas role="img" aria-label="Mapa de España de noche, con un punto por cada municipio"></canvas></div></main>
-<div class="mas"><p class="meta" hidden>El 5 de enero es la noche de Reyes. Ojalá no quede ningún pueblo a oscuras.</p>
-<h2>¿Cuántos pueblos quedan a oscuras en tu provincia?</h2><ul class="lugares provs">{li}</ul><footer class="pie">{CREDIT}</footer>{PRIVACY}</div>
+    called = lambda l, p: name[p]['name'] if l == 'es' else w(l, name[p]['name'])
+    for l in ['es', *SPOKEN]:
+        up = '' if l == 'es' else '../'; my = SPOKEN.get(l, []); order = sorted(name, key=lambda p: key(called(l, p)))
+        li = ''.join(f'<li><a href="{f"provincia/{name[p]["slug"]}/" if p in my else href(p, up)}" data-p="{int(p)}">{E(called(l, p))}<small></small></a></li>' for p in order)
+        front = f'''<body><main class="noche" data-mapa>{langs(l, list(SPOKEN) if l == 'es' else ['es'], '')}<h1 class="wait"><span class="solo">{E(w(l, 'Enciende tu pueblo'))}</span></h1>{box(l)}<button class="uno sin" hidden>{E(w(l, '¿No tienes pueblo?'))} <span>{E(w(l, 'Enciende uno que esté a oscuras'))}</span></button><div class="mapa"><canvas role="img" aria-label="{E(w(l, 'Mapa de España de noche, con un punto por cada municipio'))}"></canvas></div>{sign(l, '')}</main>
+<div class="mas"><p class="meta" hidden>{E(w(l, 'El 5 de enero es la noche de Reyes. Ojalá no quede ningún pueblo a oscuras.'))}</p>
+<h2>{E(w(l, '¿Cuántos pueblos quedan a oscuras en tu provincia?'))}</h2><ul class="lugares provs">{li}</ul>{foot(l)}</div>
 <noscript><style>.noche h1.wait{{opacity:1}}</style></noscript></body>'''
-    (SITE / 'index.html').write_text(shell('Enciende tu pueblo: los 8.132 de España, de noche', 'Todos los pueblos de España están a oscuras. Escribe el tuyo, toca tu casa y enciende su luz.', '', 'espana', front, '<script src="@@spain.js"></script><script src="@@map.js"></script>'), encoding='utf8', newline='\n')
+        o = SITE / ('' if l == 'es' else l); o.mkdir(exist_ok=True); more = '' if l == 'es' else f'<script src="@@words/{l}.js"></script>'
+        (o / 'index.html').write_text(shell(l, w(l, 'Enciende tu pueblo: los 8.132 de España, de noche'), w(l, 'Todos los pueblos de España están a oscuras. Escribe el tuyo, toca tu casa y enciende su luz.'), '', 'espana', front, more + '<script src="@@spain.js"></script><script src="@@map.js"></script>', list(SPOKEN)), encoding='utf8', newline='\n')
+    (SITE / 'words').mkdir(exist_ok=True); [(SITE / f'words/{l}.js').write_text((H / f'words/out/{l}.js').read_text(encoding='utf8'), encoding='utf8', newline='\n') for l in SPOKEN]
     fine = borders(70, 1, 5); n = 0
     for p, l in by.items():
         d = name[p]
         if d['one']: continue
-        me = int(p); b = [x for x in fine if me in x[:2]]; l = sorted(l, key=lambda t: key(t['name'])); q = packed(sorted(l, key=lambda t: t['id']), b); o = SITE / 'provincia' / d['slug']; o.mkdir(parents=True, exist_ok=True)
-        rows = ''.join(f'<li><a href="../../{t["slug"]}/" data-i="{t["id"]}">{E(t["name"])}</a></li>' for t in l)
-        body = f'''<body class="prov"><main class="noche" data-mapa data-prov="{me}"><a class="up" href="../../">Toda España</a><h1 class="wait"><span class="solo">Pueblos {E(d["of"])}</span></h1>{BOX}<div class="mapa"><canvas role="img" aria-label="Mapa {E(d["of"])} de noche, con un punto por cada municipio"></canvas></div></main>
-<div class="mas"><div class="acts"><button class="uno" hidden>Llévame a un pueblo {E(d["of"])} a oscuras</button><button class="foto">Descargar el mapa</button><button class="copia">Copiar la lista</button></div><p class="meta">Podéis publicar este mapa citando cesio.es/enciende y el Instituto Geográfico Nacional.</p>
-<section class="on" hidden><h2>Ya tienen casas encendidas</h2><ul class="lugares"></ul></section><section class="off"><h2>Los {es(len(l))} municipios {E(d["of"])}</h2><ul class="lugares">{rows}</ul></section>
-<footer class="pie">{CREDIT}</footer>{PRIVACY}</div><noscript><style>.noche h1.wait{{opacity:1}}</style></noscript></body>'''
-        tail = f'<script>window.SPAIN={{prov:{{{me}:{json.dumps([d["name"], d["slug"], d["of"]], ensure_ascii=False)}}},map:"{q}"}}</script><script src="@@map.js"></script>'
-        (o / 'index.html').write_text(shell(f'Pueblos {d["of"]} que siguen a oscuras', f'Los {es(len(l))} municipios {d["of"]}, de noche: cuáles tienen ya una luz y cuáles no.', f'provincia/{d["slug"]}/', d['slug'], body, tail), encoding='utf8', newline='\n'); n += 1
-    if OPEN: (SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{URL}{u}</loc></url>\n' for u in [''] + [f'provincia/{d["slug"]}/' for d in sorted(name.values(), key=lambda d: d['slug']) if not d['one']]) + '</urlset>\n', encoding='utf8', newline='\n')
+        me = int(p); b = [x for x in fine if me in x[:2]]; q = packed(sorted(l, key=lambda t: t['id']), b); mine = sorted(l, key=lambda t: key(t['name'])); also = [x for x in SPOKEN if p in SPOKEN[x]]; path = f'provincia/{d["slug"]}/'
+        for g in ['es', *also]:
+            of = d['of'] if g == 'es' else OF[g][p]; o = SITE / ('' if g == 'es' else g) / path; o.mkdir(parents=True, exist_ok=True); up = '../../' + ('' if g == 'es' else '../'); W = lambda k, **v: E(w(g, k, of=of, **v))
+            rows = ''.join(f'<li><a href="{up}{t["slug"]}/" data-i="{t["id"]}">{E(t["name"])}</a></li>' for t in mine)
+            body = f'''<body class="prov"><main class="noche" data-mapa data-prov="{me}"><a class="up" href="../../">{W('Toda España')}</a>{langs(g, [x for x in ['es', *also] if x != g], path) if also else ''}<h1 class="wait"><span class="solo">{W('Pueblos {de x}')}</span></h1>{box(g)}<div class="mapa"><canvas role="img" aria-label="{W('Mapa {de x} de noche, con un punto por cada municipio')}"></canvas></div>{sign(g, path)}</main>
+<div class="mas"><div class="acts"><button class="uno" hidden>{W('Llévame a un pueblo {de x} a oscuras')}</button><button class="foto">{W('Descargar el mapa')}</button><button class="copia">{W('Copiar la lista')}</button><button class="pega">{W('Ponerlo en tu web')}</button></div><p class="meta">{W('Podéis publicar este mapa citando cesio.es/enciende y el Instituto Geográfico Nacional.')}</p>
+<section class="on" hidden><h2>{W('Ya tienen casas encendidas')}</h2><ul class="lugares"></ul></section><section class="off"><h2>{W('Los {n} municipios {de x}', n=es(len(l)))}</h2><ul class="lugares">{rows}</ul></section>
+{foot(g)}</div><noscript><style>.noche h1.wait{{opacity:1}}</style></noscript></body>'''
+            tail = ('' if g == 'es' else f'<script src="@@words/{g}.js"></script>') + f'<script>window.SPAIN={{prov:{{{me}:{json.dumps([d["name"], d["slug"], d["of"]], ensure_ascii=False)}}},map:"{q}"}}</script><script src="@@map.js"></script>'
+            (o / 'index.html').write_text(shell(g, f'Pueblos {of} que siguen a oscuras' if g == 'es' else w(g, 'Pueblos {de x}', of=of) + ' ' + w(g, 'a oscuras'), w(g, 'Los {n} municipios {de x}, de noche: cuáles tienen ya una luz y cuáles no.', n=es(len(l)), of=of), path, d['slug'], body, tail, also), encoding='utf8', newline='\n'); n += 1
+    if OPEN: (SITE / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{URL}{u}</loc></url>\n' for u in [''] + [f'provincia/{d["slug"]}/' for d in sorted(name.values(), key=lambda d: d['slug']) if not d['one']] + [f'{g}/' for g in SPOKEN] + [f'{g}/provincia/{name[p]["slug"]}/' for g in SPOKEN for p in SPOKEN[g]]) + '</urlset>\n', encoding='utf8', newline='\n')
+    if MISSING: print('WITHOUT WORDS, in Spanish for now:', *sorted(MISSING), sep='\n   ')
     (H / 'provinces.json').write_text(json.dumps(name, ensure_ascii=False, indent=1), encoding='utf8'); print(n, 'pages; the heaviest', max(f.stat().st_size for f in (SITE / 'provincia').glob('*/index.html')))
 
 
