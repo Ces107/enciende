@@ -1,0 +1,17 @@
+name: look
+on: { push: { branches: [look-map] } }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: enciende }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm init -y >/dev/null && npm i playwright && npx playwright install --with-deps chromium
+      - run: mkdir -p enciende/shots && cd enciende && bash run.sh 2>&1 | tee shots/log.txt
+        env: { CI: "1" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: enciende/shots, retention-days: 3 }
