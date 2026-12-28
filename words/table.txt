@@ -43,12 +43,12 @@ Coneixes {el x}?
 Coneixes {el x}?
 
 Sí, enciendo otra casa
-Si, acendo outra luz
-Sí, encenc un altre llum
-Sí, encenc una altra llum
+Si, acendo alí outra luz
+Sí, hi encenc un altre llum
+Sí, hi encenc una altra llum
 
 Mi pueblo es otro
-A miña aldea é outra
+Eu son doutro sitio
 El meu poble és un altre
 El meu poble és un altre
 
@@ -225,10 +225,10 @@ He encés una llum {en x}.
 {x} estaba a oscuras y he encendido la primera luz.
 {x} estaba ás escuras e acendín a primeira luz.
 {x} estava a les fosques i hi he encès el primer llum.
-{x} estava a fosques i he encés la primera llum.
+{x} estava a fosques i hi he encés la primera llum.
 
 Ábrelo: ¿es esta?
-Abre a ligazón: é esta?
+Abre a ligazón: é esta a casa?
 Obre l’enllaç: és aquesta?
 Obri l’enllaç: és esta?
 
@@ -303,9 +303,9 @@ Imprimeix per penjar a la paret
 Imprimir per a penjar en la paret
 
 Ahora no se puede. Prueba otra vez
-Agora non se pode. Proba outra vez
-Ara no es pot. Torna-ho a provar
-Ara no es pot. Torna-ho a provar
+Non se puido abrir. Proba outra vez
+No s’ha pogut obrir. Torna-ho a provar
+No s’ha pogut obrir. Torna-ho a provar
 
 Poner el sonido
 Poñer o son
@@ -368,9 +368,9 @@ Comptem quantes vegades s’obre aquesta pàgina, quantes s’encén el llum d�
 Comptem quantes vegades s’obri esta pàgina, quantes s’encén la llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un periòdic…). No sabem qui és cada persona. La teua adreça d’internet ens arriba, com a qualsevol pàgina, i la usem per a parar els programes automàtics.
 
 Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.
-Contamos cantas veces se abre esta páxina, cantas se acende a luz dunha casa e cantas se envía unha casa, e de onde vén a visita (WhatsApp, TikTok, un xornal…). Non sabemos quen é cada persoa. O noso servidor usa o teu enderezo de internet durante un minuto para frear os programas automáticos e despois bórrao. As empresas que nos aloxan (GitHub e Render) poden gardalo nos seus rexistros de seguridade.
-Comptem quantes vegades s’obre aquesta pàgina, quantes s’encén el llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un diari…). No sabem qui és cada persona. El nostre servidor fa servir la teva adreça d’internet durant un minut per aturar els programes automàtics i després l’esborra. Les empreses que ens allotgen (GitHub i Render) la poden desar en els seus registres de seguretat.
-Comptem quantes vegades s’obri esta pàgina, quantes s’encén la llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un periòdic…). No sabem qui és cada persona. El nostre servidor usa la teua adreça d’internet durant un minut per a parar els programes automàtics i després l’esborra. Les empreses que ens allotgen (GitHub i Render) la poden guardar en els seus registres de seguretat.
+Contamos cantas veces se abre esta páxina, cantas se acende a luz dunha casa e cantas se envía unha casa, e de onde vén a visita (WhatsApp, TikTok, un xornal…). Non sabemos quen é cada persoa. O noso servidor usa o teu enderezo de internet durante un minuto para frear os programas automáticos e despois bórrao. As empresas que aloxan esta páxina (GitHub e Render) poden gardalo nos seus rexistros de seguridade.
+Comptem quantes vegades s’obre aquesta pàgina, quantes s’encén el llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un diari…). No sabem qui és cada persona. El nostre servidor fa servir la teva adreça d’internet durant un minut per aturar els programes automàtics i després l’esborra. Les empreses que allotgen aquesta pàgina (GitHub i Render) la poden desar en els seus registres de seguretat.
+Comptem quantes vegades s’obri esta pàgina, quantes s’encén la llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un periòdic…). No sabem qui és cada persona. El nostre servidor usa la teua adreça d’internet durant un minut per a parar els programes automàtics i després l’esborra. Les empreses que allotgen esta pàgina (GitHub i Render) la poden guardar en els seus registres de seguretat.
 
 Cuáles has encendido tú y tus ajustes se guardan solo en este aparato.
 Os teus axustes e a lista de casas que iluminaches gárdanse só neste aparello.
@@ -486,8 +486,8 @@ No trobe «{calle}». És «{otra}»?
 
 Sí, es esa
 Si, é esa
-Sí, és aquesta
-Sí, és eixa
+Sí, és aquest
+Sí, és eixe
 
 Escribe la calle.
 Escribe o nome da rúa.
