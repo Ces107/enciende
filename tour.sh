@@ -1,2 +1,2 @@
 cp -r over/. site/
-python tools/check.py shots/v live
+python tools/big.py https://raw.githubusercontent.com/Ces107/pueblos-america/main/pack/gt/gt-3589626.bin
