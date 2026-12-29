@@ -60,7 +60,7 @@
   const register = c => ({ '01': 'Diputación Foral de Álava', '20': 'Diputación Foral de Gipuzkoa', '31': 'Gobierno de Navarra', '48': 'Diputación Foral de Bizkaia' })[c] || tr('Catastro');
 
   // ---------- the page
-  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, cv = el('canvas', { id: 'plan', tabIndex: 0 }); cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', tr('Plano de noche. Con las flechas se mueve, con más y menos se acerca, con Intro se enciende la casa del centro.'));
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, cv = el('canvas', { id: 'plan', tabIndex: 0 }); cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', tr('Plano de noche. Con las flechas se mueve, con más y menos se acerca y se aleja, con Intro se enciende la casa del centro.'));
   const mute = el('button', { id: 'mute', hidden: true, innerHTML: svg('<path d="M4 9.600v4.800h3.300L12 18.400V5.600L7.300 9.600z"/><path class="on" d="M15.300 9a4.200 4.200 0 0 1 0 6M17.900 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m15.700 9.700 4.600 4.600M20.300 9.700l-4.600 4.600"/>') });
   $('sign').after(el('p', { id: 'count', className: 'wait' })); $('top').append(mute); $('count').setAttribute('aria-live', 'polite');
   const say = el('p', { id: 'say' }), more = el('p', { hidden: true }), send = el('button', { id: 'send', className: 'plate', textContent: tr('Enviar esta casa'), hidden: true }), links = el('div', { className: 'links' }), tag = el('div', { id: 'tag' }), ways = el('div', { id: 'ways', hidden: true }), doors = el('div', { id: 'doors', hidden: true }), photo = el('canvas', { id: 'photo' }), low = el('div', { id: 'low' }, say, more, ways, doors, send, links);

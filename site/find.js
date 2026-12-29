@@ -11,7 +11,7 @@
   const apart = (a, b) => { let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); } p = c; } return p[b.length]; };
   window.FindHouse = function (A) {
     const { T, el, wait, NIP, CALM, ways, photo } = A, tr = A.tr || ((k, v) => k.replace(/\{([^}]+)\}/g, (a, q) => v && q in v ? v[q] : a)), Find = { on: false }; if (!/^\d{5}$/.test(T[0])) { return Object.assign(Find, { show() { }, done() { }, night() { }, paint() { } }); }   // other countries: neither of the two exists there
-    const street = el('button', { className: 'way', textContent: tr('Buscar por la calle'), onclick: () => ask() }), air = el('button', { className: 'way' }), again = el('button', { textContent: tr('Buscar otra casa'), hidden: true, onclick: () => ask() }); ways.append(street, air); A.links.prepend(again);
+    const street = el('button', { className: 'way', textContent: tr('Buscar mi calle'), onclick: () => ask() }), air = el('button', { className: 'way' }), again = el('button', { textContent: tr('Buscar otra casa'), hidden: true, onclick: () => ask() }); ways.append(street, air); A.links.prepend(again);
     const casa = () => A.casa ? A.casa() : 'tu casa';   // for ten minutes a phone may have this file with the town.js of before
     Find.show = () => { ways.hidden = false; again.hidden = true; }; Find.done = () => { stop(); ways.hidden = !Find.on; again.hidden = !A.touched; };
 
