@@ -170,9 +170,19 @@
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('wheel', e => { e.preventDefault(); if (P && view) { flight++; zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016))); move(); } }, { passive: false });
   D.addEventListener('gesturestart', e => e.preventDefault());
+  // where to come near when somebody has touched far from any house, or where there are few: some houses have to be on the screen, or the next touch is lost. The finger's own place when it has houses; if not, step by step towards the nearest ones
+  const side = i => { const { X, Y, at } = P, r = P.big[i]; let d = 1; for (let a = at[r]; a < at[r + 1]; a++) { for (let b = a + 1; b < at[r + 1]; b++) { d = Math.max(d, Math.hypot(X[a] - X[b], Y[a] - Y[b])); } } return P.area[i] / d; };   // metres of its short side
+  function aim(x, y) {
+    const [t, b] = clear(), w = cv.width - 24 * dpr, h = cv.height - t - b - 24 * dpr, view_ = (x, y, z) => ({ x, y: y + (t - b) / 2 / z, z }), j = P.nearest(x, y, 1e6); if (j < 0) { return view_(x, y, 3.1 * dpr); }
+    const L = P.near(j, 10), mid = A => A.sort((a, b) => a - b)[A.length >> 1], mx = mid(L.map(i => P.cx[i])), my = mid(L.map(i => P.cy[i])), want = Math.min(6, L.length); let z = Math.max(1.8, Math.min(3.1, 34 / mid(L.map(side)))) * dpr, best = null, top = -1;
+    const seen = (x, y) => { let k = 0; for (let i = 0; i < P.n; i++) { if (P.can[i] && Math.abs(P.cx[i] - x) * z < w / 2 && Math.abs(P.cy[i] + P.H[i] * .26 - y) * z < h / 2) { k++; } } return k; };
+    const far = P.nearest(x, y, 20) < 0, ends = [[mx, my], [P.cx[j], P.cy[j]]]; for (;; z = Math.max(1.6 * dpr, z * .8)) {
+      for (const k of far ? [.5, .7, .85, 1] : [0, .3, .5, .7, .85, 1]) { for (const [a, c] of ends) { const X = x + (a - x) * k, Y = y + (c - y) * k, n = seen(X, Y); if (n >= want) { return view_(X, Y, z); } if (n > top) { top = n; best = view_(X, Y, z); } } } if (z <= 1.6 * dpr) { return best; }
+    }
+  }
   function tap(x, y) {
     if (view.z < near()) {   // the houses are smaller than a finger: first it comes near, to where the finger is
-      const wx = view.x + (x * dpr - cv.width / 2) / view.z, wy = view.y - (y * dpr - cv.height / 2) / view.z, z = 3.1 * dpr; if (!doors.hidden) { begin(); } hint(tr('Ahora toca ' + casa())); fly({ x: wx, y: wy, z }, 620); return;
+      const wx = view.x + (x * dpr - cv.width / 2) / view.z, wy = view.y - (y * dpr - cv.height / 2) / view.z; if (!doors.hidden) { begin(); } hint(tr('Ahora toca ' + casa())); fly(aim(wx, wy), 620); return;
     }
     const f = Find && Find.on, i = f ? P.nearest((x * dpr - P.v.ox) / view.z, (P.v.oy - y * dpr) / view.z, 18 * dpr / view.z) : P.pick(x * dpr, y * dpr); if (i >= 0) { touch(i); if (f) { Find.night(); only(); } }
   }
@@ -252,7 +262,7 @@
     sheet(tr('¿Qué casa es?'), pic, which, go, rest_); draw();
   };
 
-  Find = window.FindHouse ? FindHouse({ T, tr, el, svg, wait, NIP, CALM, cv, photo, ways, more, links, hint, only, sheet, fly, touch, open, soon, get P() { return P; }, get view() { return view; }, get dpr() { return dpr; }, get place() { return place; }, get touched() { return touched; }, get lit() { return lit; }, casa,
+  Find = window.FindHouse ? FindHouse({ T, tr, el, svg, wait, NIP, CALM, cv, photo, ways, more, links, hint, only, sheet, fly, aim, touch, open, soon, get P() { return P; }, get view() { return view; }, get dpr() { return dpr; }, get place() { return place; }, get touched() { return touched; }, get lit() { return lit; }, casa,
     light: (i, k) => { anim = anim.filter(a => a.i !== i); if (k >= 0) { anim.push({ i, k }); } if (P.v && !moving) { P.light(cv, i, k >= 0 ? k : lit[i]); } else { soon(); } }, words: () => { given = null; tag.classList.remove('on'); } }) : null;
   const h = hash(), v = h.lugar && /^\d{4,8}$/.test(h.lugar) ? T[0] + '-' + h.lugar : '', sent = { house: h.casa ? +h.casa : -1, d: h.d ? +h.d : 0 }; tell('open'); again();
   if (v) { sign(T[1]); fetch(NIP.base + 'villages.json').then(r => r.json()).then(j => (j[T[0]] || []).find(a => a[0] === h.lugar)).catch(() => null).then(a => open(a ? v : T[0], a ? a[1] : T[1], a ? sent : {})); } else { open(T[0], T[1], sent); }
