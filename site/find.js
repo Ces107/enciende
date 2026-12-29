@@ -64,7 +64,7 @@
         if (o.h) { await leave(o.h); found(o.h.i, o.text); return; } if (o.street) { await leave(o.street.h); road(o.street, o.num); return; }
         const plate = (text, f) => el('li', {}, el('button', { type: 'button', className: 'plate yes', textContent: text, onclick: f })), row = (text, f) => el('li', {}, el('button', { type: 'button', textContent: text, onclick: f })); if (o.list) { tell(tr('¿Cuál es?')); list.replaceChildren(...o.list.map(r => row(r.text, () => take(r)))); return; }
         if (o.nearly) { tell(tr('No encuentro {calle}. ¿Es {otra}?', tr.l ? { calle: o.st, otra: o.nearly.text } : { calle: /^\S+\s/.test(o.st) && the(o.st) !== o.st ? the(o.st) : '«' + o.st + '»', otra: the(o.nearly.text) }), true); picture.className = 'way'; list.replaceChildren(plate(tr('Sí, es esa'), () => run(o.nearly.text + (o.num ? ' ' + o.num : '')))); return; }
-        tell(o.dead ? tr('Ahora no se puede buscar. Búscala en la foto.') : o.off ? OFF : tr('No la encuentro. Búscala en la foto.'), true);
+        tell(o.dead ? tr('Ahora no se puede buscar por la calle. Toca la casa en el plano.') : o.off ? OFF : tr('No la encuentro. Búscala en la foto.'), !o.dead);
       }, run = async q => { input.blur(); go.disabled = true; tell(''); list.replaceChildren(); const o = await look(q); go.disabled = false; show(o); };
       input.oninput = () => { if (go.hidden) { tell(''); list.replaceChildren(); } };
       form.onsubmit = async e => {
