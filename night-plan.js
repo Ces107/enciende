@@ -11,7 +11,7 @@
      P.pick(x, y, reach) -> house or -1    P.xy(house) -> [x, y]    P.fit(w, h, pad) and P.close(house, w, h, pad, dpr) -> { x, y, z }    P.near(house, k) -> the k nearest that can be lit, itself first
      P.streets() -> Promise: streets with their names, numbers, water, from the vector map of the IGN; draw again when it is ready. Without it, or without a network, the plan is complete all the same
      P.byRef('0674802QJ3207S') -> house or -1    P.metres(lon, lat) -> [x, y]    P.nearest(x, y, metres) -> house or -1
-     NightPlan.card(P, { lit, house, words, ask, sign, under, link, credit, w, h }) -> canvas: the picture that is sent; load the font Overpass before                                                            */
+     NightPlan.card(P, { lit, house, all: [what it says, since when] (the whole village, house -1), words, ask, sign, under, link, credit, w, h }) -> canvas: the picture that is sent; load the font Overpass before                                                            */
 (function (root) {
   'use strict';
   const NIGHT = '#060708', SAY = '#b4bcc5', DIM = '#8b96a1', LAMP = '#ffc67d', CORE = '#fff2d9', SIGN = '#f3f4ef', INK = '#101214', FONT = 'Overpass, "Helvetica Neue", Arial, sans-serif', K = .52, FLOOR = 3;
@@ -242,16 +242,18 @@
   }
   function card(P, o) {
     const w = o.w || 1080, h = o.h || 1350, u = w / 1080, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), i = o.house, mine = i >= 0 ? [i] : [], lit = Uint8Array.from(o.lit); if (i >= 0) { lit[i] = 1; }
-    const pad = { t: 300 * u, b: 300 * u, l: 50 * u, r: 50 * u }, a = P.fit(w, h, pad), least = w / 380; if (i >= 0 && a.z < least) { const k = .30; a.z = least; a.x = P.cx[i] * (1 - k) + a.x * k; a.y = P.cy[i] * (1 - k) + a.y * k; const dx = (P.cx[i] - a.x) * a.z, dy = (P.cy[i] - a.y) * a.z; if (Math.abs(dx) > w * .3) { a.x = P.cx[i] - Math.sign(dx) * w * .3 / a.z; } if (Math.abs(dy) > h * .16) { a.y = P.cy[i] - Math.sign(dy) * h * .16 / a.z; } }
+    const pad = { t: 300 * u, b: (o.all ? 430 : 300) * u, l: 50 * u, r: 50 * u }, a = P.fit(w, h, pad), least = w / 380; if (i >= 0 && a.z < least) { const k = .30; a.z = least; a.x = P.cx[i] * (1 - k) + a.x * k; a.y = P.cy[i] * (1 - k) + a.y * k; const dx = (P.cx[i] - a.x) * a.z, dy = (P.cy[i] - a.y) * a.z; if (Math.abs(dx) > w * .3) { a.x = P.cx[i] - Math.sign(dx) * w * .3 / a.z; } if (Math.abs(dy) > h * .16) { a.y = P.cy[i] - Math.sign(dy) * h * .16 / a.z; } }
     const old = { v: P.v, o: P.o, mine: P.mine, pow: P.pow, tags: P.tags, old: P.old }; P.pow = new Float32Array(P.n); P.draw(c, { lit, mine, at: a, dpr: 2 * u }); const [hx, hy] = i >= 0 ? P.xy(i) : [w / 2, h / 2], foot = i >= 0 ? P.foot(i) : 0; Object.assign(P, old);
-    for (const [y, k, t] of [[0, 400 * u, 1], [h - 420 * u, 420 * u, 0]]) { const s = g.createLinearGradient(0, y, 0, y + k); s.addColorStop(t ? 0 : 1, 'rgba(6,7,8,.96)'); s.addColorStop(t ? .45 : .5, 'rgba(6,7,8,.62)'); s.addColorStop(t ? 1 : 0, 'rgba(6,7,8,0)'); g.fillStyle = s; g.fillRect(0, y, w, k); }
+    for (const [y, k, t] of [[0, 400 * u, 1], [h - (o.all ? 520 : 420) * u, (o.all ? 520 : 420) * u, 0]]) { const s = g.createLinearGradient(0, y, 0, y + k); s.addColorStop(t ? 0 : 1, 'rgba(6,7,8,.96)'); s.addColorStop(t ? .45 : .5, 'rgba(6,7,8,.62)'); s.addColorStop(t ? 1 : 0, 'rgba(6,7,8,0)'); g.fillStyle = s; g.fillRect(0, y, w, k); }
     plate(g, 56 * u, 56 * u, o.sign || P.name, 92 * u, w - 220 * u, o.under);
     g.textBaseline = 'alphabetic'; if (o.words && i >= 0) {
       const s = 62 * u; g.font = `700 ${s}px ${FONT}`; const m = Math.min(w - 112 * u, g.measureText(o.words).width), below = hy < h * .66, y = below ? Math.max(hy + 60 * u, foot) + 130 * u : hy - 130 * u, x = Math.max(56 * u, Math.min(w - 56 * u - m, hx - m / 2)); g.textAlign = 'left';
       g.strokeStyle = CORE; g.lineWidth = 3 * u; g.beginPath(); g.moveTo(hx, below ? Math.max(hy + 20 * u, foot + 10 * u) : hy - 34 * u); g.lineTo(hx, below ? y - s * .92 : y + s * .30); g.stroke(); g.lineJoin = 'round'; g.lineWidth = 16 * u; g.strokeStyle = 'rgba(6,7,8,.82)'; g.strokeText(o.words, x, y, m); g.fillStyle = CORE; g.fillText(o.words, x, y, m);
     }
     const W = w - 112 * u, fit = (t, k, q) => { g.font = `${k} ${q}px ${FONT}`; const m = g.measureText(t).width; if (m > W) { g.font = `${k} ${q * W / m}px ${FONT}`; } }; g.textAlign = 'left'; g.fillStyle = CORE;   // if the link is lost on the way, these two lines are all that is left
-    if (o.ask) { fit(o.ask, 700, 62 * u); g.fillText(o.ask, 56 * u, h - 176 * u); } const link = o.link || 'cesio.es/enciende'; fit(link, 700, 74 * u); g.fillText(link, 56 * u, h - 86 * u);
+    if (o.all) {   // the whole village lit: what it is, in one or two lines, and since when
+      const [t, since] = o.all, L = []; g.font = `700 ${62 * u}px ${FONT}`; for (const x of t.split(' ')) { const k = L.length - 1; if (k >= 0 && g.measureText(L[k] + ' ' + x).width < W) { L[k] += ' ' + x; } else { L.push(x); } } let y = h - (since ? 250 : 180) * u; for (const s of L.reverse()) { fit(s, 700, 62 * u); g.fillText(s, 56 * u, y); y -= 66 * u; } if (since) { fit(since, 400, 42 * u); g.fillStyle = SAY; g.fillText(since, 56 * u, h - 186 * u); g.fillStyle = CORE; }
+    } else if (o.ask) { fit(o.ask, 700, 62 * u); g.fillText(o.ask, 56 * u, h - 176 * u); } const link = o.link || 'cesio.es/enciende'; fit(link, 700, 74 * u); g.fillText(link, 56 * u, h - 86 * u);
     g.font = `400 ${22 * u}px ${FONT}`; g.fillStyle = DIM; g.fillText(o.credit || '© Catastro', 56 * u, h - 36 * u); return c;
   }
   root.NightPlan = NP;
