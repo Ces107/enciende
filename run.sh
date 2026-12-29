@@ -1,1 +1,1 @@
-node tools/ground.mjs shots
+node tools/path_town.mjs shots
