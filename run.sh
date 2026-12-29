@@ -1,1 +1,1 @@
-node tools/one_light.mjs shots riano
+node tools/first_touch.mjs shots
