@@ -1,16 +1,16 @@
 {
  "beats": [
   {
-   "say": "¿Está tu pueblo en este mapa?"
+   "say": "¿Pediste tu pueblo en los comentarios? Búscalo aquí, por orden alfabético.",
+   "at": "line"
   },
   {
-   "say": "Ayer nos pedisteis encender estos ochenta y cuatro pueblos."
+   "say": "Para el vídeo en su letra. Hoy nos habéis pedido encender estos ciento nueve pueblos, y todos tienen ya una casa encendida en este mapa.",
+   "at": "line"
   },
   {
-   "say": "En el dibujo de Monforte de la Sierra, en Salamanca, hay ciento diez casas. Una ya está encendida."
-  },
-  {
-   "say": "¿Falta el tuyo? Escríbelo en los comentarios."
+   "say": "¿Falta el tuyo? Enciéndelo tú en esta web.",
+   "at": "line"
   }
  ]
 }
