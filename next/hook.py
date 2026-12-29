@@ -6,8 +6,8 @@ r("ahead = null, line = false;", "ahead = null, line = false, playing = null, of
 r("  const amount = () =>", """  const OPENS = '2027-01-07', SHARE = .5, BOARD = !FAR && (LOCAL ? Q.has('board') : new Date().toISOString().slice(0, 10) >= OPENS && Math.random() < SHARE);   // the board: from what day, and for how many of those who light a house
   const DOOR = !FAR && (LOCAL ? Q.has('door') : new Date().toISOString().slice(0, 10) >= OPENS); game.onclick = () => tell('game_door', 'touched');
   const amount = () =>""")
-r("first.add(place); }\n", "first.add(place); } if (playing) { return; } if (BOARD && !offered && k) { offered = true; setTimeout(offer, CALM ? 600 : 2300); } else if (!BOARD) { door(); }\n")
-r("function touch(i, how) {\n    const dark = !lit[i] && !anim.some(a => a.i === i); last = i;", "function touch(i, how) {\n    const dark = !lit[i] && !anim.some(a => a.i === i); if (how !== 'board') { last = i; }")
+r("first.add(place); }\n", "first.add(place); } if (playing) { return; } if (BOARD && !offered && k) { offered = true; setTimeout(board, CALM ? 600 : 2300); } else if (!BOARD) { door(); }\n")
+r("const dark = !lit[i] && !anim.some(a => a.i === i); last = i; note();", "const dark = !lit[i] && !anim.some(a => a.i === i); if (how !== 'board') { last = i; } note();")
 r("if (!line) { hint(''); }", "if (!line && !playing) { hint(''); }")
 r("  let ac = null, quiet", """  function frame(I) {   // these houses, whole, in the middle of what is free between the sign and the words
     const a = Math.min(...I.map(i => P.x0[i])), b = Math.max(...I.map(i => P.x1[i])), c = Math.min(...I.map(i => P.y0[i])), d = Math.max(...I.map(i => P.y1[i] + P.H[i] * .52)), [t, l] = clear(), low_ = cv.height - l, z = Math.max(1.2 * dpr, Math.min(4.2 * dpr, (cv.width - 70 * dpr) / (b - a), (low_ - t - 34 * dpr) / (d - c))); whole = null; return fly({ z, x: (a + b) / 2, y: (c + d) / 2 + ((t + low_) / 2 - cv.height / 2) / z }, 1100);
@@ -19,8 +19,8 @@ r("  let ac = null, quiet", """  function frame(I) {   // these houses, whole, i
     game.textContent = text; game.href = 'https://cesio.es/teselo/#pueblo=' + to; game.hidden = false; tell('game_door', 'seen'); shot = null; soon();
   }
   // ---------- the small board: when the house is saved, the ones beside it are offered. board.js comes only now
-  async function offer() {
-    if ($('sheet')) { setTimeout(offer, 1500); return; } if (!P || last < 0 || playing || say.hidden || innerHeight < 590) { door(); return; } const home = last, me = turn, dark = () => P.near(home, 9).filter(i => i !== home && !lit[i] && !anim.some(a => a.i === i)), L = dark().slice(0, 3); if (L.length < 3) { door(); return; }
+  async function board() {
+    if ($('sheet')) { setTimeout(board, 1500); return; } if (!P || last < 0 || playing || say.hidden || innerHeight < 590) { door(); return; } const home = last, me = turn, dark = () => P.near(home, 9).filter(i => i !== home && !lit[i] && !dim.has(i) && !anim.some(a => a.i === i)), L = dark().slice(0, 3); if (L.length < 3) { door(); return; }
     try { await Promise.all([window.Board || new Promise((yes, no) => D.head.append(el('script', { src: '../board.js', onload: yes, onerror: no }))), $('boardcss') || new Promise((yes, no) => D.head.append(el('link', { id: 'boardcss', rel: 'stylesheet', href: '../board.css', onload: yes, onerror: no })))]); } catch (e) { door(); return; }
     if (me !== turn || $('sheet')) { return; } const had = fresh[place] || 0; D.body.classList.add('playing'); out.classList.add('small'); other.classList.add('small'); hint('Las de al lado siguen a oscuras'); say.className = 'done'; let gone = false;
     const over = async () => {   // the number, only when the server has them all
@@ -32,8 +32,8 @@ r("  let ac = null, quiet", """  function frame(I) {   // these houses, whole, i
   let ac = null, quiet""")
 r(" if (touched === 3 && TESELO) { game.hidden = false; }", "")
 r(", TESELO = '';", ";")
-r("href: TESELO || '#', textContent: '¿Quieres encender más de cinco en cinco? Juega a Teselo' });", "className: 'way', href: '#' });")
+r("href: TESELO || '#', textContent: tr('¿Quieres encender más de cinco en cinco? Juega a Teselo') });", "className: 'way', href: '#' });")
 r("links.append(other, out, game, src);", "links.append(other, out, src); send.after(game);")
-r("last = -1; given = null; guest = -1;", "last = -1; given = null; guest = -1; offered = false; game.hidden = true;")
-r("window.page = {", "window.page = { get playing() { return playing; }, offer, ")
+r("last = -1; given = null; dim = new Set(); guest = -1;", "last = -1; given = null; dim = new Set(); guest = -1; offered = false; game.hidden = true;")
+r("window.page = {", "window.page = { get playing() { return playing; }, board, ")
 (H / 'town.js').write_text(s, encoding='utf8', newline='\n'); (H / 'page.css').write_text((H.parent / 'site/page.css').read_text(encoding='utf8') + (H / 'door.css').read_text(encoding='utf8'), encoding='utf8', newline='\n'); print('next/town.js', len(s))
