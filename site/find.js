@@ -34,8 +34,8 @@
       return out.sort((a, b) => (b.all - a.all) || (b.same - a.same)).slice(0, 7);
     }
     function streets(q) {   // the streets of the plan that is open with that name: [name, a point of it near its middle]
-      const M = A.P.map, W = core(split(q)[0]), by = new Map(); if (!M || !W.length) { return []; } for (const s of M.streets) { if (s.name) { by.set(s.name, (by.get(s.name) || []).concat([s.pts])); } }
-      let L = [...by].filter(([n]) => { const a = core(n); return W.every(w => a.some(v => v === w || (w.length > 3 && v.startsWith(w)))); }); if (L.some(l => akin(q, l[0]))) { L = L.filter(l => akin(q, l[0])); } const same = L.filter(l => core(l[0]).length === W.length); if (same.length) { L = same; } return L.map(l => ({ text: l[0], at: middle(l[1]) }));
+      const M = A.P.map, W = core(split(q)[0]), by = new Map(); if (!M || !W.length) { return []; } for (const s of M.streets) { if (s.name) { const k = plain(s.name), o = by.get(k) || [s.name, []]; if (/[À-ÿ]/.test(s.name)) { o[0] = s.name; } o[1].push(s.pts); by.set(k, o); } }   // «Poligono» and «Polígono» are one street, written with its accent
+      let L = [...by.values()].filter(([n]) => { const a = core(n); return W.every(w => a.some(v => v === w || (w.length > 3 && v.startsWith(w)))); }); if (L.some(l => akin(q, l[0]))) { L = L.filter(l => akin(q, l[0])); } const same = L.filter(l => core(l[0]).length === W.length); if (same.length) { L = same; } return L.map(l => ({ text: l[0], at: middle(l[1]) }));
     }
     const middle = L => { let a = 0, b = 0, k = 0; for (const p of L) { for (let i = 0; i < p.length; i += 2) { a += p[i]; b += p[i + 1]; k++; } } let best = null; for (const p of L) { for (let i = 0; i < p.length; i += 2) { const d = Math.hypot(p[i] - a / k, p[i + 1] - b / k); if (!best || d < best[0]) { best = [d, p[i], p[i + 1]]; } } } return best.slice(1); };
     async function look(q) {   // one house · a street, to touch the house in it · a street with nearly that name · a list to choose from · nothing

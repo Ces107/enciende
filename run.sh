@@ -1,1 +1,1 @@
-node tools/look4.mjs shots riano,berriozar,aranguren,tres-cantos
+node tools/streets_get.mjs shots
