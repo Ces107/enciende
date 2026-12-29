@@ -454,10 +454,10 @@ Ver a foto aérea
 Mostra la foto aèria
 Veure la foto aèria
 
-Volver a la noche
-Volver á noite
-Torna al plànol de nit
-Tornar al plànol de nit
+Volver al plano
+Volver ao plano
+Torna al plànol
+Tornar al plànol
 
 Calle Real, 5
 Rúa Real, 5
