@@ -14,7 +14,7 @@
   // ---------- who comes: one word, never the address (the same piece in all the pages)
   const OURS = (() => { try { const q = Q.get('nosotros'); if (q !== null) { localStorage.setItem('adivina:nosotros', q === '0' ? '0' : '1'); } return location.hostname !== 'cesio.es' || localStorage.getItem('adivina:nosotros') === '1'; } catch (e) { return location.hostname !== 'cesio.es'; } })();
   const SRC = (() => {
-    const de = Q.get('de'), r = D.referrer; if (['wa', 'tt', 'ig', 'yt', 'g', 'press', 'link'].includes(de)) { return de; } let h = ''; try { h = new URL(r).hostname; } catch (e) { return 'direct'; } if (h === 'cesio.es') { return 'link'; }
+    const de = Q.get('de'), r = D.referrer; if (['wa', 'tt', 'ig', 'yt', 'g', 'press', 'link', 'reyes'].includes(de)) { return de; } let h = ''; try { h = new URL(r).hostname; } catch (e) { return 'direct'; } if (h === 'cesio.es') { return 'link'; }
     return /(^|\.)(whatsapp\.com|wa\.me)$/.test(h) || r.startsWith('android-app://com.whatsapp') ? 'wa' : /(^|\.)tiktok\.com$/.test(h) ? 'tt' : /(^|\.)instagram\.com$/.test(h) ? 'ig' : /(^|\.)(youtube\.com|youtu\.be)$/.test(h) ? 'yt' : /(^|\.)google\.[a-z.]+$/.test(h) ? 'g' : 'link';
   })();
   const block = +(T[0].match(/\d+/) || [0])[0]; function tell(ev, how) { if (OURS) { return; } try { navigator.sendBeacon(API + '/v1/city/web', new Blob([JSON.stringify({ ev, city: 'enciende', block, src: SRC, how })], { type: 'text/plain' })); } catch (e) { /* not counted */ } }
@@ -115,7 +115,7 @@
     if (!line) { hint(''); } if (FIRST) { out.textContent = 'Otro pueblo a oscuras'; out.href = UP + '#primera'; } if (Find) { Find.done(); } send.hidden = false; whole = null;
   }
   async function after() {   // the nearest village that is ahead: only true numbers, and only if it has lights. It is said from the second house on
-    const r = await ask('/v1/lights').catch(() => null); if (r && nums && nums.mun) { const a = T[4].find(([id]) => r.lit[id] && r.lit[id][0] > Math.max(1, nums.mun[0])); ahead = a ? [a[1], r.lit[a[0]][0]] : null; }
+    const r = await ask('/v1/lights?near=' + T[4].map(a => a[0]).join()).catch(() => null); if (r && nums && nums.mun) { const a = T[4].find(([id]) => r.lit[id] && r.lit[id][0] > Math.max(1, nums.mun[0])); ahead = a ? [a[1], r.lit[a[0]][0]] : null; }
   }
 
   // the book of all the villages, open at the page of this one: after the third house or after sending, once a visit. Nothing is seen while /pueblos/book-page.js has no address of the book
