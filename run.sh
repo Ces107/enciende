@@ -1,1 +1,6 @@
-node tools/race.mjs shots; node tools/full.mjs shots
+cat > tools/seen.mjs <<'EE'
+import { createRequire } from 'module'; const R=createRequire(import.meta.url), {chromium}=R(process.env.PLAYWRIGHT||'playwright'), EXE=process.env.CHROME_EXE, wait=ms=>new Promise(r=>setTimeout(r,ms)); const b=await chromium.launch(EXE?{executablePath:EXE}:{}); const er=[];
+for (const [n,u,W,H] of [['home','https://cesio.es/enciende/',390,780],['homepc','https://cesio.es/enciende/',1440,900],['gl','https://cesio.es/enciende/gl/',360,640],['alb','https://cesio.es/enciende/albatera/',390,780]]) { const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:1,locale:'es-ES',hasTouch:W<900,isMobile:W<900}), p=await c.newPage(); p.on('pageerror',e=>er.push(n+': '+e.message)); await p.addInitScript(()=>{navigator.sendBeacon=()=>true}); await p.goto(u); await wait(6000); await p.screenshot({path:'shots/live-'+n+'.png'}); console.log(n,(await p.evaluate(()=>(document.querySelector('.carrera')||document.querySelector('#count')||{}).innerText||'none')).replace(/\s+/g,' ')); if(n==='home'){ for(const q of ['puerto pollensa','Alain de la Torre','mi pueblo es Cox','peñafiel😁']){ await p.fill('.busca input',q); await wait(2500); console.log('  ',q,'->',(await p.evaluate(()=>document.querySelector('.busca ul').innerText)).replace(/\s+/g,' ').slice(0,120)); } } await c.close(); }
+console.log('errors',er.join(' | ')||'none'); await b.close(); process.exit(0);
+EE
+mkdir -p shots; node tools/seen.mjs
