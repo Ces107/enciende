@@ -11,13 +11,14 @@ const json = async (u, o) => { const r = await fetch(u, o); if (!r.ok) { throw n
 const B = N.book(f => json(PACK + f)), flat = N.flat;
 
 function which(rows, name, prov) {   // the very same name; with a province, only the one that is there
-  const same = rows.filter(p => [p.name, p.main, ...(p.alt || [])].some(n => n && n.split('/').some(x => flat(x) === flat(name))));
+  const same = rows.filter(p => [p.name, p.main, ...(p.alt || [])].some(n => n && n.split('/').some(x => flat(x) === flat(name))) || (p.keys || []).includes(flat(name)));
   const l = prov ? same.filter(p => flat(p.prov).includes(flat(prov))) : same, towns = l.filter(p => !p.of);
   return towns.length === 1 ? towns : l;
 }
 
 async function one(text) {
-  const [name, prov] = text.split(',').map(s => s.trim()), l = which(await B.find(name, { cc: 'es' }), name, prov);
+  const [name, prov] = text.split(',').map(s => s.trim()), rows = await B.find(name, { cc: 'es' }), l = which(rows, name, prov);
+  if (!l.length && rows.length) { return `${text}: not written like that; ask again with the right one of these: ${rows.filter(p => !prov || flat(p.prov).includes(flat(prov))).slice(0, 5).map(p => p.name + ', ' + p.prov).join(' · ')}`; }   // a wrong letter is not guessed: we choose
   if (l.length !== 1) { return `${text}: ${l.length ? 'several, say which: ' + l.map(p => p.name + ', ' + p.prov).join(' · ') : 'not found, look at how it is written'}`; }
   const t = l[0], town = [t.name, t.main, ...(t.alt || [])].flatMap(n => (n || '').split('/')).find(n => n && flat(n) === flat(name)) || t.name.split('/')[0], was = await json(`${API}/${t.id}`), head = `${t.name} (${t.prov}) ${was.n} of ${was.of} lit`;
   if (!light) { return head; }
