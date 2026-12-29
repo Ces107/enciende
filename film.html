@@ -4,14 +4,13 @@
 const W = 1080, H = 1920, F = 'Overpass, Arial, sans-serif', c = document.getElementById('c'), g = c.getContext('2d'), CREAM = '#fff2d9', LAMP = '#ffc67d', SOFT = '#b4bcc5'; let D, S, M, spark, pages;
 const s5 = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (6 * x - 15) + 10); }, rp = (t, a, b) => s5((t - a) / (b - a)), num = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 function text(s, x, y, size, color, a, weight, align) { if (a <= 0) { return; } g.globalAlpha = Math.min(1, a); g.font = `${weight || 700} ${size}px ${F}`; g.textAlign = align || 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = size * .2; g.strokeStyle = 'rgba(6,7,8,.85)'; g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); g.globalAlpha = 1; }
-const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '');
 function map() {   // the shape packed by make_provinces.py, read as in map.js
   const s = atob(SPAIN.map), pts = [], lines = []; let i = 0, x = 0, y = 0; const n = () => { let v = 0, k = 0, c; do { c = s.charCodeAt(i++); v |= (c & 127) << k; k += 7; } while (c > 127); return v; }, z = () => { const v = n(); return v & 1 ? -(v + 1) / 2 : v / 2; };
   for (let a = n(); a > 0; a--) { n(); for (let b = n(); b > 0; b--) { n(); x += z(); y += z(); pts.push([x, y]); } }
   for (let a = n(); a > 0; a--) { n(); n(); const d = []; for (let b = n(); b > 0; b--) { d.push([x += z(), y += z()]); } lines.push({ d }); }
   return { pts, lines };
 }
-const MAPBIG = { w: 1010, x: 540, y: 950 }, MAPTOP = { w: 540, x: 690, y: 420 }, BOX = [-420, 0, 11750, 10200], SHOW = 1.1, ROWS = 17, TOP = 712, STEP = 47;
+const MAPBIG = { w: 1010, x: 540, y: 950 }, MAPTOP = { w: 540, x: 690, y: 420 }, BOX = [-420, 0, 11750, 10200], SHOW = 1.1, TOP = 712, STEP = 47;
 function at(q) { const w = MAPBIG.w + (MAPTOP.w - MAPBIG.w) * q, z = w / (BOX[2] - BOX[0]); return { z, x: MAPBIG.x + (MAPTOP.x - MAPBIG.x) * q - (BOX[0] + BOX[2]) / 2 * z, y: MAPBIG.y + (MAPTOP.y - MAPBIG.y) * q - (BOX[1] + BOX[3]) / 2 * z }; }
 const view = t => at(rp(t, S.pages[0] - .75, S.pages[0] + .05) - rp(t, S.pages[1] - .1, S.pages[1] + .8));
 async function init(data, times) {
@@ -23,8 +22,7 @@ async function init(data, times) {
     for (const [dx, dy] of [[0, -44], [0, 78], [w / 2 + 34, 18], [-w / 2 - 34, 18], [0, -104], [0, 138], [w / 2 + 34, -50], [-w / 2 - 34, -50], [0, -164], [0, 198]]) { const cx = Math.max(44 + w / 2, Math.min(W - 44 - w / 2, X + dx)), box = [cx - w / 2 - 8, Y + dy - size * .85, cx + w / 2 + 8, Y + dy + size * .28]; let bad = Math.abs(cx - X - dx) * .5 + Math.abs(dy) * .1; for (const o of put) { if (p.t - o.t > SHOW + .1) { continue; } bad += 9 * Math.max(0, Math.min(box[2], o.box[2]) - Math.max(box[0], o.box[0])) * Math.max(0, Math.min(box[3], o.box[3]) - Math.max(box[1], o.box[1])) / 100; } if (box[1] < 430 || box[3] > 1500 || (box[3] > 1385 && box[2] > 330 && box[0] < 750)) { bad += 5000; } if (!best || bad < best.bad) { best = { bad, x: cx, y: Y + dy, box }; } }
     p.x0 = best.x; p.y0 = best.y; p.box = best.box; p.size = size; put.push(p); });
   // the pages, in alphabetical order as the names are written
-  const L = [...D.places].sort((a, b) => plain(a.name) < plain(b.name) ? -1 : 1), G = D.pages; pages = Array.from({ length: G }, (_, i) => { const l = L.slice(Math.round(i * n / G), Math.round((i + 1) * n / G)), A = plain(l[0].name)[0].toUpperCase(), B = plain(l[l.length - 1].name)[0].toUpperCase(); l.forEach(p => { p.page = i; }); return { l, name: A === B ? A : A + ' – ' + B }; });
-  let least = 99; for (const p of L) { g.font = `700 40px ${F}`; p.s = 40 * Math.min(1, 408 / g.measureText(p.name).width); least = Math.min(least, p.s); }
+  let least = 99; g.font = `700 40px ${F}`; pages = D.lists.map(q => ({ name: q.name, l: q.names.map(name => { const s = 40 * Math.min(1, 408 / g.measureText(name).width); least = Math.min(least, s); return { name, s }; }) }));
   return { places: n, pages: pages.map(p => p.name + ' ' + p.l.length), lines: M.lines.length, smallest: Math.round(least) };
 }
 function spain(v, t, page, k) {   // k: how much only the villages of the page shine
@@ -37,10 +35,10 @@ function frame(t) {
   const [p0, p1] = S.pages, G = pages.length, d = (p1 - p0) / G, on = i => (i ? rp(t, p0 + i * d - .16, p0 + i * d + .16) : rp(t, p0 - .3, p0 + .1)) * (1 - (i < G - 1 ? rp(t, p0 + (i + 1) * d - .16, p0 + (i + 1) * d + .16) : rp(t, p1 - .25, p1 + .1))), O = pages.map((_, i) => on(i)), v = view(t), k = rp(t, p0 - .3, p0 + .1) * (1 - rp(t, p1 - .25, p1 + .4));
   g.globalAlpha = 1; g.fillStyle = '#060708'; g.fillRect(0, 0, W, H); spain(v, t, p => O[p.page], k);
   for (const p of D.places) { const u = t - p.t; if (p.size && u > 0 && u < SHOW) { text(p.name, p.x0, p.y0, p.size, CREAM, Math.min(1, u * 8) * (1 - rp(u, SHOW - .25, SHOW)) * (1 - rp(t, p0 - .9, p0 - .65)), 800); } }
-  pages.forEach((P, i) => { const a = O[i]; if (a <= 0) { return; } text(P.name, 216, 440, P.name.length > 1 ? 118 : 190, LAMP, a, 800);
-    P.l.forEach((p, j) => { const x = j < ROWS ? 56 : 536, y = TOP + (j % ROWS + .72) * STEP; g.globalAlpha = a; g.fillStyle = LAMP; g.beginPath(); g.arc(x + 6, y - 12, 6, 0, 7); g.fill(); g.font = `700 ${p.s}px ${F}`; g.textAlign = 'left'; g.fillStyle = CREAM; g.fillText(p.name, x + 26, y); }); g.globalAlpha = 1; });
+  pages.forEach((P, i) => { const a = O[i]; if (a <= 0) { return; } text(P.name, 216, 440, P.name.length > 5 ? 100 : P.name.length > 1 ? 118 : 190, LAMP, a, 800);
+    const R = Math.max(12, Math.ceil(P.l.length / 2)); P.l.forEach((p, j) => { const x = j < R ? 56 : 536, y = TOP + (j % R + .72) * STEP; g.globalAlpha = a; g.fillStyle = LAMP; g.beginPath(); g.arc(x + 6, y - 12, 6, 0, 7); g.fill(); g.font = `700 ${p.s}px ${F}`; g.textAlign = 'left'; g.fillStyle = CREAM; g.fillText(p.name, x + 26, y); }); g.globalAlpha = 1; });
   text('Para el vídeo en tu letra', W / 2, 1590, 52, SOFT, k, 700);
-  const head = 1 - rp(t, p0 - .9, p0 - .5), tail = rp(t, p1 + .05, p1 + .55), m = D.places.filter(p => t >= p.t).length;
+  const head = 1 - rp(t, p0 - .9, p0 - .5), tail = rp(t, p1 + .4, p1 + .85), m = D.places.filter(p => t >= p.t).length;
   text('¿Pediste', W / 2, 250, 118, CREAM, head, 800); text('tu pueblo?', W / 2, 366, 118, CREAM, head, 800);
   text(String(m), W / 2, 1520, 150, m ? LAMP : SOFT, head, 800); text((m === 1 ? 'pueblo pedido' : 'pueblos pedidos') + ' el ' + D.day, W / 2, 1590, 48, SOFT, head, 500);
   text('¿Falta el tuyo?', W / 2, 250, 118, CREAM, tail, 800); text('Enciéndelo tú', W / 2, 366, 104, LAMP, tail, 800); text('cesio.es/enciende', W / 2, 1540, 104, LAMP, tail, 800);
