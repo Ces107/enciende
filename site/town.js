@@ -33,11 +33,17 @@
     if (API === 'fake') { await wait(120); const p = body ? body.place : path.split('/')[3]; if (!p) { return { lit: Object.fromEntries(T[4].map((a, i) => [a[0], [22 - i, 300]])) }; } const f = fake[p] || (fake[p] = { n: +(Q.get('n') || 14), of: 458, mun: [+(Q.get('n') || 14), 1204], full: '', bits: '' }); if (body) { f.n += body.houses.length; f.mun[0] += body.houses.length; } return Object.assign({}, f); }
     const c = new AbortController(), k = setTimeout(() => c.abort(), 9000); try { const r = await fetch(API + path, body ? { method: 'POST', body: JSON.stringify(body), signal: c.signal } : { signal: c.signal }); if (!r.ok) { const e = new Error('server ' + r.status); e.no = r.status === 400; e.later = +(r.headers.get('Retry-After') || 0); throw e; } return await r.json(); } finally { clearTimeout(k); }
   }
+  // a house that stays dark because somebody asked for it: the server says which, and nothing of it is kept or sent from here
+  let dim = new Set(); const DIM = () => tr('Esta casa se queda a oscuras. Puedes encender otra.'); function stays(p, L) {
+    if (!L || !L.length) { return; } const m = keep.get('mias', {}); if (m[p]) { m[p] = m[p].filter(i => !L.includes(i)); keep.set('mias', m); } if (p !== place || !P) { return; }
+    for (const i of L) { dim.add(i); lit[i] = 0; } mine = mine.filter(i => !dim.has(i)); anim = anim.filter(a => !dim.has(a.i)); shot = whole = null; const sent = given && dim.has(given.i), own = dim.has(last); if (sent) { given = null; tag.classList.remove('on'); }
+    if (own) { last = mine.length ? mine[mine.length - 1] : -1; send.hidden = last < 0; if ($('pic')) { history.back(); } hint(DIM()); } else if (sent && view) { still = false; fly(P.fit(cv.width, cv.height, pad()), CALM ? 0 : 900); start(); hint(DIM()); } if (view) { paint(); }
+  }
   let queue = keep.get('cola', {}), timer = 0, busy = false; const left = () => Object.values(queue).reduce((a, l) => a + l.length, 0);
   function put(p, i) { (queue[p] = queue[p] || []).push(i); keep.set('cola', queue); clearTimeout(timer); timer = setTimeout(flush, touched ? 1000 : 60); }   // the first one at once: its answer says what has been done
   async function flush() {
     if (busy || !left()) { return; } busy = true; const p = Object.keys(queue).find(k => queue[k].length), houses = queue[p].slice(0, 60); let again = 0;
-    try { const r = await ask('/v1/lights', { place: p, houses, via: 'web' }); queue[p] = queue[p].slice(houses.length); if (r.mun) { const j = keep.get('just', {}), now = Date.now(); for (const k in j) { if (now - j[k][2] > 6e5) { delete j[k]; } } j[T[0]] = [...r.mun, now]; keep.set('just', j); } if (p === place) { told(r); } done(p, houses.length); }   // 'just': the map of the country is up to 30 s older, it reads this
+    try { const r = await ask('/v1/lights', { place: p, houses, via: 'web' }); queue[p] = queue[p].slice(houses.length); if (r.mun) { const j = keep.get('just', {}), now = Date.now(); for (const k in j) { if (now - j[k][2] > 6e5) { delete j[k]; } } j[T[0]] = [...r.mun, now]; keep.set('just', j); } if (p === place) { told(r); } done(p, houses.length - (r.closed || []).length); stays(p, r.closed); }   // 'just': the map of the country is up to 30 s older, it reads this
     catch (e) { if (e.no) { queue[p] = queue[p].slice(houses.length); } else { again = Math.max(8, e.later) * 1000; } }
     for (const k in queue) { if (!queue[k].length) { delete queue[k]; } } keep.set('cola', queue); busy = false; clearTimeout(timer); if (left()) { timer = setTimeout(flush, again || 50); }
   }
@@ -69,7 +75,7 @@
   function told(r) { nums = r; if (r.mun && !(place in began)) { began[place] = amount()[0]; } if (r.mun && r.mun[0] === r.mun[1] && !keep.get('win', {})[T[0]]) { const w = keep.get('win', {}); w[T[0]] = 1; keep.set('win', w); if (touched) { tell('win'); } } count(); }
   const amount = () => place !== T[0] ? [nums.n, nums.of] : nums.mun, casa = () => guest >= 0 || FIRST ? 'una casa' : 'tu casa';
   function done(p, k) {   // what has been done, only with the answer of the server
-    fresh[p] = (fresh[p] || 0) + k; if (p !== place || !touched || !nums || !nums.mun || !(line || say.hidden)) { return; } const [n, of] = amount(), own = place !== T[0] ? fresh[p] : Object.values(fresh).reduce((a, b) => a + b, 0); if (began[place] === 0 && n === own) { first.add(place); }
+    if (k < 1) { return; } fresh[p] = (fresh[p] || 0) + k; if (p !== place || !touched || !nums || !nums.mun || !(line || say.hidden)) { return; } const [n, of] = amount(), own = place !== T[0] ? fresh[p] : Object.values(fresh).reduce((a, b) => a + b, 0); if (began[place] === 0 && n === own) { first.add(place); }
     const d = ahead && ahead[1] - nums.mun[0]; hint(n >= of ? tr('{x} está entero encendido.', { x: name }) : touched > 1 && d > 0 ? tr('{x} lleva {n} casas. Os gana por {k}.', { x: ahead[0], n: es(ahead[1]), k: es(d) }) : first.has(place) && touched === 1 ? tr('{x} ya no está a oscuras.', { x: name }) : n === 1 ? tr('Ya hay una casa con luz en {x}.', { x: name }) : tr('Ya son {n} casas con luz en {x}.', { n: es(n), x: name })); line = true; say.className = 'done'; if (P) { shot = null; soon(); }
   }
   function count() {   // «Cudillero» is on the sign: the line goes on from it
@@ -103,7 +109,7 @@
   // ---------- a light
   let anim = []; function light(i, slow) {
     const a = { i, k: 0 }, t0 = performance.now(), ms = slow || 250; if (CALM) { lit[i] = 1; paint(); return; } anim.push(a);
-    const f = now => { const t = Math.min(1, (now - t0) / ms); a.k = 1 - (1 - t) ** 3; if (t >= 1) { lit[i] = 1; anim = anim.filter(x => x !== a); } if (P && P.v && !moving) { P.light(cv, i, a.k); if (t >= 1) { shot = null; soon(); } } if (t < 1) { requestAnimationFrame(f); } }; requestAnimationFrame(f);
+    const f = now => { if (dim.has(i)) { return; } const t = Math.min(1, (now - t0) / ms); a.k = 1 - (1 - t) ** 3; if (t >= 1) { lit[i] = 1; anim = anim.filter(x => x !== a); } if (P && P.v && !moving) { P.light(cv, i, a.k); if (t >= 1) { shot = null; soon(); } } if (t < 1) { requestAnimationFrame(f); } }; requestAnimationFrame(f);
     setTimeout(() => { if (anim.includes(a)) { lit[i] = 1; anim = anim.filter(x => x !== a); if (P && view) { shot = null; paint(); } } }, ms + 200);   // a browser that gives no frames (starting, saving battery) lights it all the same
   }
   let ac = null, quiet = keep.get('mudo', 0); const NOTES = [0, 4, 7, 9, 12, 16, 19]; let step = 0;
@@ -116,7 +122,7 @@
   mute.onclick = () => { quiet = quiet ? 0 : 1; keep.set('mudo', quiet); soundIcon(); if (!quiet) { note(); } }; function soundIcon() { mute.setAttribute('aria-pressed', !!quiet); mute.setAttribute('aria-label', tr(quiet ? 'Poner el sonido' : 'Quitar el sonido')); } soundIcon();
 
   function touch(i, how) {
-    const dark = !lit[i] && !anim.some(a => a.i === i); last = i; note(); if (!mine.includes(i)) { mine.push(i); const m = keep.get('mias', {}); m[place] = mine.slice(-400); keep.set('mias', m); }
+    if (dim.has(i)) { hint(DIM()); return; } const dark = !lit[i] && !anim.some(a => a.i === i); last = i; note(); if (!mine.includes(i)) { mine.push(i); const m = keep.get('mias', {}); m[place] = mine.slice(-400); keep.set('mias', m); }
     if (dark) { put(place, i);   // the number goes up when the server has it, in told()
       light(i); if (navigator.vibrate && !quiet) { try { navigator.vibrate(8); } catch (e) { /* no matter */ } } } else { soon(); }
     if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched >= 3) { shelf(); } if (touched === 1) { offer(); } if (touched === 1) { tell('play', how || (Find && (Find.on ? 'photo' : Find.via)) || 'finger'); mute.hidden = false; after(); } if (touched === 3 && TESELO) { game.hidden = false; }
@@ -129,7 +135,7 @@
   // a book of ours that is on sale, small, under «Enviar esta casa», once somebody has lit a house: the atlas of the villages under a reservoir where the council has one (code and village), the one of the enigmas in the others. It gives its place to kin() (next/dates.py sale), and to the card of the village
   const UNDER = '01008 Mendizábal|01021 Orenín|08268 Sant Salvador de la Vedella|08303 Sant Romà de Sau|10030 Talavera la Vieja|10216 Granadilla|16142 Gascas de Alarcón|17194 Susqueda|18094 Canales|19060 El Vado|19245 Santa María de Poyos|19257 El Atance|19269 Alcorlo|22109 Jánovas|22113 Mediano|22117 Barasona|22204 Lanuza|24012 Miñera|24021 Vegamián|24025 Burón|24060 Huelde|24115 Bárcena del Río|24123 Oliegos|24130 Riaño|24164 Láncara de Luna|25222 Tiurana|26091 Pajares|26093 Mansilla de la Sierra|27049 Portomarín|29032 Peñarrubia|31028 Artozqui|32030 Aceredo|32083 Alberguería|33027 Salime|34004 Cenera de Zalima|39065 Medianedo|40115 Linares del Arroyo|42215 La Muedra|44071 Santolea|46050 Benagéber|46148 Loriguilla|46246 Tous|49264 Argusino|50105 Fayón|50165 Mequinenza|50268 Tiermas';
   async function offer() {
-    if (FAR || typeof kin === 'function') { return; } await wait(CALM ? 0 : 1800); while ($('sheet') || D.body.classList.contains('playing')) { await wait(400); } if ($('libro')) { return; }
+    if (FAR || typeof kin === 'function') { return; } await wait(CALM ? 0 : 1800); while ($('sheet') || D.body.classList.contains('playing') || !mine.length) { await wait(400); } if ($('libro')) { return; }
     const old = (UNDER.split('|').find(a => a.startsWith(T[0])) || '').slice(6), how = old ? 'agua' : 'enigmas', shop = /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'com' : 'es';
     const a = el('a', { id: 'anuncio', target: '_blank', rel: 'noopener', href: `https://www.amazon.${shop}/dp/${old ? 'B0HXZ972R8' : 'B0HY1WH7JN'}`, onclick: () => tell('book', how) }, el('u', { textContent: old ? 'Atlas de los pueblos sumergidos' : 'Enigmas en el mapa de España' }), el('small', { textContent: tr('Libro') + ': ' + (old ? tr('con el mapa antiguo de {x}', { x: old }) : tr('40 mapas reales y 240 retos')) }));
     a.style.cssText = 'display:block;width:fit-content;min-height:44px;margin-top:9px;padding:4px 0 2px;color:var(--core);font-size:15px;line-height:1.3;text-decoration:none'; a.lastChild.style.cssText = 'display:block;color:#8b96a1;font-size:14px'; links.before(a); tell('shelf');
@@ -180,14 +186,14 @@
 
   // ---------- opening a place
   async function open(id, n, o) {
-    const me = ++turn; o = o || {}; if (Find) { Find.done(); Find.night(); } place = id; name = n; P = null; nums = null; last = -1; given = null; guest = -1; whole = null; tag.classList.remove('on'); send.hidden = true; more.hidden = true; count(); sign(n, id === T[0] ? '' : T[1]); cv.classList.remove('on'); hint(''); other.textContent = tr(id === T[0] ? 'Mi casa está en otra aldea' : 'Otra aldea');
+    const me = ++turn; o = o || {}; if (Find) { Find.done(); Find.night(); } place = id; name = n; P = null; nums = null; last = -1; given = null; dim = new Set(); guest = -1; whole = null; tag.classList.remove('on'); send.hidden = true; more.hidden = true; count(); sign(n, id === T[0] ? '' : T[1]); cv.classList.remove('on'); hint(''); other.textContent = tr(id === T[0] ? 'Mi casa está en otra aldea' : 'Otra aldea');
     const lights = ask('/v1/lights/' + id).catch(() => null), font = D.fonts ? D.fonts.load('600 12px Overpass').catch(() => null) : null; let q; try { q = await NIP.load(id); } catch (e) { q = await wait(1500).then(() => NIP.load(id)).catch(() => null); }
     if (me !== turn) { return; } if (!q) { hint(tr('No se ha podido abrir el plano.'), el('button', { className: 'plate', textContent: tr('Probar otra vez'), onclick: () => open(id, n, o) })); return; }
     P = q; mine = (keep.get('mias', {})[id] || []).filter(i => i < P.n); lit = new Uint8Array(P.n); for (const i of mine) { lit[i] = 1; } const link_ = o.house >= 0 && o.house < P.n && P.can[o.house]; guest = link_ ? WORDS[o.d] ? o.d : 0 : -1;
-    const r = await Promise.race([lights, wait(link_ ? 900 : 700)]); await Promise.race([font, wait(300)]); if (me !== turn) { return; } const put_ = a => { if (!a) { return; } const b = NIP.bits(a.bits, P.n); for (let i = 0; i < P.n; i++) { if (b[i] && !(given && given.dark && given.i === i)) { lit[i] = 1; } } told(a); };
+    const r = await Promise.race([lights, wait(link_ ? 900 : 700)]); await Promise.race([font, wait(300)]); if (me !== turn) { return; } const put_ = a => { if (!a) { return; } const b = NIP.bits(a.bits, P.n); for (let i = 0; i < P.n; i++) { if (b[i] && !(given && given.dark && given.i === i)) { lit[i] = 1; } } told(a); stays(id, a.closed); };
     size(); if (link_) { given = { i: o.house, d: o.d, dark: true }; } if (r) { put_(r); } else { lights.then(a => { if (a && me === turn) { put_(a); soon(); } }); }
     if (!FAR) P.streets().then(() => { if (me === turn) { shot = whole = null; if (!moving) { soon(); } } }).catch(() => null);
-    if (link_) { await arrive(me); } else { view = P.fit(cv.width, cv.height, pad()); shot = null; paint(); cv.classList.add('on'); start(); } setTimeout(flush, 1500);
+    if (link_ && given) { await arrive(me); } else { view = P.fit(cv.width, cv.height, pad()); shot = null; paint(); cv.classList.add('on'); start(); if (link_) { hint(DIM()); } } setTimeout(flush, 1500);
   }
   function begin() { hint(tr('Toca una casa')); if (Find) { Find.show(); } if (P && view) { shot = null; soon(); } }
   function start() {
