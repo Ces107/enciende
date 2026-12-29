@@ -9,7 +9,8 @@
   'use strict';
   const W = 210, H = 297, M = 12, TOP = 46, LOW = 247, INK = '#000', YELLOW = '#ffb400', FONT = 'Overpass, "Helvetica Neue", Arial, sans-serif', DPI = 300, STRIPS = 8;
   const REGISTER = { '01': 'Diputación Foral de Álava (CC BY 4.0)', '20': 'Gipuzkoako Foru Aldundia (CC BY-SA 4.0)', '31': 'Gobierno de Navarra (CC BY 4.0)', '48': 'Diputación Foral de Bizkaia (CC BY)' };   // the same words as the print of 50 x 70 (night.py)
-  const credit = id => [`Edificios: ${REGISTER[id.slice(0, 2)] || '© Dirección General del Catastro'}, reunidos por IagoFrenandez (CC BY 4.0) y dibujados de nuevo. Nombres: IGN (CC BY 4.0).`, id.slice(0, 2) === '20' ? 'Esta hoja se ofrece con la licencia CC BY-SA 4.0: creativecommons.org/licenses/by-sa/4.0/deed.es' : 'Esta hoja no es cartografía catastral ni oficial.'];
+  const plain = (k, v) => k.replace(/\{([^}]+)\}/g, (a, q) => v && q in v ? v[q] : a);   // Spanish; o.tr says the same sentences in the language of the page
+  const credit = (id, tr = plain) => [tr('Edificios: {r}, reunidos por IagoFrenandez (CC BY 4.0) y dibujados de nuevo. Nombres: IGN (CC BY 4.0).', { r: REGISTER[id.slice(0, 2)] || '© Dirección General del Catastro' }), tr(id.slice(0, 2) === '20' ? 'Esta hoja se ofrece con la licencia CC BY-SA 4.0: creativecommons.org/licenses/by-sa/4.0/deed.es' : 'Esta hoja no es cartografía catastral ni oficial.')];
 
   // where the village goes on the paper: whole if its houses can be told apart, else the part with this person's houses; millimetres a metre
   function place(P, mine, last) {
@@ -44,7 +45,7 @@
     g.fillStyle = INK; g.font = `700 ${k}px ${FONT}`; t.L.forEach((l, i) => g.fillText(l, W / 2, by + k * .31 + lh * i + k * .8)); if (small) { g.font = `500 ${small}px ${FONT}`; g.fillText(o.under, W / 2, by + k * .31 + lh * t.L.length + small * .85); }
     // the line, and the small print
     if (words) { letters(g, 700, 10, o.line, W - 2 * M, 2); const x = Math.max(M + words.w / 2, Math.min(W - M - words.w / 2, l0 < 0 ? W / 2 : W / 2 + (rx - W / 2) * .7)); words.L.forEach((l, i) => g.fillText(l, x, wy + i * words.size * 1.12)); }
-    g.textAlign = 'left'; g.font = `600 3.8px ${FONT}`; g.fillText('cesio.es/enciende', M, 287); g.textAlign = 'right'; g.fillStyle = '#444'; credit(P.id).forEach((l, i) => { letters(g, 400, 2.3, l, W - 2 * M - 40, 1); g.fillText(l, W - M, 284 + i * 3); }); g.restore();
+    g.textAlign = 'left'; g.font = `600 3.8px ${FONT}`; g.fillText('cesio.es/enciende', M, 287); g.textAlign = 'right'; g.fillStyle = '#444'; credit(P.id, o.tr).forEach((l, i) => { letters(g, 400, 2.3, l, W - 2 * M - 40, 1); g.fillText(l, W - M, 284 + i * 3); }); g.restore();
   }
 
   // a PDF of one A4 page made of strips of picture, each two rows over the next one so that no line shows between them
@@ -66,9 +67,9 @@
   }
 
   function open(a) {
-    const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, o = { P: a.P, mine: a.mine.slice(), last: a.last, sign: a.sign, under: a.under || '', line: a.line || '' };
-    const c = el('canvas', {}), pic = el('div', { id: 'pic' }, c), field = el('input', { type: 'text', value: o.line, maxLength: 80, placeholder: 'Escribe tu frase', autocomplete: 'off' }), go = el('button', { className: 'plate', textContent: 'Guardar o imprimir' }), under = el('p', { textContent: 'Una hoja A4 blanca, para imprimir en casa.' }); field.setAttribute('aria-label', 'Escribe tu frase'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `La hoja de ${o.sign}, como sale impresa`); under.style.cssText = 'font-size:15px;margin-top:10px;flex:none';
-    const s = a.sheet('Para la pared', pic, field, go, under); let file = null, job = 0, timer = 0;
+    const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, tr = a.tr || plain, o = { tr, P: a.P, mine: a.mine.slice(), last: a.last, sign: a.sign, under: a.under || '', line: a.line || '' };
+    const c = el('canvas', {}), pic = el('div', { id: 'pic' }, c), field = el('input', { type: 'text', value: o.line, maxLength: 80, placeholder: tr('Escribe tu frase'), autocomplete: 'off' }), go = el('button', { className: 'plate', textContent: tr('Guardar o imprimir') }), under = el('p', { textContent: tr('Una hoja A4 blanca, para imprimir en casa.') }); field.setAttribute('aria-label', tr('Escribe tu frase')); c.setAttribute('role', 'img'); c.setAttribute('aria-label', tr('La hoja de {x}, como sale impresa', { x: o.sign })); under.style.cssText = 'font-size:15px;margin-top:10px;flex:none';
+    const s = a.sheet(tr('Para la pared'), pic, field, go, under); let file = null, job = 0, timer = 0;
     const show = () => { const r = pic.getBoundingClientRect(), k = Math.min((r.width || 320) / W, (r.height || 300) / H), d = Math.min(3, devicePixelRatio || 1); c.width = Math.round(W * k * d); c.height = Math.round(H * k * d); c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; paint(c.getContext('2d'), c.width / W, o); };
     const ready = () => { file = null; const me = ++job; clearTimeout(timer); timer = setTimeout(() => prepare(me).catch(() => null), 350); };
     const prepare = async me => { const b = await make(Object.assign({}, o), () => me === job && s.isConnected), f = new File([b], (a.slug || 'pueblo') + '-a4.pdf', { type: 'application/pdf' }); if (me === job) { file = f; } return f; };   // made before the finger comes: a phone only lets a file be shared straight after the touch
@@ -76,8 +77,8 @@
     const save = f => { const u = URL.createObjectURL(f); el('a', { href: u, download: f.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 60000); a.tell('print', 'free'); };
     go.onclick = async () => {
       if (go.disabled) { return; } go.disabled = true; try {
-        let f = file; if (!f) { clearTimeout(timer); go.textContent = 'Preparando la hoja'; f = await prepare(++job); } if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); a.tell('print', 'free'); } catch (e) { if (e.name !== 'AbortError') { save(f); } } } else { save(f); } go.textContent = 'Guardar o imprimir';
-      } catch (e) { go.textContent = 'No ha salido. Probar otra vez'; } go.disabled = false;
+        let f = file; if (!f) { clearTimeout(timer); go.textContent = tr('Preparando la hoja'); f = await prepare(++job); } if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); a.tell('print', 'free'); } catch (e) { if (e.name !== 'AbortError') { save(f); } } } else { save(f); } go.textContent = tr('Guardar o imprimir');
+      } catch (e) { go.textContent = tr('No ha salido. Probar otra vez'); } go.disabled = false;
     };
     (document.fonts ? Promise.all(['700 20px Overpass', '500 20px Overpass', '400 20px Overpass', '600 20px Overpass'].map(q => document.fonts.load(q))) : Promise.resolve()).catch(() => null).then(() => { if (s.isConnected) { show(); ready(); } }); addEventListener('resize', function f() { if (s.isConnected) { show(); } else { removeEventListener('resize', f); } });
   }
