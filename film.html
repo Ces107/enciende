@@ -1,0 +1,59 @@
+<!DOCTYPE html><meta charset="utf-8"><style>@font-face{font-family:Overpass;src:url(/overpass.woff2) format("woff2");font-weight:400 800}body{margin:0;background:#000;font-family:Overpass}canvas{display:block}</style><b>a</b><canvas id="c" width="1080" height="1920"></canvas>
+<script src="/night-plan.js"></script><script src="/spain.js"></script>
+<script>
+const W = 1080, H = 1920, F = 'Overpass, Arial, sans-serif', c = document.getElementById('c'), g = c.getContext('2d'), CREAM = '#fff2d9', LAMP = '#ffc67d', SOFT = '#b4bcc5'; let P, D, S, M, spark, cols;
+const s5 = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (6 * x - 15) + 10); }, rp = (t, a, b) => s5((t - a) / (b - a)), num = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+function text(s, x, y, size, color, a, weight, align) { if (a <= 0) { return; } g.globalAlpha = Math.min(1, a); g.font = `${weight || 700} ${size}px ${F}`; g.textAlign = align || 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = size * .2; g.strokeStyle = 'rgba(6,7,8,.85)'; g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); g.globalAlpha = 1; }
+function sign(name, y, max) { let size = 104; g.font = `700 ${size}px ${F}`; size = Math.min(size, size * (max || 860) / g.measureText(name).width); g.font = `700 ${size}px ${F}`; const w = g.measureText(name).width + 96, h = size * 1.02 + 50, x = (W - w) / 2; g.save(); g.shadowColor = 'rgba(243,244,239,.3)'; g.shadowBlur = 60; g.fillStyle = '#f3f4ef'; g.beginPath(); g.roundRect(x, y, w, h, 17); g.fill(); g.restore(); g.lineWidth = 6; g.strokeStyle = '#101214'; g.beginPath(); g.roundRect(x + 10, y + 10, w - 20, h - 20, 11); g.stroke(); g.fillStyle = '#101214'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(name, W / 2, y + 25 + size * .8); }
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^(el|la|los|las|els|les|a|o|as|os) /, '');
+function map() {   // the shape packed by make_provinces.py, read as in map.js
+  const s = atob(SPAIN.map), pts = [], lines = []; let i = 0, x = 0, y = 0; const n = () => { let v = 0, k = 0, c; do { c = s.charCodeAt(i++); v |= (c & 127) << k; k += 7; } while (c > 127); return v; }, z = () => { const v = n(); return v & 1 ? -(v + 1) / 2 : v / 2; };
+  for (let a = n(); a > 0; a--) { n(); for (let b = n(); b > 0; b--) { n(); x += z(); y += z(); pts.push([x, y]); } }
+  for (let a = n(); a > 0; a--) { n(); n(); const d = []; for (let b = n(); b > 0; b--) { d.push([x += z(), y += z()]); } lines.push({ d }); }
+  return { pts, lines };
+}
+async function init(data, times) {
+  D = data; S = times; await Promise.all([400, 500, 700, 800].map(w => document.fonts.load(`${w} 40px Overpass`))); P = await NightPlan.load(D.near.id, '/pack/' + D.near.id + '.bin'); let streets = 'streets'; try { await P.streets(); } catch (e) { streets = 'NO STREETS'; }
+  P.pow = new Float32Array(P.n); D.bits = NightPlan.bits(D.near.bits, P.n); M = map(); spark = document.createElement('canvas'); spark.width = spark.height = 128; const q = spark.getContext('2d'), r = q.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,242,217,1)'); r.addColorStop(.22, 'rgba(255,198,125,.65)'); r.addColorStop(1, 'rgba(255,170,80,0)'); q.fillStyle = r; q.fillRect(0, 0, 128, 128);
+  const n = D.places.length, [a, b] = S.run; D.places.forEach((p, i) => { p.t = a + (b - .5 - a) * (i + .5) / n; });
+  // where each name goes: over its light, or under, or beside, away from the names that are on the screen at the same time
+  const v = view(b), put = []; for (const p of D.places) {
+    let size = 54; g.font = `800 ${size}px ${F}`; let w = g.measureText(p.name).width; if (w > 640) { size *= 640 / w; w = 640; } const X = v.x + p.x * v.z, Y = v.y + p.y * v.z; let best = null;
+    for (const [dx, dy] of [[0, -44], [0, 78], [w / 2 + 34, 18], [-w / 2 - 34, 18], [0, -104], [0, 138], [w / 2 + 34, -50], [-w / 2 - 34, -50], [0, -164], [0, 198]]) { const cx = Math.max(44 + w / 2, Math.min(W - 44 - w / 2, X + dx)), box = [cx - w / 2 - 8, Y + dy - size * .85, cx + w / 2 + 8, Y + dy + size * .28]; let bad = Math.abs(cx - X - dx) * .5 + Math.abs(dy) * .1; for (const o of put) { if (p.t - o.t > SHOW + .1) { continue; } bad += 9 * Math.max(0, Math.min(box[2], o.box[2]) - Math.max(box[0], o.box[0])) * Math.max(0, Math.min(box[3], o.box[3]) - Math.max(box[1], o.box[1])) / 100; } if (box[1] < 430 || box[3] > 1500) { bad += 500; } if (!best || bad < best.bad) { best = { bad, x: cx, y: Y + dy, box }; } }
+    p.x0 = best.x; p.y0 = best.y; p.box = best.box; p.size = size; put.push(p);
+  }
+  // the list: the columns that let the letters be biggest
+  const L = D.places.map(p => p.name).sort((a, b) => plain(a) < plain(b) ? -1 : 1), top = 420, high = 960, wide = 900; for (let k = 1; k <= 4; k++) { const rows = Math.ceil(L.length / k), cw = wide / k; g.font = `700 100px ${F}`; const long = L.map(s => g.measureText(s).width).sort((a, b) => b - a), typical = long[Math.floor(long.length * .12)], size = Math.min(60, high / rows * .74, (cw - 50) / typical * 100); if (!cols || size > cols.size) { cols = { k, rows, size, cw, L, top, step: Math.min(high / rows, 84) }; } }
+  return { places: n, near: D.near.name, total: P.total, streets, lines: M.lines.length, pts: M.pts.length, list: [cols.k, cols.rows, Math.round(cols.size)], smallest: Math.round(Math.min(...L.map(s => { g.font = `700 ${cols.size}px ${F}`; return cols.size * Math.min(1, (cols.cw - 46) / g.measureText(s).width); }))) };
+}
+const SHOW = 1.15, BOX = [-420, 0, 11750, 10200];
+function view(t) { const z = 1010 / (BOX[2] - BOX[0]) * (1 + .05 * rp(t, 0, S.run[1])); return { z, x: W / 2 - (BOX[0] + BOX[2]) / 2 * z, y: 950 - (BOX[1] + BOX[3]) / 2 * z }; }
+function spain(v, t, a) {
+  g.save(); g.globalAlpha = a; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); for (const l of M.lines) { l.d.forEach((d, i) => g[i ? 'lineTo' : 'moveTo'](v.x + d[0] * v.z, v.y + d[1] * v.z)); } g.lineWidth = 2; g.strokeStyle = '#36404a'; g.stroke();
+  g.fillStyle = '#4a5663'; const r = Math.min(9, 1.7 * Math.sqrt(v.z / .083)); for (const [x, y] of M.pts) { const X = v.x + x * v.z, Y = v.y + y * v.z; if (X > -9 && X < W + 9 && Y > -9 && Y < H + 9) { g.fillRect(X - r / 2, Y - r / 2, r, r); } }
+  g.globalCompositeOperation = 'screen'; for (const p of D.places) { const u = t - p.t; if (u < 0) { continue; } const X = v.x + p.x * v.z, Y = v.y + p.y * v.z, k = Math.min(1, u * 6), r = (24 + 34 * Math.exp(-u * 3)) * k; g.globalAlpha = a * (.75 + .25 * Math.exp(-u * 3)); g.drawImage(spark, X - r, Y - r, 2 * r, 2 * r); } g.globalCompositeOperation = 'source-over';
+  g.fillStyle = CREAM; g.globalAlpha = a; for (const p of D.places) { if (t > p.t) { g.beginPath(); g.arc(v.x + p.x * v.z, v.y + p.y * v.z, 5, 0, 7); g.fill(); } } g.restore();
+}
+function frame(t) {
+  const [n0, n1] = S.near, v = view(t), go = rp(t, n0, n0 + 1.5), plan = rp(t, n0 + .55, n0 + 1.35), list = rp(t, n1 - .1, n1 + .45); g.globalAlpha = 1; g.fillStyle = '#060708'; g.fillRect(0, 0, W, H);
+  if (plan < 1) {   // the map; then it comes near the village of the closest look
+    if (go > 0) { const z = v.z * Math.pow(60, go), X = v.x + D.near.x * v.z, Y = v.y + D.near.y * v.z, cx = X + (W / 2 - X) * go, cy = Y + (980 - Y) * go; v.x = cx - D.near.x * z; v.y = cy - D.near.y * z; v.z = z; } spain(v, t, 1);
+    for (const p of D.places) { const u = t - p.t; if (u > 0 && u < SHOW) { text(p.name, p.x0, p.y0, p.size, CREAM, Math.min(1, u * 8) * (1 - rp(u, SHOW - .25, SHOW)) * (1 - go * 3), 800); } }
+  }
+  if (plan > 0 && list < 1) {
+    const c2 = frame.c || (frame.c = Object.assign(document.createElement('canvas'), { width: W, height: H })), f = P.fit(W, H, { t: 520, b: 640, l: 60, r: 60 }), k = rp(t, n0 + 1.35, n0 + 1.85), first = D.bits.indexOf(1); P.pow.fill(0); for (let i = 0; i < P.n; i++) { if (D.bits[i]) { P.pow[i] = k; } }
+    const zz = f.z * (.82 + .18 * rp(t, n0 + .4, n1)); P.draw(c2, { at: { x: f.x, y: f.y, z: zz }, dpr: 2.2, labels: false, mine: first >= 0 ? [first] : [] }); g.globalAlpha = plan; g.drawImage(c2, 0, 0);
+    if (k > 0) { g.globalCompositeOperation = 'screen'; P.xy(first); const [x, y] = P.xy(first), r = 90 + 60 * Math.exp(-(t - n0 - 1.35) * 2); g.globalAlpha = plan * k * .8; g.drawImage(spark, x - r, y - r, 2 * r, 2 * r); g.globalCompositeOperation = 'source-over'; } g.globalAlpha = plan; sign(D.near.name, 200); g.globalAlpha = 1;
+    text(D.near.prov, W / 2, 420, 52, SOFT, plan, 500); text(D.near.lit + ' de ' + num(D.near.of), W / 2, 1450, 150, LAMP, k, 800); text(D.near.lit === 1 ? 'casa encendida' : 'casas encendidas', W / 2, 1530, 52, SOFT, k, 500);
+  }
+  if (list > 0) {
+    g.globalAlpha = list; g.fillStyle = '#060708'; g.fillRect(0, 0, W, H); spain(view(S.run[1]), t, list * .16); text('¿Cuál falta?', W / 2, 330, 128, LAMP, list, 800); const { k, rows, size, cw, L, top, step } = cols, x0 = 56;
+    L.forEach((s, i) => { const c = Math.floor(i / rows), x = x0 + c * cw, y = top + (i % rows + .72) * step; g.font = `700 ${size}px ${F}`; const z = size * Math.min(1, (cw - 46) / g.measureText(s).width); g.globalAlpha = list; g.fillStyle = LAMP; g.beginPath(); g.arc(x + 6, y - size * .3, 6, 0, 7); g.fill(); g.font = `700 ${z}px ${F}`; g.textAlign = 'left'; g.fillStyle = CREAM; g.fillText(s, x + 26, y); }); g.globalAlpha = 1;
+    text('Escríbelo en los comentarios', W / 2, 1480, 58, CREAM, list, 700); text('cesio.es/enciende', W / 2, 1575, 76, LAMP, list, 800);
+  }
+  const q = 1 - rp(t, n0, n0 + .4); if (q > 0) { for (const [y0, y1] of [[0, 470], [H, 1430]]) { const s = g.createLinearGradient(0, y0, 0, y1); s.addColorStop(0, 'rgba(6,7,8,.95)'); s.addColorStop(.7, 'rgba(6,7,8,.6)'); s.addColorStop(1, 'rgba(6,7,8,0)'); g.globalAlpha = q; g.fillStyle = s; g.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); }
+    const m = D.places.filter(p => t >= p.t).length; text('¿Está aquí', W / 2, 250, 118, CREAM, q, 800); text('tu pueblo?', W / 2, 366, 118, CREAM, q, 800); text(String(m), W / 2, 1520, 150, m ? LAMP : SOFT, q, 800); text((m === 1 ? 'pueblo pedido' : 'pueblos pedidos') + ' el ' + D.day, W / 2, 1590, 48, SOFT, q, 500); }
+  text('Casas: © Dirección General del Catastro. Mapa: CC BY 4.0 scne.es', W / 2, 1680, 24, '#8b96a1', 1, 500);
+}
+const jpg = (t, q) => { frame(t); return c.toDataURL('image/jpeg', q || .93).slice(23); };
+</script>
