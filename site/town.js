@@ -34,10 +34,10 @@
     const c = new AbortController(), k = setTimeout(() => c.abort(), 9000); try { const r = await fetch(API + path, body ? { method: 'POST', body: JSON.stringify(body), signal: c.signal } : { signal: c.signal }); if (!r.ok) { const e = new Error('server ' + r.status); e.no = r.status === 400; e.later = +(r.headers.get('Retry-After') || 0); throw e; } return await r.json(); } finally { clearTimeout(k); }
   }
   // a house that stays dark because somebody asked for it: the server says which, and nothing of it is kept or sent from here
-  let dim = new Set(); const DIM = () => tr('Esta casa se queda a oscuras. Puedes encender otra.'); function stays(p, L) {
+  let dim = new Set(); const dimly = () => { hint(tr('Esta casa se queda a oscuras. Puedes encender otra.')); say.className = 'done'; }; function stays(p, L) {
     if (!L || !L.length) { return; } const m = keep.get('mias', {}); if (m[p]) { m[p] = m[p].filter(i => !L.includes(i)); keep.set('mias', m); } if (p !== place || !P) { return; }
     for (const i of L) { dim.add(i); lit[i] = 0; } mine = mine.filter(i => !dim.has(i)); anim = anim.filter(a => !dim.has(a.i)); shot = whole = null; const sent = given && dim.has(given.i), own = dim.has(last); if (sent) { given = null; tag.classList.remove('on'); }
-    if (own) { last = mine.length ? mine[mine.length - 1] : -1; send.hidden = last < 0; if ($('pic')) { history.back(); } hint(DIM()); } else if (sent && view) { still = false; fly(P.fit(cv.width, cv.height, pad()), CALM ? 0 : 900); start(); hint(DIM()); } if (view) { paint(); }
+    if (own) { last = mine.length ? mine[mine.length - 1] : -1; send.hidden = last < 0; if ($('pic')) { history.back(); } dimly(); } else if (sent && view) { still = false; fly(P.fit(cv.width, cv.height, pad()), CALM ? 0 : 900); start(); dimly(); } if (view) { paint(); }
   }
   let queue = keep.get('cola', {}), timer = 0, busy = false; const left = () => Object.values(queue).reduce((a, l) => a + l.length, 0);
   function put(p, i) { (queue[p] = queue[p] || []).push(i); keep.set('cola', queue); clearTimeout(timer); timer = setTimeout(flush, touched ? 1000 : 60); }   // the first one at once: its answer says what has been done
@@ -122,7 +122,7 @@
   mute.onclick = () => { quiet = quiet ? 0 : 1; keep.set('mudo', quiet); soundIcon(); if (!quiet) { note(); } }; function soundIcon() { mute.setAttribute('aria-pressed', !!quiet); mute.setAttribute('aria-label', tr(quiet ? 'Poner el sonido' : 'Quitar el sonido')); } soundIcon();
 
   function touch(i, how) {
-    if (dim.has(i)) { hint(DIM()); return; } const dark = !lit[i] && !anim.some(a => a.i === i); last = i; note(); if (!mine.includes(i)) { mine.push(i); const m = keep.get('mias', {}); m[place] = mine.slice(-400); keep.set('mias', m); }
+    if (dim.has(i)) { dimly(); return; } const dark = !lit[i] && !anim.some(a => a.i === i); last = i; note(); if (!mine.includes(i)) { mine.push(i); const m = keep.get('mias', {}); m[place] = mine.slice(-400); keep.set('mias', m); }
     if (dark) { put(place, i);   // the number goes up when the server has it, in told()
       light(i); if (navigator.vibrate && !quiet) { try { navigator.vibrate(8); } catch (e) { /* no matter */ } } } else { soon(); }
     if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched >= 3) { shelf(); } if (touched === 1) { offer(); } if (touched === 1) { tell('play', how || (Find && (Find.on ? 'photo' : Find.via)) || 'finger'); mute.hidden = false; after(); } if (touched === 3 && TESELO) { game.hidden = false; }
@@ -193,7 +193,7 @@
     const r = await Promise.race([lights, wait(link_ ? 900 : 700)]); await Promise.race([font, wait(300)]); if (me !== turn) { return; } const put_ = a => { if (!a) { return; } const b = NIP.bits(a.bits, P.n); for (let i = 0; i < P.n; i++) { if (b[i] && !(given && given.dark && given.i === i)) { lit[i] = 1; } } told(a); stays(id, a.closed); };
     size(); if (link_) { given = { i: o.house, d: o.d, dark: true }; } if (r) { put_(r); } else { lights.then(a => { if (a && me === turn) { put_(a); soon(); } }); }
     if (!FAR) P.streets().then(() => { if (me === turn) { shot = whole = null; if (!moving) { soon(); } } }).catch(() => null);
-    if (link_ && given) { await arrive(me); } else { view = P.fit(cv.width, cv.height, pad()); shot = null; paint(); cv.classList.add('on'); start(); if (link_) { hint(DIM()); } } setTimeout(flush, 1500);
+    if (link_ && given) { await arrive(me); } else { view = P.fit(cv.width, cv.height, pad()); shot = null; paint(); cv.classList.add('on'); start(); if (link_) { dimly(); } } setTimeout(flush, 1500);
   }
   function begin() { hint(tr('Toca una casa')); if (Find) { Find.show(); } if (P && view) { shot = null; soon(); } }
   function start() {
