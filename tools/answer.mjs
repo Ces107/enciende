@@ -20,6 +20,9 @@ async function one(text) {
   const [name, prov] = text.split(',').map(s => s.trim()), rows = await B.find(name, { cc: 'es' }), l = which(rows, name, prov);
   if (!l.length && rows.length) { return `${text}: not written like that; ask again with the right one of these: ${rows.filter(p => !prov || flat(p.prov).includes(flat(prov))).slice(0, 5).map(p => p.name + ', ' + p.prov).join(' · ')}`; }   // a wrong letter is not guessed: we choose
   if (l.length !== 1) { return `${text}: ${l.length ? 'several, say which: ' + l.map(p => p.name + ', ' + p.prov).join(' · ') : 'not found, look at how it is written'}`; }
+  if (!prov && l[0].of && flat(l[0].ofName) !== flat(name)) {   // one small place with that name: it may be a quarter of a city that we do not have (Triana is in La Palma for us, in Seville for whoever writes it)
+    return `${text}: only a small place has that name: ${l[0].name}, in ${l[0].ofName} (${l[0].prov}). If it is that one, ask again with \"${text}, ${l[0].prov.split('/')[0]}\"; if not, ask the person for the town`;
+  }
   const t = l[0], town = [t.name, t.main, ...(t.alt || [])].flatMap(n => (n || '').split('/')).find(n => n && flat(n) === flat(name)) || t.name.split('/')[0], was = await json(`${API}/${t.id}`), head = `${t.name} (${t.prov}) ${was.n} of ${was.of} lit`;
   if (!light) { return head; }
   const P = await window.NightPlan.load(t.id), lit = window.NightPlan.bits(was.bits, P.n), free = P.near([...P.can].indexOf(1), 400).filter(i => P.can[i] && !lit[i]);
