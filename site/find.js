@@ -76,7 +76,7 @@
     let asked = -1, beat = 0; function stop() { if (asked >= 0) { cancelAnimationFrame(beat); const i = asked; asked = -1; A.light(i, -1); } }
     async function road(s, num) {   // the street, near enough to touch the houses
       stop(); night(); A.words(); Find.via = 'street'; const P = A.P, at = s.at || (streets(s.text)[0] || {}).at || [P.cx[s.h.i], P.cy[s.h.i]]; A.hint('', null, true); ways.hidden = true; await A.fly({ x: at[0], y: at[1], z: 3.1 * A.dpr }, 1100); if (A.P !== P) { return; }
-      const t = the(s.text); A.hint(tr(t.startsWith('el ') ? 'Este es {calle}' : 'Esta es {calle}', { calle: tr.l ? s.text : t }), (num ? tr('El número {n} no está en el plano.', { n: num }) + ' ' : '') + tr('Toca ' + casa()) + '.', null, true); ways.hidden = false; A.soon();
+      const t = the(s.text); A.hint(tr(t.startsWith('el ') ? 'Este es {calle}' : 'Esta es {calle}', { calle: tr.l ? s.text : t }), (num ? tr('El número {n} no está en el plano.', { n: num }) + ' ' : '') + tr('Toca ' + casa()) + '.', true); ways.hidden = false; A.soon();
     }
     async function found(i, text) {
       stop(); night(); A.words(); const P = A.P, z = Math.min(5.2 * A.dpr, Math.max(3.4 * A.dpr, innerWidth * A.dpr / 5 / Math.sqrt(P.area[i]))); A.hint('', null, true); ways.hidden = true; await A.fly({ x: P.cx[i], y: P.cy[i] + P.H[i] * .26 - 30 * A.dpr / z, z }, 1100); if (A.P !== P) { return; }
