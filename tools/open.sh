@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# bash tools/open.sh: Wednesday 30 December at 19:00, when the lead says so. Google may list the front page and the 50 provinces of cesio.es/enciende, with their sitemap. The villages keep their noindex.
+# bash tools/open.sh: only when the lead says so. Google may list the front page and the 50 provinces of cesio.es/enciende, with their sitemap. The villages keep their noindex.
 # bash tools/open.sh try: the same on this PC, then everything back as it was; nothing is published
 set -e
 cd "$(dirname "$0")/.."
