@@ -12,7 +12,7 @@ SALE = [(" touched++; if (touched >= 3) { shelf(); }", " touched++; if (touched 
  ("  // the book of all the villages, open at the page of this one", """  // the questions about the house of the grandparents: once a visit, only for who has lit a house
   async function kin() {
     if (FAR) { return; } await wait(CALM ? 0 : 1800); while ($('sheet') || D.body.classList.contains('playing')) { await wait(400); }
-    const a = el('a', { id: 'abuelos', href: '/abuelos/?de=enciende', textContent: '¿Qué sabes de esa casa? 100 preguntas sobre la casa de los abuelos' }); a.style.cssText = 'display:block;width:fit-content;max-width:min(100%,360px);margin-top:8px;padding:11px 0;font-size:17px;line-height:1.3;text-align:left;color:#fff2d9;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px';
+    const a = el('a', { id: 'abuelos', href: '/abuelos/?de=enciende', textContent: tr('¿Qué sabes de esa casa? 100 preguntas sobre la casa de los abuelos') }); a.style.cssText = 'display:block;width:fit-content;max-width:min(100%,360px);margin-top:8px;padding:11px 0;font-size:17px;line-height:1.3;text-align:left;color:#fff2d9;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px';
     a.onclick = () => tell('book', 'abuelos'); const card = $('libro'); (card || links).before(a); tell('shelf', 'abuelos'); if (P && view && !F.size) { fly({ x: view.x, y: view.y - (a.offsetHeight + 8) / 2 * dpr / view.z, z: view.z }, CALM ? 0 : 400); }
   }
   // the book of all the villages, open at the page of this one""")]
@@ -26,3 +26,5 @@ for f, L in STEP[sys.argv[1]].items():
     out[f] = s
 if 'try' in sys.argv: sys.exit('every place is there')
 for f, s in out.items(): (H / f).write_text(s, encoding='utf8', newline='\n'); subprocess.run(['node', '--check', str(H / f)], check=True); print(f, 'ok')
+if sys.argv[1] == 'sale':   # the sentence in the other three languages
+    for l in ('gl', 'ca', 'va'): (H / f'site/words/{l}.js').write_bytes((H / f'words/out/{l}.js').read_bytes()); print(l, 'ok')
