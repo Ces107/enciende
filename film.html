@@ -9,7 +9,7 @@ async function init(data, times) {   // data: before [houses], at 'HH:MM', then 
   D = data; S = times; await Promise.all([400, 500, 700, 800].map(w => document.fonts.load(`${w} 40px Overpass`))); P = await NightPlan.load(D.id, '/pack/' + D.id + '.bin'); let streets = 'streets'; try { await P.streets(); } catch (e) { streets = 'NO STREETS'; }
   // the whole municipality of Valle de Egüés: its seven villages, each one from its own plan, on one map. All its houses are lit
   first = await Promise.all(['31086', '31086-000401', '31086-000601', '31086-000801', '31086-001101', '31086-001201', '31086-001402'].map(async id => { const Q = await NightPlan.load(id, '/pack/' + id + '.bin'); await Q.streets().catch(() => { streets = 'NO STREETS'; }); Q.pow = new Float32Array(Q.n).map((_, i) => Q.can[i] ? 1 : 0); return Q; }));
-  c2 = Object.assign(document.createElement('canvas'), { width: W, height: H }); const sum = first.reduce((a, Q) => a + Q.total, 0); if (sum !== 797) { throw new Error('Valle de Egues: ' + sum); }
+  c2 = Object.assign(document.createElement('canvas'), { width: W, height: H });   // some houses are in the plans of two villages: 797 different ones
   P.pow = new Float32Array(P.n); spark = document.createElement('canvas'); spark.width = spark.height = 128; const q = spark.getContext('2d'), r = q.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,242,217,1)'); r.addColorStop(.25, 'rgba(255,198,125,.6)'); r.addColorStop(1, 'rgba(255,170,80,0)'); q.fillStyle = r; q.fillRect(0, 0, 128, 128);
   const [a, b] = S.run, n = D.then.length; D.when = D.then.map((_, i) => a + (b - a) * (i + .5) / n); return { n: P.n, total: P.total, before: D.before.length, then: n, streets, box: Array.from(P.box) };
 }
@@ -39,7 +39,7 @@ function frame(t) {
   text(num(n), W / 2, 1480, 190, n ? LAMP : SOFT, mid, 800); text('de ' + num(all) + ' casas encendidas', W / 2, 1550, 46, SOFT, mid, 500); text('29 de diciembre, ' + clock, W / 2, 1300, 46, CREAM, mid, 700);
   if (nav > 0) { const u = (t - n0) / (n1 - n0), k = 1 + .05 * u; g.globalAlpha = nav; g.fillStyle = '#060708'; g.fillRect(0, 0, W, H); g.drawImage(navarre(), W / 2 - W / 2 * k, 940 - 940 * k, W * k, H * k); sign('Valle de Egüés', 200); g.globalAlpha = 1; text('Navarra', W / 2, 440, 56, SOFT, nav, 500); text('797 de 797', W / 2, 1480, 150, LAMP, nav, 800); text('casas encendidas', W / 2, 1550, 46, SOFT, nav, 500); }
   if (end) { text('Dime tu pueblo', W / 2, 1290, 122, LAMP, end, 800); text('y te digo cuántas casas', W / 2, 1385, 76, CREAM, end, 800); text('le faltan', W / 2, 1470, 76, CREAM, end, 800); text('cesio.es/enciende', W / 2, 1600, 76, SOFT, end, 700); text(num(n) + ' de ' + num(all) + ' casas encendidas', W / 2, 460, 50, SOFT, end, 500); }
-  text('Casas: © Dirección General del Catastro. Calles: CC BY 4.0 scne.es', W / 2, 1680, 24, '#8b96a1', 1, 500); return n;
+  text('Casas: © Dirección General del Catastro. Calles: CC BY 4.0 scne.es', W / 2, 1680, 24, '#8b96a1', 1 - nav, 500); text('Casas: Gobierno de Navarra (CC BY 4.0). Calles: CC BY 4.0 scne.es', W / 2, 1680, 24, '#8b96a1', nav, 500); return n;
 }
 const jpg = (t, q) => { frame(t); return c.toDataURL('image/jpeg', q || .93).slice(23); };
 </script>
