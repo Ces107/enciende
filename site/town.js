@@ -30,7 +30,7 @@
 
   // ---------- the server. Without an answer the page says no number, lets people light, and sends it later
   const fake = {}; async function ask(path, body) {
-    if (API === 'fake') { await wait(120); const p = body ? body.place : path.split('/')[3]; if (!p) { return { lit: Object.fromEntries(T[4].map((a, i) => [a[0], [22 - i, 300]])) }; } const f = fake[p] || (fake[p] = { n: +(Q.get('n') || 14), of: 458, mun: [+(Q.get('n') || 14), 1204], full: '', bits: '' }); if (body) { f.n += body.houses.length; f.mun[0] += body.houses.length; } return Object.assign({}, f); }
+    if (API === 'fake') { await wait(120); const p = body ? body.place : (path.split('/')[3] || '').split('?')[0]; if (!p) { return { lit: Object.fromEntries(T[4].map((a, i) => [a[0], [22 - i, 300]])) }; } const f = fake[p] || (fake[p] = { n: +(Q.get('n') || 14), of: 458, mun: [+(Q.get('n') || 14), 1204], full: '', bits: '' }); if (body) { f.n += body.houses.length; f.mun[0] += body.houses.length; } return Object.assign({}, f); }
     const c = new AbortController(), k = setTimeout(() => c.abort(), 9000); try { const r = await fetch(API + path, body ? { method: 'POST', body: JSON.stringify(body), signal: c.signal } : { signal: c.signal }); if (!r.ok) { const e = new Error('server ' + r.status); e.no = r.status === 400; e.later = +(r.headers.get('Retry-After') || 0); throw e; } return await r.json(); } finally { clearTimeout(k); }
   }
   // a house that stays dark because somebody asked for it: the server says which, and nothing of it is kept or sent from here
@@ -188,7 +188,8 @@
   // ---------- opening a place
   async function open(id, n, o) {
     const me = ++turn; o = o || {}; if (Find) { Find.done(); Find.night(); } place = id; name = n; P = null; nums = null; last = -1; given = null; dim = new Set(); guest = -1; whole = null; tag.classList.remove('on'); send.hidden = true; more.hidden = true; count(); sign(n, id === T[0] ? '' : T[1]); cv.classList.remove('on'); hint(''); other.textContent = tr(id === T[0] ? 'Mi casa está en otra aldea' : 'Otra aldea');
-    const lights = ask('/v1/lights/' + id).catch(() => null), font = D.fonts ? D.fonts.load('600 12px Overpass').catch(() => null) : null; let q; try { q = await NIP.load(id); } catch (e) { q = await wait(1500).then(() => NIP.load(id)).catch(() => null); }
+    const own = (keep.get('mias', {})[id] || []), some = [...new Set([o.house, ...own.slice(0, 5), ...own.slice(-5)])].filter(i => Number.isInteger(i) && i >= 0).slice(0, 10);   // only of the house of the link and of those lit here does it ask whether they have to stay dark
+    const lights = ask('/v1/lights/' + id + (some.length ? '?ask=' + some : '')).catch(e => some.length && /^server 4/.test(e.message) ? ask('/v1/lights/' + id) : null).catch(() => null), font = D.fonts ? D.fonts.load('600 12px Overpass').catch(() => null) : null; let q; try { q = await NIP.load(id); } catch (e) { q = await wait(1500).then(() => NIP.load(id)).catch(() => null); }
     if (me !== turn) { return; } if (!q) { hint(tr('No se ha podido abrir el plano.'), el('button', { className: 'plate', textContent: tr('Probar otra vez'), onclick: () => open(id, n, o) })); return; }
     P = q; mine = (keep.get('mias', {})[id] || []).filter(i => i < P.n); lit = new Uint8Array(P.n); for (const i of mine) { lit[i] = 1; } const link_ = o.house >= 0 && o.house < P.n && P.can[o.house]; guest = link_ ? WORDS[o.d] ? o.d : 0 : -1;
     const r = await Promise.race([lights, wait(link_ ? 900 : 700)]); await Promise.race([font, wait(300)]); if (me !== turn) { return; } const put_ = a => { if (!a) { return; } const b = NIP.bits(a.bits, P.n); for (let i = 0; i < P.n; i++) { if (b[i] && !(given && given.dark && given.i === i)) { lit[i] = 1; } } told(a); stays(id, a.closed); };

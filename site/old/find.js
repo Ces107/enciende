@@ -75,21 +75,22 @@
     // ---------- is it this one?
     let asked = -1, beat = 0; function stop() { if (asked >= 0) { cancelAnimationFrame(beat); const i = asked; asked = -1; A.light(i, -1); } }
     async function road(s, num) {   // the street, near enough to touch the houses
-      stop(); night(); A.words(); Find.via = 'street'; const P = A.P, at = s.at || (streets(s.text)[0] || {}).at || [P.cx[s.h.i], P.cy[s.h.i]]; A.hint(''); ways.hidden = true; await A.fly({ x: at[0], y: at[1], z: 3.1 * A.dpr }, 1100); if (A.P !== P) { return; }
-      const t = the(s.text); A.hint(tr(t.startsWith('el ') ? 'Este es {calle}' : 'Esta es {calle}', { calle: tr.l ? s.text : t }), (num ? tr('El número {n} no está en el plano.', { n: num }) + ' ' : '') + tr('Toca ' + casa()) + '.'); ways.hidden = false; A.soon();
+      stop(); night(); A.words(); Find.via = 'street'; const P = A.P, at = s.at || (streets(s.text)[0] || {}).at || [P.cx[s.h.i], P.cy[s.h.i]]; A.hint('', null, true); ways.hidden = true; await A.fly({ x: at[0], y: at[1], z: 3.1 * A.dpr }, 1100); if (A.P !== P) { return; }
+      const t = the(s.text); A.hint(tr(t.startsWith('el ') ? 'Este es {calle}' : 'Esta es {calle}', { calle: tr.l ? s.text : t }), (num ? tr('El número {n} no está en el plano.', { n: num }) + ' ' : '') + tr('Toca ' + casa()) + '.', true); ways.hidden = false; A.soon();
     }
     async function found(i, text) {
-      stop(); night(); A.words(); const P = A.P, z = Math.min(5.2 * A.dpr, Math.max(3.4 * A.dpr, innerWidth * A.dpr / 5 / Math.sqrt(P.area[i]))); A.hint(''); ways.hidden = true; await A.fly({ x: P.cx[i], y: P.cy[i] + P.H[i] * .26 - 30 * A.dpr / z, z }, 1100); if (A.P !== P) { return; }
+      stop(); night(); A.words(); const P = A.P, z = Math.min(5.2 * A.dpr, Math.max(3.4 * A.dpr, innerWidth * A.dpr / 5 / Math.sqrt(P.area[i]))); A.hint('', null, true); ways.hidden = true; await A.fly({ x: P.cx[i], y: P.cy[i] + P.H[i] * .26 - 30 * A.dpr / z, z }, 1100); if (A.P !== P) { return; }
       if (A.lit[i]) { A.touch(i, 'street'); return; } asked = i; const t0 = performance.now(), f = now => { if (asked !== i) { return; } A.light(i, CALM ? .5 : .32 - .32 * Math.cos((now - t0) / 260)); if (!CALM) { beat = requestAnimationFrame(f); } }; f(t0);
-      const no = el('button', { className: 'way', textContent: tr('No es esta'), onclick: () => { stop(); A.hint(tr('Toca ' + casa())); ways.hidden = false; A.soon(); } }); A.hint(tr('¿Es esta?'), [text, el('button', { className: 'plate yes', textContent: tr('Sí, enciéndela'), onclick: () => { stop(); A.touch(i, 'street'); } }), no]); A.soon();
+      const no = el('button', { className: 'way', textContent: tr('No es esta'), onclick: () => { stop(); A.hint(tr('Toca ' + casa())); ways.hidden = false; A.soon(); } }); A.hint(tr('¿Es esta?'), [text, el('button', { className: 'plate yes', textContent: tr('Sí, enciéndela'), onclick: () => { stop(); A.touch(i, 'street'); } }), no], true); A.soon();
     }
 
     // ---------- the photograph from the air: the same place, by day. A tap changes it; a finger that stays sees it only while it stays
-    const tiles = new Map(); let held = 0, down = 0; const mark = () => { air.textContent = tr(Find.on ? 'Volver a la noche' : 'Ver la foto aérea'); };
+    const tiles = new Map(); let held = 0, down = 0; const mark = () => { air.textContent = tr(Find.on ? 'Volver al plano' : 'Ver la foto aérea'); };
     function day() { stop(); Find.on = true; ways.hidden = false; document.body.classList.add('day'); mark(); Find.paint(); photo.classList.add('on'); A.hint(tr('Toca ' + casa())); }
-    function night() { if (!Find.on) { return; } Find.on = false; document.body.classList.remove('day'); photo.classList.remove('on'); mark(); if (A.touched) { ways.hidden = true; } } Find.night = night;
-    air.onpointerdown = () => { down = performance.now(); held = 0; if (!Find.on) { day(); held = 1; } }; air.onpointerup = air.onpointercancel = () => { if (held && performance.now() - down > 550) { night(); } };
-    air.onclick = e => { if (e.detail === 0) { if (Find.on) { night(); } else { day(); } } else if (!held) { night(); } held = 0; }; air.oncontextmenu = e => e.preventDefault();
+    function night() { if (!Find.on) { return; } Find.on = false; document.body.classList.remove('day'); photo.classList.remove('on'); mark(); if (A.touched) { ways.hidden = true; } if (A.only) { A.only(); } } Find.night = night;
+    const back = () => { night(); if (A.touched) { Find.done(); A.hint(''); } };   // with a house lit already, nothing is asked any more
+    air.onpointerdown = () => { down = performance.now(); held = 0; if (!Find.on) { day(); held = 1; } }; air.onpointerup = air.onpointercancel = () => { if (held && performance.now() - down > 550) { back(); } };
+    air.onclick = e => { if (e.detail === 0) { if (Find.on) { back(); } else { day(); } } else if (!held) { back(); } held = 0; }; air.oncontextmenu = e => e.preventDefault();
     Find.paint = () => {
       if (!Find.on || !A.P || !A.P.v) { return; } const P = A.P, v = P.v, w = A.cv.width, h = A.cv.height, g = photo.getContext('2d'); if (photo.width !== w || photo.height !== h) { photo.width = w; photo.height = h; }
       const cos = Math.cos(P.lat * Math.PI / 180), kx = cos * 111320, ky = 110574, Z = Math.max(13, Math.min(19, Math.round(Math.log2(156543 * cos * v.z / Math.min(A.dpr, 1.7))))), n = 2 ** Z, X = m => (P.lon + m / kx + 180) / 360 * n, Y = m => (1 - Math.asinh(Math.tan((P.lat + m / ky) * Math.PI / 180)) / Math.PI) / 2 * n, lat = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
