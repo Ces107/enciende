@@ -211,12 +211,12 @@
   }
   function tap(x, y) {
     if (view.z < near()) {   // the houses are smaller than a finger: first it comes near, to where the finger is
-      const wx = view.x + (x * dpr - cv.width / 2) / view.z, wy = view.y - (y * dpr - cv.height / 2) / view.z; if (!doors.hidden) { begin(); } hint(tr('Ahora toca ' + casa())); fly(aim(wx, wy), 620); return;
+      const wx = view.x + (x * dpr - cv.width / 2) / view.z, wy = view.y - (y * dpr - cv.height / 2) / view.z; if (!doors.hidden) { begin(); } hint(tr('Ahora toca una casa')); fly(aim(wx, wy), 620); return;
     }
     const f = Find && Find.on, i = f ? P.nearest((x * dpr - P.v.ox) / view.z, (P.v.oy - y * dpr) / view.z, 18 * dpr / view.z) : tapped(x * dpr, y * dpr); if (i >= 0) { touch(i); if (f) { Find.night(); only(); } }
   }
-  function tapped(x, y) {   // a house that is behind another one: the one we have come to is touched when the finger falls on it; and who touches a house of his again, with a dark one beside, wants the dark one
-    const i = P.pick(x, y), at = k => { const [a, b] = P.xy(k); return Math.hypot(a - x, b - y) / dpr; }; if (i >= 0 && !lit[i]) { return i; } if (goal >= 0 && !lit[goal] && at(goal) < 26) { return goal; } if (touched < 10 || (i >= 0 && !mine.includes(i))) { return i; } let b = -1, top = 16; for (const k of darkOnes()) { const e = at(k); if (e < top) { top = e; b = k; } } return b >= 0 ? b : i;
+  function tapped(x, y) {   // a house that is behind another one: the one we have come to is touched when the finger falls on it; and who is lighting many and falls on a lit one, with a dark one beside, wants the dark one
+    const i = P.pick(x, y), at = k => { const [a, b] = P.xy(k); return Math.hypot(a - x, b - y) / dpr; }; if (i >= 0 && !lit[i]) { return i; } if (goal >= 0 && !lit[goal] && at(goal) < 26) { return goal; } if (touched < 10 && !leading) { return i; } let b = -1, top = 16; for (const k of darkOnes()) { const e = at(k); if (e < top) { top = e; b = k; } } return b >= 0 ? b : i;
   }
   cv.addEventListener('keydown', e => { if (!P) { return; } const s = 60 * dpr / view.z, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key]; if (k) { view.x += k[0]; view.y += k[1]; bound(); move(); } else if (e.key === '+' || e.key === '-') { zoomAt(innerWidth / 2, innerHeight / 2, e.key === '+' ? 1.4 : .714); move(); } else if (e.key === 'Enter' || e.key === ' ') { tap(innerWidth / 2, innerHeight / 2); } else { return; } e.preventDefault(); });
   addEventListener('resize', () => { if (!P || !view) { return; } whole = null; const w = cv.width; size(); if (w !== cv.width && !touched && !given) { view = P.fit(cv.width, cv.height, pad()); } shot = null; soon(); });
@@ -238,11 +238,18 @@
     const r = await Promise.race([lights, wait(link_ ? 900 : 700)]); await Promise.race([font, wait(300)]); if (me !== turn) { return; } const put_ = a => { if (!a) { return; } merge(a); told(a); stays(id, a.closed); if (isFull()) { fed = place; alone().then(v => { if (me === turn) { only1 = v; } }); } };
     size(); if (link_) { given = { i: o.house, d: o.d, dark: true }; } if (r) { put_(r); } else { (async () => { let a = await lights; for (let s = 5; !a && me === turn; s = Math.min(60, s * 2)) { await wait(s * (1000 + Math.random() * 400)); if (me !== turn) { return; } a = await ask('/v1/lights/' + id).catch(() => null); } if (a && me === turn) { put_(a); shot = whole = null; if (opening) { start(); } soon(); } })(); }   // without an answer it asks again: what others have lit is not lost for the whole visit
     if (!FAR) P.streets().then(() => { if (me === turn) { shot = whole = null; if (!moving) { soon(); } } }).catch(() => null);
-    if (link_ && given) { await arrive(me); } else { view = P.fit(cv.width, cv.height, pad()); shot = null; paint(); cv.classList.add('on'); start(); if (link_) { dimly(); } else if (isFull()) { setTimeout(() => { if (me === turn && !touched && !moving && !F.size) { wave(-1); } }, 700); } } setTimeout(flush, 1500);
+    if (link_ && given) { await arrive(me); } else { view = P.fit(cv.width, cv.height, pad()); shot = null; paint(); cv.classList.add('on'); start(); if (link_) { dimly(); } else if (!isFull()) { invite(me); } else { setTimeout(() => { if (me === turn && !touched && !moving && !F.size) { wave(-1); } }, 700); } } setTimeout(flush, 1500);
   }
   function begin() { hint(tr('Toca una casa')); if (Find) { Find.show(); } if (P && view) { shot = null; soon(); } }
-  function start() {   // the first words: in a village without a light, what the touch does
-    const words = tr(nums && !amount()[0] ? 'Toca tu casa y enciéndela' : 'Toca tu casa'); if (Find) { Find.show(); }
+  // who has just come does not know that the houses can be touched, nor which is his in a plan so small: after a second it comes near to some houses, by one with light if there is one, and a dark one lights and goes out until the first finger
+  async function invite(me) {
+    await wait(1000); const free = () => me === turn && !touched && !F.size && !moving && !leading && !$('sheet') && !(Find && Find.on) && P && view; if (!free() || isFull()) { return; } const f = P.fit(cv.width, cv.height, pad()); if (Math.abs(view.z - f.z) > 1e-6 * f.z) { return; }
+    if (view.z < near()) { let x = f.x, y = f.y - (clear()[0] - clear()[1]) / 2 / f.z, top = 1e18; const cx = x, cy = y; for (let i = 0; i < P.n; i++) { if (lit[i] && P.can[i]) { const e = (P.cx[i] - cx) ** 2 + (P.cy[i] - cy) ** 2; if (e < top) { top = e; x = P.cx[i]; y = P.cy[i]; } } } if (!await fly(aim(x, y), 1500)) { return; } }
+    if (CALM) { return; } const go = flight; let i = -1, top = 1e18; const [t, b] = clear(), X = cv.width / 2, Y = (t + cv.height - b) / 2; for (const k of darkOnes()) { const [x, y] = P.xy(k), e = (x - X) ** 2 + (y - Y) ** 2; if (e < top && P.pick(x, y, 0) === k) { top = e; i = k; } } if (i < 0) { return; }
+    const t0 = performance.now(), run = now => { if (!free() || go !== flight || lit[i]) { if (blink && blink[0] === i) { blink = null; if (P && P.v && !lit[i] && me === turn) { shot = null; soon(); } } return; } const u = ((now - t0) % 2600) / 2600, k = u < .5 ? Math.sin(u * 2 * Math.PI) ** .7 : 0; if (P.v && (k || blink)) { blink = k ? [i, k] : null; P.light(cv, i, k); } requestAnimationFrame(run); }; requestAnimationFrame(run);
+  }
+  function start() {   // the first words: what the touch does
+    const words = tr(isFull() ? 'Toca tu casa' : 'Toca una casa y enciéndela'); if (Find) { Find.show(); }
     if (FIRST) { hint(tr(nums && nums.mun && !amount()[0] ? 'Enciende su primera casa' : 'Toca una casa y enciéndela')); } else if (T[2] && place === T[0]) { hint(words, [tr('De {x} solo hemos dibujado el centro. ¿Tu familia es de un pueblo?', { x: name }) + ' ', el('a', { href: UP, textContent: tr('Búscalo') })]); } else { hint(words); } opening = true;
   }
   // who opens a link: that house in the dark, its light comes on, its words, and then the whole village
