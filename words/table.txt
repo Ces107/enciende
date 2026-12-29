@@ -407,6 +407,11 @@ Esta páxina necesita JavaScript.
 Aquesta pàgina necessita JavaScript.
 Esta pàgina necessita JavaScript.
 
+¿Qué sabes de esa casa? 100 preguntas sobre la casa de los abuelos
+Que sabes desa casa? 100 preguntas sobre a casa dos avós (libro en castelán)
+Què saps d’aquesta casa? 100 preguntes sobre la casa dels avis (llibre en castellà)
+Què saps d’eixa casa? 100 preguntes sobre la casa dels iaios (llibre en castellà)
+
 #= finding a house (find.js)
 
 Buscar por la calle
