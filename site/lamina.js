@@ -27,6 +27,6 @@
     yes.style.minWidth = no.style.minWidth = '64px'; const row = el('div', {}, yes, no); row.style.cssText = 'display:flex;gap:9px;margin-top:7px'; const q = el('b', { textContent: tr('¿La querrías por 9,90 €?') }); q.style.cssText = 'display:block;margin-top:7px;font-size:17px;line-height:1.2'; const t = el('b', { textContent: tr(o.hood ? 'Tu barrio de noche, con tu casa encendida' : 'Tu pueblo de noche, con tu casa encendida') }); t.style.cssText = 'display:block;font-size:17px;line-height:1.2'; const what = el('small', { textContent: tr('Lámina de 50 x 70 cm en PDF, para llevarla a imprimir. Todavía no se vende.') }); what.style.cssText = 'display:block;margin-top:3px;font-size:14px;line-height:1.3;color:#b4bcc5';
     box.style.cssText = 'display:flex;gap:13px;max-width:470px;margin-top:12px;color:var(--core)'; box.append(see, el('div', {}, t, what, q, row)); return box;
   }
-  document.head.append(Object.assign(document.createElement('style'), { textContent: '@media(max-height:620px){#lamina:has(button)~.links>:not(.src){display:none!important}}' }));   // a low window, as inside TikTok: the plan needs that height until the question is answered
+  document.head.append(Object.assign(document.createElement('style'), { textContent: '@media(max-height:620px){#lamina:has(button)~.links>:not(.src){display:none!important}}@media(max-width:819px){.print #many{display:none!important}}' }));   // a low window, as inside TikTok: the plan needs that height until the question is answered
   window.Lamina = { card, draw };
 })();
