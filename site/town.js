@@ -131,7 +131,7 @@
   async function offer() {
     if (FAR || typeof kin === 'function') { return; } await wait(CALM ? 0 : 1800); while ($('sheet') || D.body.classList.contains('playing')) { await wait(400); } if ($('libro')) { return; }
     const old = (UNDER.split('|').find(a => a.startsWith(T[0])) || '').slice(6), how = old ? 'agua' : 'enigmas', shop = /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'com' : 'es';
-    const a = el('a', { id: 'anuncio', target: '_blank', rel: 'noopener', href: `https://www.amazon.${shop}/dp/${old ? 'B0HXZ972R8' : 'B0HY1WH7JN'}`, onclick: () => tell('book', how) }, el('u', { textContent: old ? 'Atlas de los pueblos sumergidos' : 'Enigmas en el mapa de España' }), el('small', { textContent: tr('Libro') + ' · ' + (old ? tr('Con el mapa antiguo de {x}', { x: old }) : tr('40 mapas reales y 240 retos')) }));
+    const a = el('a', { id: 'anuncio', target: '_blank', rel: 'noopener', href: `https://www.amazon.${shop}/dp/${old ? 'B0HXZ972R8' : 'B0HY1WH7JN'}`, onclick: () => tell('book', how) }, el('u', { textContent: old ? 'Atlas de los pueblos sumergidos' : 'Enigmas en el mapa de España' }), el('small', { textContent: tr('Libro') + ': ' + (old ? tr('con el mapa antiguo de {x}', { x: old }) : tr('40 mapas reales y 240 retos')) }));
     a.style.cssText = 'display:block;width:fit-content;min-height:44px;margin-top:9px;padding:4px 0 2px;color:var(--core);font-size:15px;line-height:1.3;text-decoration:none'; a.lastChild.style.cssText = 'display:block;color:#8b96a1;font-size:14px'; links.before(a); tell('shelf');
     if (P && view && !F.size) { fly({ x: view.x, y: view.y - (a.offsetHeight + 9) / 2 * dpr / view.z, z: view.z }, CALM ? 0 : 400); }
   }
