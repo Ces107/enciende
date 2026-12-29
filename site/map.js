@@ -185,7 +185,7 @@
   const KEY = 'adivina:nosotros'; try { const q = Q.get('nosotros'); if (q !== null) { localStorage.setItem(KEY, q === '0' ? '0' : '1'); } } catch (e) { /* closed store */ }
   const OURS = (() => { try { return location.hostname !== 'cesio.es' || localStorage.getItem(KEY) === '1'; } catch (e) { return false; } })();
   const SRC = (() => {
-    const de = Q.get('de'), r = D.referrer; if (['wa', 'tt', 'ig', 'yt', 'g', 'press', 'link'].includes(de)) { return de; } let h = ''; try { h = new URL(r).hostname; } catch (e) { return 'direct'; } if (h === 'cesio.es') { return 'link'; }
+    const de = Q.get('de'), r = D.referrer; if (['wa', 'tt', 'ig', 'yt', 'g', 'press', 'link', 'reyes'].includes(de)) { return de; } let h = ''; try { h = new URL(r).hostname; } catch (e) { return 'direct'; } if (h === 'cesio.es') { return 'link'; }
     return /(^|\.)(whatsapp\.com|wa\.me)$/.test(h) || r.startsWith('android-app://com.whatsapp') ? 'wa' : /(^|\.)tiktok\.com$/.test(h) ? 'tt' : /(^|\.)instagram\.com$/.test(h) ? 'ig' : /(^|\.)(youtube\.com|youtu\.be)$/.test(h) ? 'yt' : /(^|\.)google\.[a-z.]+$/.test(h) ? 'g' : 'link';
   })();
   function tell(ev, how) { if (OURS || FRAME || !location.pathname.startsWith('/enciende/')) { return; } try { navigator.sendBeacon('https://gamekit-api.onrender.com/v1/city/web', new Blob([JSON.stringify({ ev, city: 'enciende', block: one, src: SRC, how })], { type: 'text/plain' })); } catch (e) { /* not counted */ } }
