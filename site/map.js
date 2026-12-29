@@ -190,7 +190,7 @@
     return /(^|\.)(whatsapp\.com|wa\.me)$/.test(h) || r.startsWith('android-app://com.whatsapp') ? 'wa' : /(^|\.)facebook\.com$|^fb\.(com|me)$|^com\.facebook\./.test(h) ? 'fb' : /(^|\.)tiktok\.com$/.test(h) ? 'tt' : /(^|\.)instagram\.com$/.test(h) ? 'ig' : /(^|\.)(youtube\.com|youtu\.be)$/.test(h) ? 'yt' : /(^|\.)google\.[a-z.]+$/.test(h) ? 'g' : 'link';
   })();
   function tell(ev, how) { if (OURS || FRAME || !location.pathname.startsWith('/enciende/')) { return; } try { navigator.sendBeacon('https://gamekit-api.onrender.com/v1/city/web', new Blob([JSON.stringify({ ev, city: 'enciende', block: one, src: SRC, how })], { type: 'text/plain' })); } catch (e) { /* not counted */ } }
-  for (const p of $$('.meta')) { p.hidden = Date.now() > Date.UTC(2027, 0, 5, 23); }
+  for (const p of $$('.meta')) { p.hidden = Date.now() > Date.UTC(2027, 0, 4, 23); }
   for (const a of $$('.lang a')) { a.addEventListener('click', () => { try { localStorage.setItem('enciende:l', a.dataset.l); } catch (e) { /* closed store */ } }); }
   size(); new ResizeObserver(() => { if (map.clientWidth !== W || map.clientHeight !== H) { size(); } }).observe(map); if (D.fonts && D.fonts.ready) { D.fonts.ready.then(() => { baseKey = ''; paint(); }); }
   { const d = $('#datos'), b = $('.datos'); if (d && b) { b.onclick = () => { if (d.showModal) { d.showModal(); } else { d.setAttribute('open', ''); } }; d.addEventListener('click', e => { if (e.target === d) { d.close(); } }); } }
