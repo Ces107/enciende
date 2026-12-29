@@ -387,10 +387,10 @@ O nome da aldea ou do concello que escribes búscase na propia páxina e non se 
 El nom del poble que escrius es busca dins de la pàgina i no s’envia enlloc.
 El nom del poble que escrius es busca dins de la pàgina i no s’envia enlloc.
 
-Una vez encendida, la luz ya no se apaga.
-Unha vez acesa, a luz xa non se apaga.
-Un cop encès, el llum ja no s’apaga.
-Una vegada encesa, la llum ja no s’apaga.
+La luz ya no se apaga. Como no sabemos quién encendió cada casa, no podemos buscar las tuyas para borrarlas.
+A luz xa non se apaga. Como non sabemos quen acendeu a luz de cada casa, non podemos buscar as túas para borralas.
+El llum ja no s’apaga. Com que no sabem qui va encendre el llum de cada casa, no podem buscar els teus per esborrar-los.
+La llum ja no s’apaga. Com que no sabem qui va encendre la llum de cada casa, no podem buscar les teues per a esborrar-les.
 
 {x}, casa a casa desde 1900
 {x}, casa a casa desde 1900

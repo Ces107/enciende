@@ -107,11 +107,12 @@ CREDIT = WHO + '''<p>Municipios y límites: © Instituto Geográfico Nacional (C
 # the text of D2, the same as in the sheet of each village; only the last sentence is of these pages
 PRIVACY = '''<dialog id="datos" aria-labelledby="datos-t"><form method="dialog"><h2 id="datos-t">Datos y privacidad</h2><button>Cerrar</button></form>
 <p>Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.</p>
+<p>La luz ya no se apaga. Como no sabemos quién encendió cada casa, no podemos buscar las tuyas para borrarlas.</p>
 <p>Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.</p>
 <p>Tu móvil recuerda qué día viniste. Contamos si alguien viene por primera vez o vuelve, y si han pasado días, semanas o meses. No sabemos quién.</p><p>Cuáles has encendido tú y tus ajustes se guardan solo en este aparato. El nombre del pueblo que escribes se busca en la propia página y no se envía.</p>''' + WHO + '</dialog>'
 
 
-OPEN = (H / 'OPEN').exists()   # open.sh makes that file on Wednesday 30 December at 19:00: Google may then list the front page and the 50 provinces; the villages never from here
+OPEN = (H / 'OPEN').exists()   # open.sh makes that file when the page opens: Google may then list the front page and the 50 provinces; the villages never from here
 def css(up): return (SITE / 'map.css').read_text(encoding='utf8').strip().replace('url(overpass', f'url({up}overpass')   # inside the page: one trip less before the first picture; cesio.es loads the file
 def shell(title, desc, path, pic, body, tail):
     u = URL + path; up = '../' * path.count('/')

@@ -177,7 +177,7 @@
   function shut() { const s = $('sheet'); if (s) { s.remove(); if (back) { back.focus({ preventScroll: true }); } } } addEventListener('popstate', () => { shut(); if (!fam && !houses.length) { empty(); } }); addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheet')) { history.back(); } });
   function credits() {
     sheet('Datos y privacidad', el('div', { className: 'text' }, ...['Las casas de este mapa se cifran en tu móvil. La clave va dentro del enlace y no llega a nuestro servidor: no podemos saber qué casas son ni leer lo que escribís.', 'Quien tenga el enlace ve las casas, puede añadir otras y puede borrar el mapa.',
-      'Guardamos las casas cifradas, el día en que se añadió cada una y el último día en que alguien abrió el mapa. Si nadie lo abre en un año, se borra.', 'Este navegador recuerda el enlace para que puedas volver.', 'Mapa: © Instituto Geográfico Nacional, CC BY 4.0. Casas: Catastro y los registros de Navarra y del País Vasco.'].map(t => el('p', { textContent: t }))));
+      'Guardamos las casas cifradas, cuántas son, el día en que se añadió cada una y cuándo se creó y se abrió por última vez el mapa. Si nadie lo abre en un año, se borra.', 'Este navegador recuerda el enlace para que puedas volver.', 'Mapa: © Instituto Geográfico Nacional, CC BY 4.0. Casas: Catastro y los registros de Navarra y del País Vasco.'].map(t => el('p', { textContent: t }))));
   }
   function send() {
     const words = `Estoy juntando las casas de nuestra familia. Falta la tuya. ${HERE}?de=fam#${fam.s}`, out = () => { tell('share', 'fam'); shelf(); window.open('https://wa.me/?text=' + encodeURIComponent(words), '_blank', 'noopener'); };
