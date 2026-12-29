@@ -32,8 +32,18 @@ async function one(text) {
   if (!free.length) { return head + ': every house near the middle is lit, choose one by hand'; }
   const h = free[Math.floor(Math.random() * Math.min(free.length, 60))];
   const now = await json(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ place: t.id, houses: [h], via: 'web' }) });
-  const link = `cesio.es/enciende/${t.slug}`, first = was.mun[0] === 0;
-  return `${head} -> ${now.n}\n   ${first ? `Hecho: ${town} ya tiene su primera casa encendida.` : `Hecho: una casa más en ${town}. Ya hay ${now.mun[0]} encendidas.`} Busca la de tu familia en ${link}`;
+  const link = `cesio.es/enciende/${t.slug}`, es = n => n.toLocaleString('es-ES', { useGrouping: n > 9999 ? true : 'always' }), of = es(now.of), left = es(now.of - now.n);   // never twice the same sentence: TikTok hides answers that look alike (29 December 2026)
+  const say = was.n === 0 ? [
+    now.of < 150 && `${town} tiene ${of} casas en el plano y ya hay una con luz. Entre unos cuantos vecinos lo encendéis entero: ${link}`,
+    `${town} ya tiene una luz. Quedan ${left} casas en su plano: ¿cuál es la tuya? ${link}`,
+    `He encendido la primera de ${town}. Las otras ${left} son para vosotros, en ${link}`,
+    `Una casa con luz en ${town}, de ${of}. La tuya la enciendes tú en ${link}`,
+    `${town} ya no está a oscuras. Entra en ${link} y enciende la casa de tu familia.`,
+  ].filter(Boolean) : [
+    `Otra luz en ${town}: ya son ${es(now.n)} casas de ${of}. La tuya, en ${link}`,
+    `${town} no estaba a oscuras: con esta ya tiene ${es(now.n)} casas encendidas. ¿Está la tuya? ${link}`,
+  ];
+  return `${head} -> ${now.n}\n   ${now.of < 150 && was.n === 0 ? say[0] : say[Math.floor(Math.random() * say.length)]}`;
 }
 
 for (const a of asked) { try { console.log(await one(a)); } catch (e) { console.log(a + ': ' + e.message); } }
