@@ -157,6 +157,81 @@ todo iluminado
 tot il·luminat
 tot il·luminat
 
+Encender pasando el dedo
+Acender pasando o dedo
+Encendre passant el dit
+Encendre passant el dit
+
+Mover el plano con el dedo
+Mover o plano co dedo
+Moure el plànol amb el dit
+Moure el plànol amb el dit
+
+Pasa el dedo por encima de las casas. Con dos dedos mueves el plano.
+Pasa o dedo por riba das casas. Con dous dedos moves o plano.
+Passa el dit per damunt de les cases. Amb dos dits mous el plànol.
+Passa el dit per damunt de les cases. Amb dos dits mous el plànol.
+
+{x} ya tiene encendida una de cada cuatro casas.
+{x} xa ten iluminada unha de cada catro casas.
+{x} ja té il·luminada una de cada quatre cases.
+{x} ja té il·luminada una de cada quatre cases.
+
+{x} ya tiene la mitad de sus casas encendidas.
+{x} xa ten a metade das casas iluminadas.
+{x} ja té la meitat de les cases il·luminades.
+{x} ja té la mitat de les cases il·luminades.
+
+{x} ya tiene encendidas tres de cada cuatro casas.
+{x} xa ten iluminadas tres de cada catro casas.
+{x} ja té il·luminades tres de cada quatre cases.
+{x} ja té il·luminades tres de cada quatre cases.
+
+Llevas {n} casas encendidas.
+Levas {n} casas iluminadas.
+Ja portes {n} cases il·luminades.
+Ja portes {n} cases il·luminades.
+
+Llevas {n} casas encendidas. ¿Se lo enseñas a alguien {de x}?
+Levas {n} casas iluminadas. Ensínasllo a alguén {de x}?
+Ja portes {n} cases il·luminades. Ho ensenyes a algú {de x}?
+Ja portes {n} cases il·luminades. Ho ensenyes a algú {de x}?
+
+Enviar el pueblo
+Enviar as casas
+Enviar el poble
+Enviar el poble
+
+{x} ya tiene {n} casas encendidas. Ayúdanos a encender las demás:
+{x} xa ten {n} casas iluminadas. Axúdanos a iluminar as demais:
+{x} ja té {n} cases il·luminades. Ajuda’ns a il·luminar la resta:
+{x} ja té {n} cases il·luminades. Ajuda’ns a il·luminar la resta:
+
+El {d} de {y}
+O {d} de {y}
+El {d} de {y}
+El {d} de {y}
+
+{x} de noche
+{x} de noite
+{x} de nit
+{x} de nit
+
+Toca las casas de tu pueblo y se encienden. Estos van por delante:
+Toca as casas do teu concello e ilumínanse. Estes van por diante:
+Toca les cases del teu poble i s’il·luminen. Aquests van al davant:
+Toca les cases del teu poble i s’il·luminen. Estos van al davant:
+
+falta {n}
+falta {n}
+en falta {n}
+en falta {n}
+
+faltan {n}
+faltan {n}
+en falten {n}
+en falten {n}
+
 Ya hay un pueblo entero encendido: {x}
 Xa hai un concello con todas as casas iluminadas: {x}
 Ja hi ha un poble amb totes les cases il·luminades: {x}
