@@ -115,7 +115,7 @@
   // «Ya hay un pueblo entero encendido: Albatera», only when the server says so
   let fulls = null, told = ''; function full() {
     const L = T.filter(t => t.all && t.n && (!one || t.p === one)), key = L.map(t => t.id).join(); if (key === told) { return; } told = key; if (!L.length) { if (fulls) { fulls.remove(); fulls = null; } return; }
-    const show = () => { if (key !== told) { return; } const N = L.filter(t => t.name).sort((a, b) => a.name.localeCompare(b.name, 'es')); if (!N.length) { return; } if (!fulls) { fulls = el('p', { className: 'llenos' }); box.querySelector('.que').after(fulls); } const [a, b] = say(L.length === 1 ? 'Ya hay un pueblo entero encendido: {x}' : 'Ya hay {n} pueblos enteros encendidos: {x}', { n: num(L.length), x: '|' }).split('|'), some = N.slice(0, 5); fulls.replaceChildren(a, ...some.flatMap((t, i) => [i ? ', ' : '', outside(el('a', { href: hrefOf(t), textContent: t.name }))]), N.length > 5 ? '…' : '', b || ''); paint(); }; if (one && L.every(t => t.name)) { show(); } else { getNames().then(show, () => null); }
+    const show = () => { if (key !== told) { return; } const N = L.filter(t => t.name).sort((a, b) => a.name.localeCompare(b.name, 'es')); if (!N.length) { return; } if (!fulls) { fulls = el('p', { className: 'llenos' }); fulls.style.cssText = 'font-size:17px;line-height:1.3;margin:8px 0 0;max-width:470px;color:#fff2d9;text-wrap:pretty'; box.querySelector('.que').after(fulls); } const [a, b] = say(L.length === 1 ? 'Ya hay un pueblo entero encendido: {x}' : 'Ya hay {n} pueblos enteros encendidos: {x}', { n: num(L.length), x: '|' }).split('|'), some = N.slice(0, 5); fulls.replaceChildren(a, ...some.flatMap((t, i) => [i ? ', ' : '', outside(el('a', { href: hrefOf(t), textContent: t.name, style: 'color:#ffc67d;display:inline-block;padding:10px 0;margin:-10px 0;text-underline-offset:4px;text-decoration-thickness:1px' }))]), N.length > 5 ? '…' : '', b || ''); paint(); }; if (one && L.every(t => t.name)) { show(); } else { getNames().then(show, () => null); }
   }
   const darkIn = (P, n) => P.t.length === 1 ? n ? say('a oscuras') : say('con luz') : n ? say('{n} a oscuras', { n: num(n) }) : say('todos con luz');
   function count() {
@@ -124,7 +124,7 @@
   }
   function sortList() {   // the page of a province: what has a light goes to its own list
     const on = $('.on'), off = $('.off'), L = $$('.lugares li'), order = T.filter(t => t.li).sort((a, b) => a.li.o - b.li.o); if (order[0] && order[0].li.o === undefined) { L.forEach((x, i) => { x.o = i; }); order.sort((a, b) => a.li.o - b.li.o); }
-    const lit = order.filter(t => t.n), dark = order.filter(t => !t.n); for (const t of lit) { let s = t.li.querySelector('small'); if (!s) { t.li.firstChild.append(' ', s = el('small')); } s.className = t.all ? 'todo' : ''; s.textContent = t.all ? say('entero encendido') : t.n === 1 ? say('1 casa') : say('{n} casas', { n: num(t.n) }); }
+    const lit = order.filter(t => t.n), dark = order.filter(t => !t.n); for (const t of lit) { let s = t.li.querySelector('small'); if (!s) { t.li.firstChild.append(' ', s = el('small')); } s.style.color = t.all ? '#ffc67d' : ''; s.textContent = t.all ? say('entero encendido') : t.n === 1 ? say('1 casa') : say('{n} casas', { n: num(t.n) }); }
     on.querySelector('ul').replaceChildren(...lit.map(t => t.li)); off.querySelector('ul').replaceChildren(...dark.map(t => t.li)); on.hidden = !lit.length; off.hidden = !dark.length; off.querySelector('h2').textContent = say(dark.length === 1 ? 'Sigue a oscuras' : 'Siguen a oscuras');
   }
 
