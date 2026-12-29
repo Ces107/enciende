@@ -267,6 +267,11 @@ A miña casa non está aquí
 Casa meva no és aquí
 Ma casa no està ací
 
+Otro barrio
+Outro barrio
+Un altre barri
+Un altre barri
+
 Otra aldea
 Outra aldea
 Un altre poble del municipi
@@ -281,6 +286,36 @@ Aquí hace 70 años
 Aquí, hai 70 anos
 Aquí, fa 70 anys
 Aquí, fa 70 anys
+
+Enviar el barrio
+Enviar o barrio
+Enviar el barri
+Enviar el barri
+
+Enviar el barrio entero
+Enviar o barrio enteiro
+Enviar el barri sencer
+Enviar el barri sencer
+
+Este es el centro de {x}.
+Este é o centro {de x}.
+Aquest és el centre {de x}.
+Este és el centre {de x}.
+
+Elige tu barrio
+Escolle o teu barrio
+Tria el teu barri
+Tria el teu barri
+
+Los barrios de {x}
+Os barrios {de x}
+Els barris {de x}
+Els barris {de x}
+
+Barrios y pueblos de {x}
+Barrios e lugares {de x}
+Barris i pobles {de x}
+Barris i pobles {de x}
 
 Las aldeas de {x}
 As aldeas {de x}
@@ -592,10 +627,10 @@ A luz non se apaga soa. Se queres que quitemos a dunha casa, escribe a hello@ces
 El llum no s’apaga sol. Si vols que traguem el d’una casa, escriu a hello@cesio.dev.
 La llum no s’apaga sola. Si vols que llevem la d’una casa, escriu a hello@cesio.dev.
 
-No están todas las casas: faltan las que quedan sueltas en el campo y los barrios de las ciudades. Un bloque de pisos cuenta como una casa.
-Non están todas as casas: faltan as que quedan soltas no campo e os barrios das cidades. Un bloque de pisos conta como unha casa.
-No hi són totes les cases: falten les que queden aïllades al camp i els barris de les ciutats. Un bloc de pisos compta com una casa.
-No estan totes les cases: falten les que queden aïllades en el camp i els barris de les ciutats. Un bloc de pisos compta com una casa.
+No están todas las casas: faltan las que quedan sueltas en el campo y muchos barrios de las ciudades. Un bloque de pisos cuenta como una casa.
+Non están todas as casas: faltan as que quedan soltas no campo e moitos barrios das cidades. Un bloque de pisos conta como unha casa.
+No hi són totes les cases: falten les que queden aïllades al camp i molts barris de les ciutats. Un bloc de pisos compta com una casa.
+No estan totes les cases: falten les que queden aïllades en el camp i molts barris de les ciutats. Un bloc de pisos compta com una casa.
 
 {x}, casa a casa desde 1900
 {x}, casa a casa desde 1900
