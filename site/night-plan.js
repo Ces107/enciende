@@ -17,15 +17,35 @@
   const NIGHT = '#060708', SAY = '#b4bcc5', DIM = '#8b96a1', LAMP = '#ffc67d', CORE = '#fff2d9', SIGN = '#f3f4ef', INK = '#101214', FONT = 'Overpass, "Helvetica Neue", Arial, sans-serif', K = .52, FLOOR = 3;
   const hash = (i, j) => { let h = Math.imul(i + 1, 374761393) ^ Math.imul(j + 7, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
   const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  if (root.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) { CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; }   // iPhone before iOS 16
   const NP = { base: 'https://cesio.es/pueblos/pack/', bases: {}, tiles: 'https://vt-mapabase.idee.es/1.0.0/mapabase/', load, bits, card, colours: { NIGHT, SAY, LAMP, CORE, SIGN, INK } };
 
   function bits(s, n) { const o = new Uint8Array(n), b = s ? atob(s) : ''; for (let i = 0; i < n && i >> 3 < b.length; i++) { o[i] = b.charCodeAt(i >> 3) >> (i & 7) & 1; } return o; }
   const where = id => { const c = (id.match(/^([a-z]{2})-/) || [])[1]; if (c && !NP.bases[c]) { throw new Error('no folder for ' + id); } return (c ? NP.bases[c] : NP.base) + id.slice(0, 2) + '/' + id + '.bin'; };
 
+  // ---------- what is compressed: the browser opens it; one without DecompressionStream (iPhone before iOS 16.4, old Android) opens it here
+  const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LX = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0], DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+  async function gunzip(d) { return root.DecompressionStream ? new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : inflate(d); }
+  function inflate(d) {   // gzip (RFC 1952) with deflate inside (RFC 1951)
+    let p = 10, acc = 0, have = 0, n = 0, last = 0; const flag = d[3]; if (flag & 4) { p += 2 + (d[p] | d[p + 1] << 8); } for (const f of [8, 16]) { if (flag & f) { while (d[p++]) { /* a name or a comment */ } } } if (flag & 2) { p += 2; }
+    const e = d.length, out = new Uint8Array((d[e - 4] | d[e - 3] << 8 | d[e - 2] << 16 | d[e - 1] << 24) >>> 0);
+    const get = k => { while (have < k) { acc |= d[p++] << have; have += 8; } const v = acc & (1 << k) - 1; acc >>>= k; have -= k; return v; };
+    const tree = L => { const c = new Uint16Array(16), at = new Uint16Array(17), sym = new Uint16Array(L.length); for (const l of L) { c[l]++; } c[0] = 0; for (let i = 1; i < 16; i++) { at[i + 1] = at[i] + c[i]; } L.forEach((l, i) => { if (l) { sym[at[l]++] = i; } }); return { c, sym }; };
+    const read = t => { let code = 0, first = 0, i = 0; for (let l = 1; l < 16; l++) { code |= get(1); const c = t.c[l]; if (code - c < first) { return t.sym[i + code - first]; } i += c; first = first + c << 1; code <<= 1; } throw new Error('compressed: bad code'); };
+    let fixed = null; while (!last) {
+      last = get(1); const kind = get(2); if (kind === 0) { acc = have = 0; const l = d[p] | d[p + 1] << 8; p += 4; out.set(d.subarray(p, p + l), n); p += l; n += l; continue; } if (kind === 3) { throw new Error('compressed: bad block'); } let lt, dt;
+      if (kind === 1) { fixed = fixed || [tree(Array.from({ length: 288 }, (_, i) => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8)), tree(Array(30).fill(5))]; [lt, dt] = fixed; } else {
+        const a = get(5) + 257, b = get(5) + 1, c = get(4) + 4, L = Array(19).fill(0), all = []; for (let i = 0; i < c; i++) { L[[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15][i]] = get(3); } const t = tree(L);
+        while (all.length < a + b) { const s = read(t); if (s < 16) { all.push(s); } else { const v = s === 16 ? all[all.length - 1] : 0; for (let k = s === 16 ? 3 + get(2) : s === 17 ? 3 + get(3) : 11 + get(7); k > 0; k--) { all.push(v); } } } lt = tree(all.slice(0, a)); dt = tree(all.slice(a));
+      }
+      for (;;) { const s = read(lt); if (s < 256) { out[n++] = s; } else if (s === 256) { break; } else { let l = LB[s - 257] + get(LX[s - 257]); const q = read(dt), from = DB[q] + get(q < 2 ? 0 : (q >> 1) - 1); for (; l > 0; l--, n++) { out[n] = out[n - from]; } } }
+    } return out;
+  }
+
   // ---------- the file
   async function load(place, url) {
     const r = await fetch(url || where(place)); if (!r.ok) { throw new Error('place ' + place + ' ' + r.status); }
-    let raw = new Uint8Array(await r.arrayBuffer()); if (raw[0] === 31 && raw[1] === 139) { raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+    let raw = new Uint8Array(await r.arrayBuffer()); if (raw[0] === 31 && raw[1] === 139) { raw = await gunzip(raw); }
     if (raw[0] !== 84 || raw[1] !== 51) { throw new Error('place ' + place + ': other format'); }
     const hl = raw[2] | raw[3] << 8 | raw[4] << 16 | raw[5] << 24, h = JSON.parse(new TextDecoder().decode(raw.subarray(6, 6 + hl))), n = h.n; let p = 6 + hl;
     const num = () => { let v = 0, s = 0, c; do { c = raw[p++]; v |= (c & 127) << s; s += 7; } while (c > 127); return v; }, zig = () => { const v = num(); return v & 1 ? -(v + 1) / 2 : v / 2; };
@@ -207,7 +227,7 @@
     const a = Math.floor(tx(plan.lon - R / kx)), b = Math.floor(tx(plan.lon + R / kx)), c = Math.floor(ty(plan.lat + R / ky)), d = Math.floor(ty(plan.lat - R / ky)), M = { streets: [], doors: [], water: [], land: [], lines: [], tiles: [] }, all = [], seen = new Set();
     for (let x = a; x <= b; x++) { for (let y = c; y <= d; y++) { all.push([x, y]); } }
     let got = 0; await Promise.all(all.map(async ([x, y]) => {
-      const r = await fetch(`${NP.tiles}${Z}/${x}/${y}.pbf`).catch(() => null); if (!r || !r.ok) { return; } let t = new Uint8Array(await r.arrayBuffer()); if (t[0] === 31 && t[1] === 139) { t = new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+      const r = await fetch(`${NP.tiles}${Z}/${x}/${y}.pbf`).catch(() => null); if (!r || !r.ok) { return; } let t = new Uint8Array(await r.arrayBuffer()); if (t[0] === 31 && t[1] === 139) { t = await gunzip(t); }
       got++; const w0 = (x / n * 360 - 180 - plan.lon) * kx, w1 = ((x + 1) / n * 360 - 180 - plan.lon) * kx, n0 = (back(y) - plan.lat) * ky, n1 = (back(y + 1) - plan.lat) * ky; M.tiles.push([w0, n0, w1, n1]);
       tile(t, (name, geo, tag) => {
         const L = geo.map(p => { for (let q = 0; q < p.length; q += 2) { p[q] = w0 + p[q] * (w1 - w0); p[q + 1] = n0 + p[q + 1] * (n1 - n0); } return p; });
