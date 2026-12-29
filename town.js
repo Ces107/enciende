@@ -83,7 +83,8 @@
     if (!n) { c.append(tr('está a oscuras')); } else if (n >= of) { c.append(nums.full ? tr('está entero encendido desde el {d}', { d: day(nums.full) }) : tr('está entero encendido')); } else { const [a, b] = tr(n === 1 ? '{n} casa encendida de {m}' : '{n} casas encendidas de {m}', { n: '|', m: es(of) }).split('|'); c.append(a, el('b', { textContent: es(n) }), b); } c.classList.remove('wait');
   }
   function sign(n, under) { $('sign').firstElementChild.textContent = n; $('sign').style.setProperty('--n', (n.length < 13 ? 38 : n.length < 19 ? 32 : n.length < 30 ? 27 : 24) + 'px'); const s = $('sign').querySelector('small'); if (s) { s.remove(); } if (under) { $('sign').append(el('small', { textContent: under })); } }
-  function hint(s, b) { line = false; say.className = ''; doors.hidden = true; out.hidden = FAR; say.textContent = s || ''; say.hidden = !s; more.replaceChildren(...[].concat(b || [])); more.hidden = !b; }
+  function only(q) { const on = !!q || !!(Find && Find.on); send.hidden = on || last < 0; low.classList.toggle('asks', on); }   // while it asks for a house, or in the photo, there is no button to send another one
+  function hint(s, b, q) { line = false; only(q); say.className = ''; doors.hidden = true; out.hidden = FAR; say.textContent = s || ''; say.hidden = !s; more.replaceChildren(...[].concat(b || [])); more.hidden = !b; }
 
   // ---------- drawing: once, and only what changes again. While the picture moves and the phone is slow, the last picture is moved instead
   const snap = D.createElement('canvas'), wide = D.createElement('canvas'); let whole = null, later = 0, cost = 8, asked = 0, moving = false, rest = 0, shot = null;
@@ -126,7 +127,7 @@
     if (dark) { put(place, i);   // the number goes up when the server has it, in told()
       light(i); if (navigator.vibrate && !quiet) { try { navigator.vibrate(8); } catch (e) { /* no matter */ } } } else { soon(); }
     if (given && given.i !== i) { given = null; tag.classList.remove('on'); } touched++; if (touched >= 3) { shelf(); } if (touched === 1) { offer(); } if (touched === 1) { tell('play', how || (Find && (Find.on ? 'photo' : Find.via)) || 'finger'); mute.hidden = false; after(); } if (touched === 3 && TESELO) { game.hidden = false; }
-    if (!line) { hint(''); } if (FIRST) { out.textContent = tr('Otro pueblo a oscuras'); out.href = UP + '#primera'; } if (Find) { Find.done(); } send.hidden = false; whole = null;
+    if (!line) { hint(''); } if (FIRST) { out.textContent = tr('Otro pueblo a oscuras'); out.href = UP + '#primera'; } if (Find) { Find.done(); } only(); whole = null;
   }
   async function after() {   // the nearest village that is ahead: only true numbers, and only if it has lights. It is said from the second house on
     const r = await ask('/v1/lights?near=' + T[4].map(a => a[0]).join()).catch(() => null); if (r && nums && nums.mun) { const a = T[4].find(([id]) => r.lit[id] && r.lit[id][0] > Math.max(1, nums.mun[0])); ahead = a ? [a[1], r.lit[a[0]][0]] : null; }
@@ -135,7 +136,7 @@
   // a book of ours that is on sale, small, under «Enviar esta casa», once somebody has lit a house: the atlas of the villages under a reservoir where the council has one (code and village), the one of the enigmas in the others. It gives its place to kin() (next/dates.py sale), and to the card of the village
   const UNDER = '01008 Mendizábal|01021 Orenín|08268 Sant Salvador de la Vedella|08303 Sant Romà de Sau|10030 Talavera la Vieja|10216 Granadilla|16142 Gascas de Alarcón|17194 Susqueda|18094 Canales|19060 El Vado|19245 Santa María de Poyos|19257 El Atance|19269 Alcorlo|22109 Jánovas|22113 Mediano|22117 Barasona|22204 Lanuza|24012 Miñera|24021 Vegamián|24025 Burón|24060 Huelde|24115 Bárcena del Río|24123 Oliegos|24130 Riaño|24164 Láncara de Luna|25222 Tiurana|26091 Pajares|26093 Mansilla de la Sierra|27049 Portomarín|29032 Peñarrubia|31028 Artozqui|32030 Aceredo|32083 Alberguería|33027 Salime|34004 Cenera de Zalima|39065 Medianedo|40115 Linares del Arroyo|42215 La Muedra|44071 Santolea|46050 Benagéber|46148 Loriguilla|46246 Tous|49264 Argusino|50105 Fayón|50165 Mequinenza|50268 Tiermas';
   async function offer() {
-    if (FAR || typeof kin === 'function') { return; } await wait(CALM ? 0 : 1800); while ($('sheet') || D.body.classList.contains('playing') || !mine.length) { await wait(400); } if ($('libro')) { return; }
+    if (FAR || typeof kin === 'function') { return; } await wait(CALM ? 0 : 1800); while ($('sheet') || D.body.classList.contains('playing') || low.classList.contains('asks') || !mine.length) { await wait(400); } if ($('libro')) { return; }
     const old = (UNDER.split('|').find(a => a.startsWith(T[0])) || '').slice(6), how = old ? 'agua' : 'enigmas', shop = /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'com' : 'es';
     const a = el('a', { id: 'anuncio', target: '_blank', rel: 'noopener', href: `https://www.amazon.${shop}/dp/${old ? 'B0HXZ972R8' : 'B0HY1WH7JN'}`, onclick: () => tell('book', how) }, el('u', { textContent: old ? 'Atlas de los pueblos sumergidos' : 'Enigmas en el mapa de España' }), el('small', { textContent: tr('Libro') + ': ' + (old ? tr('con el mapa antiguo de {x}', { x: old }) : tr('40 mapas reales y 240 retos')) }));
     a.style.cssText = 'display:block;width:fit-content;min-height:44px;margin-top:9px;padding:4px 0 2px;color:var(--core);font-size:15px;line-height:1.3;text-decoration:none'; a.lastChild.style.cssText = 'display:block;color:#8b96a1;font-size:14px'; links.before(a); tell('shelf');
@@ -146,7 +147,7 @@
   let shelved = false; async function shelf() {
     if (shelved || FAR || D.body.classList.contains('playing')) { return; } shelved = true; try {
       await new Promise((ok, no) => D.head.append(el('script', { src: '/pueblos/book-page.js', onload: ok, onerror: no }))); const t = { id: T[0], name: T[1], lat: P.lat, lon: P.lon }, o = { small: true, tell };
-      const a = await window.BookPage.card(t, o); if (!a) { return; } const b = innerHeight > 760 ? await window.BookPage.drowned(t, o) : null; while ($('sheet') || D.body.classList.contains('playing')) { await wait(400); }
+      const a = await window.BookPage.card(t, o); if (!a) { return; } const b = innerHeight > 760 ? await window.BookPage.drowned(t, o) : null; while ($('sheet') || D.body.classList.contains('playing') || low.classList.contains('asks')) { await wait(400); }
       if (b) { b.style.cssText = 'text-align:left;padding:11px 0;width:fit-content'; } const d = el('div', { id: 'libro' }, a, b); d.style.cssText = 'margin-top:12px;color:#fff2d9'; if ($('anuncio')) { $('anuncio').remove(); } links.before(d); if (P && view && !F.size) { fly({ x: view.x, y: view.y - (d.offsetHeight + 12) / 2 * dpr / view.z, z: view.z }, CALM ? 0 : 400); }   // the plan goes up as much, so that no light is covered
     } catch (e) { /* the page is as it was */ }
   }
@@ -172,7 +173,7 @@
     if (view.z < near()) {   // the houses are smaller than a finger: first it comes near, to where the finger is
       const wx = view.x + (x * dpr - cv.width / 2) / view.z, wy = view.y - (y * dpr - cv.height / 2) / view.z, z = 3.1 * dpr; if (!doors.hidden) { begin(); } hint(tr('Ahora toca ' + casa())); fly({ x: wx, y: wy, z }, 620); return;
     }
-    const f = Find && Find.on, i = f ? P.nearest((x * dpr - P.v.ox) / view.z, (P.v.oy - y * dpr) / view.z, 18 * dpr / view.z) : P.pick(x * dpr, y * dpr); if (i >= 0) { touch(i); if (f) { Find.night(); } }
+    const f = Find && Find.on, i = f ? P.nearest((x * dpr - P.v.ox) / view.z, (P.v.oy - y * dpr) / view.z, 18 * dpr / view.z) : P.pick(x * dpr, y * dpr); if (i >= 0) { touch(i); if (f) { Find.night(); only(); } }
   }
   cv.addEventListener('keydown', e => { if (!P) { return; } const s = 60 * dpr / view.z, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key]; if (k) { view.x += k[0]; view.y += k[1]; bound(); move(); } else if (e.key === '+' || e.key === '-') { zoomAt(innerWidth / 2, innerHeight / 2, e.key === '+' ? 1.4 : .714); move(); } else if (e.key === 'Enter' || e.key === ' ') { tap(innerWidth / 2, innerHeight / 2); } else { return; } e.preventDefault(); });
   addEventListener('resize', () => { if (!P || !view) { return; } whole = null; const w = cv.width; size(); if (w !== cv.width && !touched && !given) { view = P.fit(cv.width, cv.height, pad()); } shot = null; soon(); });
@@ -249,7 +250,7 @@
     sheet(tr('¿Qué casa es?'), pic, which, go, rest_); draw();
   };
 
-  Find = window.FindHouse ? FindHouse({ T, tr, el, svg, wait, NIP, CALM, cv, photo, ways, more, links, hint, sheet, fly, touch, open, soon, get P() { return P; }, get view() { return view; }, get dpr() { return dpr; }, get place() { return place; }, get touched() { return touched; }, get lit() { return lit; }, casa,
+  Find = window.FindHouse ? FindHouse({ T, tr, el, svg, wait, NIP, CALM, cv, photo, ways, more, links, hint, only, sheet, fly, touch, open, soon, get P() { return P; }, get view() { return view; }, get dpr() { return dpr; }, get place() { return place; }, get touched() { return touched; }, get lit() { return lit; }, casa,
     light: (i, k) => { anim = anim.filter(a => a.i !== i); if (k >= 0) { anim.push({ i, k }); } if (P.v && !moving) { P.light(cv, i, k >= 0 ? k : lit[i]); } else { soon(); } }, words: () => { given = null; tag.classList.remove('on'); } }) : null;
   const h = hash(), v = h.lugar && /^\d{4,8}$/.test(h.lugar) ? T[0] + '-' + h.lugar : '', sent = { house: h.casa ? +h.casa : -1, d: h.d ? +h.d : 0 }; tell('open'); again();
   if (v) { sign(T[1]); fetch(NIP.base + 'villages.json').then(r => r.json()).then(j => (j[T[0]] || []).find(a => a[0] === h.lugar)).catch(() => null).then(a => open(a ? v : T[0], a ? a[1] : T[1], a ? sent : {})); } else { open(T[0], T[1], sent); }
