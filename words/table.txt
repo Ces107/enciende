@@ -7,11 +7,6 @@ Toca a túa casa
 Toca casa teva
 Toca ta casa
 
-Toca tu casa y enciéndela
-Toca e ilumina a túa casa
-Toca i il·lumina casa teva
-Toca i il·lumina ta casa
-
 Ahora toca tu casa
 Agora toca a túa casa
 Ara toca casa teva
@@ -101,6 +96,76 @@ está entero encendido desde el {d}
 ten todas as casas iluminadas desde o {d}
 té totes les cases il·luminades des {del d}
 té totes les cases il·luminades des {del d}
+
+Llévame a una casa a oscuras
+Lévame a unha casa ás escuras
+Porta’m a una casa a les fosques
+Porta’m a una casa a fosques
+
+Queda {n} casa a oscuras.
+Queda {n} casa ás escuras.
+Queda {n} casa a les fosques.
+Queda {n} casa a fosques.
+
+Quedan {n} casas a oscuras.
+Quedan {n} casas ás escuras.
+Queden {n} cases a les fosques.
+Queden {n} cases a fosques.
+
+Aquí ya están todas encendidas. Faltan casas de otras aldeas.
+Aquí xa están todas iluminadas. Faltan casas doutras aldeas.
+Aquí ja estan totes il·luminades. Falten cases d’altres pobles.
+Ací ja estan totes il·luminades. Falten cases d’altres pobles.
+
+Ver las aldeas
+Ver as aldeas
+Veure els pobles
+Veure els pobles
+
+Enviar el pueblo entero
+Enviar todas as casas
+Enviar tot el poble
+Enviar tot el poble
+
+{x} es el primer pueblo de España con todas sus casas encendidas.
+{x} é o primeiro concello de España con todas as casas iluminadas.
+{x} és el primer poble d’Espanya amb totes les cases il·luminades.
+{x} és el primer poble d’Espanya amb totes les cases il·luminades.
+
+El primer pueblo de España con todas sus casas encendidas
+O primeiro concello de España con todas as casas iluminadas
+El primer poble d’Espanya amb totes les cases il·luminades
+El primer poble d’Espanya amb totes les cases il·luminades
+
+Todas sus casas, encendidas
+Todas as casas, iluminadas
+Totes les cases, il·luminades
+Totes les cases, il·luminades
+
+Desde el {d} de {y}
+Desde o {d} de {y}
+Des {del d} de {y}
+Des {del d} de {y}
+
+Míralo de noche:
+Mírao de noite:
+Mira’l de nit:
+Mira’l de nit:
+
+entero encendido
+todo iluminado
+tot il·luminat
+tot il·luminat
+
+Ya hay un pueblo entero encendido: {x}
+Xa hai un concello con todas as casas iluminadas: {x}
+Ja hi ha un poble amb totes les cases il·luminades: {x}
+Ja hi ha un poble amb totes les cases il·luminades: {x}
+
+Ya hay {n} pueblos enteros encendidos: {x}
+Xa hai {n} concellos con todas as casas iluminadas: {x}
+Ja hi ha {n} pobles amb totes les cases il·luminades: {x}
+Ja hi ha {n} pobles amb totes les cases il·luminades: {x}
 
 De {x} solo hemos dibujado el centro. ¿Tu familia es de un pueblo?
 Só debuxamos o centro {de x}. A túa familia é dunha aldea?
