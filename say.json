@@ -1,16 +1,16 @@
 {
  "beats": [
   {
-   "say": "¿Está aquí tu pueblo?"
+   "say": "¿Está tu pueblo en este mapa?"
   },
   {
-   "say": "Ayer nos pedisteis treinta y siete pueblos, y ya tienen luz en este mapa."
+   "say": "Ayer nos pedisteis encender estos treinta y siete pueblos."
   },
   {
-   "say": "Anllares del Sil, en León, tiene setenta casas. Una ya está encendida."
+   "say": "En el dibujo de Anllares del Sil, en León, hay setenta casas. Una ya está encendida."
   },
   {
-   "say": "¿Cuál falta? Escríbelo en los comentarios."
+   "say": "¿Falta el tuyo? Escríbelo en los comentarios."
   }
  ]
 }

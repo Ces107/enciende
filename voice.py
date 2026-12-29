@@ -12,7 +12,7 @@ for s in SAY:
     x,sr=K.create(K.tokenizer.phonemize(s,"es"),voice="em_alex",speed=.98,lang="es",is_phonemes=True); x=sg.resample_poly(np.asarray(x,np.float32),R//sr,1); e=np.convolve(np.abs(x),np.ones(480)/480,"same"); i=np.where(e>.006)[0]; x=x[max(0,i[0]-960):i[-1]+2400].copy(); x[:240]*=np.linspace(0,1,240); x[-960:]*=np.linspace(1,0,960); X.append(x)
     print(s,"| heard:"," ".join(q.text.strip() for q in W.transcribe(sg.resample_poly(x,1,3).astype(np.float32),language="es",beam_size=5)[0]),flush=True)
 d=[len(x)/R for x in X]; N0=len(json.load(open("data.json",encoding="utf8"))["places"])
-RUN=min(9.5,max(6.5,.19*N0)); r0=.5; a=[.15]; a.append(a[0]+d[0]+.55); r1=max(r0+RUN,a[1]+d[1]+.35); a.append(r1+.75); z1=max(a[2]+d[2]+.5,r1+3.9); a.append(z1+.35); end=max(a[3]+d[3]+2.6,z1+.6+4.2)
+RUN=min(10.5,max(6.5,.19*N0)); r0=.5; a=[.15]; a.append(a[0]+d[0]+.55); r1=max(r0+RUN,a[1]+d[1]+.35); a.append(r1+.75); z1=max(a[2]+d[2]+.5,r1+3.9); a.append(z1+.35); end=max(a[3]+d[3]+2.6,z1+.6+4.2)
 T=dict(say=[[round(p,3),round(p+q,3)] for p,q in zip(a,d)],run=[r0,round(r1,3)],near=[round(r1,3),round(z1,3)],end=round(end,3)); json.dump(T,open("work/times.json","w")); print(T)
 n=int(end*R); v=np.zeros(n); y=np.zeros(n); r=np.random.default_rng(5)
 for x,p in zip(X,a): i=int(p*R); v[i:i+len(x)]+=x[:n-i]
