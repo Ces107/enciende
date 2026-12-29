@@ -40,12 +40,13 @@
     for (const i of L) { dim.add(i); lit[i] = 0; } mine = mine.filter(i => !dim.has(i)); anim = anim.filter(a => !dim.has(a.i)); shot = whole = null; const sent = given && dim.has(given.i), own = dim.has(last); if (sent) { given = null; tag.classList.remove('on'); }
     if (own) { last = mine.length ? mine[mine.length - 1] : -1; send.hidden = last < 0; if ($('pic')) { history.back(); } dimly(); } else if (sent && view) { still = false; fly(P.fit(cv.width, cv.height, pad()), CALM ? 0 : 900); start(); dimly(); } if (view) { paint(); }
   }
-  let queue = keep.get('cola', {}), timer = 0, busy = false; const left = () => Object.values(queue).reduce((a, l) => a + l.length, 0);
+  let queue = keep.get('cola', {}), timer = 0, busy = false, fails = 0; const left = () => Object.values(queue).reduce((a, l) => a + l.length, 0);
+  // without an answer (no network, a server that starts again): 8 s, then 16, 32, 64, and each phone at its own moment
   function put(p, i) { (queue[p] = queue[p] || []).push(i); keep.set('cola', queue); clearTimeout(timer); timer = setTimeout(flush, touched ? 1000 : 60); }   // the first one at once: its answer says what has been done
   async function flush() {
     if (busy || !left()) { return; } busy = true; const p = Object.keys(queue).find(k => queue[k].length), houses = queue[p].slice(0, 60); let again = 0;
-    try { const r = await ask('/v1/lights', { place: p, houses, via: 'web' }); queue[p] = queue[p].slice(houses.length); if (r.mun) { const j = keep.get('just', {}), now = Date.now(); for (const k in j) { if (now - j[k][2] > 6e5) { delete j[k]; } } j[T[0]] = [...r.mun, now]; keep.set('just', j); } if (p === place) { told(r); } done(p, houses.length - (r.closed || []).length); stays(p, r.closed); }   // 'just': the map of the country is up to 30 s older, it reads this
-    catch (e) { if (e.no) { queue[p] = queue[p].slice(houses.length); } else { again = Math.max(8, e.later) * 1000; } }
+    try { const r = await ask('/v1/lights', { place: p, houses, via: 'web' }); fails = 0; queue[p] = queue[p].slice(houses.length); if (r.mun) { const j = keep.get('just', {}), now = Date.now(); for (const k in j) { if (now - j[k][2] > 6e5) { delete j[k]; } } j[T[0]] = [...r.mun, now]; keep.set('just', j); } if (p === place) { told(r); } done(p, houses.length - (r.closed || []).length); stays(p, r.closed); }   // 'just': the map of the country is up to 30 s older, it reads this
+    catch (e) { if (e.no) { queue[p] = queue[p].slice(houses.length); } else { again = Math.max(Math.min(64, 8 * 2 ** fails++), e.later || 0) * (1000 + Math.random() * 400); } }
     for (const k in queue) { if (!queue[k].length) { delete queue[k]; } } keep.set('cola', queue); busy = false; clearTimeout(timer); if (left()) { timer = setTimeout(flush, again || 50); }
   }
   addEventListener('online', flush); D.addEventListener('visibilitychange', () => {   // on leaving: a copy goes out, and all of it stays in the queue. sendBeacon says yes also when nobody is there; only the server's answer takes a house out, and the server counts it once
