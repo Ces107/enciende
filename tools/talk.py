@@ -30,7 +30,7 @@ with sync_playwright() as p:
     g = page('cudillero', '#primera', n=3); g.wait_for_timeout(1200); ok('primera, with lights', 'Toca una casa y enciéndela' in low(g), low(g)); g.evaluate('page.touch(143)'); g.wait_for_timeout(900); print('     ' + '\n     '.join(g.evaluate('[1, 4, 2, 3, 5, 0].map(d => page.message(d))'))); fine(g, 'primera 3')
     g = page('cambil'); g.wait_for_timeout(900); ok('own village', 'Toca tu casa' in low(g), low(g)); g.evaluate('page.touch(page.P.near(20, 1)[0])'); g.wait_for_timeout(800); g.click('#send'); g.wait_for_timeout(1500); pic(g, 'sheet'); fine(g, 'cambil')
     # no server: silence
-    g = page('cudillero', '', api='http://127.0.0.1:9'); g.wait_for_timeout(1200); g.evaluate('page.touch(143)'); g.wait_for_timeout(1500); ok('no server, nothing is said', low(g).startswith('Enviar esta casa'), low(g)); fine(g, 'no server')
+    g = page('cudillero', '', api='http://127.0.0.1:9'); g.wait_for_timeout(1200); g.evaluate('page.touch(143)'); g.wait_for_timeout(1500); ok('no server, nothing is said', low(g).startswith('Enviar a mi familia'), low(g)); fine(g, 'no server')
     # streets
     for slug, q in (('cambil', 'calle real'), ('cambil', 'nueva 12'), ('cambil', 'calle real 999'), ('cudillero', 'camino atalaya'), ('cudillero', 'suarez inclan 7'), ('fanlo', 'xyzabc 3')):
         g = page(slug); g.wait_for_timeout(2500); g.click('text=Buscar por la calle'); g.fill('#sheet input', q); g.press('#sheet input', 'Enter'); g.wait_for_timeout(6500); s = g.query_selector('#sheet'); ok(f'{slug}, {q}', True, 'SHEET ' + s.inner_text() if s else low(g)); pic(g, slug + '-' + q.replace(' ', '-'))

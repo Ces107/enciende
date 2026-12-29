@@ -124,7 +124,7 @@ Veure els pobles
 
 Enviar el pueblo entero
 Enviar todas as casas
-Enviar tot el poble
+Envia tot el poble
 Enviar tot el poble
 
 {x} es el primer pueblo de España con todas sus casas encendidas.
@@ -159,12 +159,12 @@ tot il·luminat
 
 Encender pasando el dedo
 Acender pasando o dedo
-Encendre passant el dit
+Encén passant el dit
 Encendre passant el dit
 
 Mover el plano con el dedo
 Mover o plano co dedo
-Moure el plànol amb el dit
+Mou el plànol amb el dit
 Moure el plànol amb el dit
 
 Pasa el dedo por encima de las casas. Con dos dedos mueves el plano.
@@ -199,7 +199,7 @@ Ja portes {n} cases il·luminades. Ho ensenyes a algú {de x}?
 
 Enviar el pueblo
 Enviar as casas
-Enviar el poble
+Envia el poble
 Enviar el poble
 
 {x} ya tiene {n} casas encendidas. Ayúdanos a encender las demás:
@@ -209,8 +209,8 @@ Enviar el poble
 
 El {d} de {y}
 O {d} de {y}
-El {d} de {y}
-El {d} de {y}
+{el d} de {y}
+{el d} de {y}
 
 {x} de noche
 {x} de noite
@@ -277,6 +277,11 @@ Outro concello
 Un altre municipi
 Un altre municipi
 
+Aquí hace 70 años
+Aquí, hai 70 anos
+Aquí, fa 70 anys
+Aquí, fa 70 anys
+
 Las aldeas de {x}
 As aldeas {de x}
 Els pobles del municipi {de x}
@@ -307,6 +312,26 @@ Enviar esta casa
 Envia aquesta casa
 Enviar esta casa
 
+Enviar a mi familia
+Enviar á miña familia
+Envia a la meva família
+Enviar a la meua família
+
+Enviada
+Enviada
+Enviada
+Enviada
+
+Enviado
+Enviadas
+Enviat
+Enviat
+
+Enviar a otra persona
+Enviar a outra persoa
+Envia a una altra persona
+Enviar a una altra persona
+
 Libro
 Libro en castelán
 Llibre en castellà
@@ -317,10 +342,25 @@ Llibre en castellà
 40 mapes reals i 240 reptes
 40 mapes reals i 240 reptes
 
-con el mapa antiguo de {x}
-co mapa antigo {de x}
-amb el mapa antic {de x}
-amb el mapa antic {de x}
+El mapa antiguo de {x}, antes del embalse
+O mapa antigo {de x}, antes do encoro
+El mapa antic {de x}, abans de l’embassament
+El mapa antic {de x}, abans de l’embassament
+
+¿Dónde se dejaba la llave de esta casa?
+Onde se deixaba a chave desta casa?
+On es deixava la clau d’aquesta casa?
+On es deixava la clau d’esta casa?
+
+100 preguntas para los abuelos
+100 preguntas para os avós
+100 preguntes per als avis
+100 preguntes per als iaios
+
+{x}, a {n} km: un embalse dejó el pueblo vacío
+{x}, a {n} km: un encoro deixou a aldea baleira
+{x}, a {n} km: un embassament va deixar el poble buit
+{x}, a {n} km: un embassament va deixar el poble buit
 
 ¿Qué casa es?
 Que casa é?
