@@ -6,6 +6,11 @@
   const D = document, me = D.currentScript.src, ROOT = me.replace(/[^/]*$/, ''), HERE = /^(localhost|127\.|\[)/.test(location.hostname), Q = new URLSearchParams(location.search), CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const box = D.querySelector('[data-mapa]'), one = Number(box.dataset.prov) || 0, cv = box.querySelector('canvas'), g = cv.getContext('2d'), h1 = box.querySelector('h1'), input = box.querySelector('.busca input'), hits = box.querySelector('.busca ul'), map = cv.parentNode;
   const $ = s => D.querySelector(s), $$ = s => [...D.querySelectorAll(s)], el = (t, o, ...k) => { const e = Object.assign(D.createElement(t), o); e.append(...k.filter(x => x != null)); return e; }, num = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // the sentences: window.t comes with words/<language>.js, on the pages in Galician, Catalan and Valencian; in Spanish the key is the sentence. { x, 'de x' } of a province come from X()
+  const L10 = window.LANG || 'es', W10 = L10 !== 'es' && window.t, say = (k, v) => W10 ? W10(k, v) : k.replace(/\{([^}]+)\}/g, (a, q) => v && q in v ? v[q] : a), X = P => ({ x: W10 ? W10(P.name) : P.name, 'de x': P.of });
+  const SPOKEN = { gl: [15, 27, 32, 36], ca: [7, 8, 17, 25, 43], va: [3, 12, 46] }, HOME = L10 === 'es' ? ROOT : ROOT + L10 + '/';   // provinces with their page in that language too
+  // inside the page of a newspaper (?marco=1): every link opens outside, and says that it comes from there
+  const FRAME = Q.get('marco') === '1', out = h => FRAME ? h.replace(/(#.*)?$/, (a, k) => (h.includes('?') ? '&' : '?') + 'de=press' + (k || '')) : h, leave = h => { if (FRAME) { window.open(h, '_blank', 'noopener'); } else { location.href = h; } }, outside = a => { if (FRAME) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
   const NIGHT = { ground: '#060708', dark: '#677380', line: '#262d34', lamp: '#ffc67d', core: '#fff2d9', say: '#b4bcc5' }, PAPER = { ground: '#fff', dark: '#000', line: '#999', lamp: '#000', core: '#000', say: '#000', paper: true };
   const FONT = 'Overpass,"Arial Narrow",Arial,sans-serif';
 
@@ -65,7 +70,7 @@
   // ---------- the white plates with a name, over the map
   const plates = new Set();
   function plate(t, text, cls, href, below) {
-    const e = el(href ? 'a' : 'span', { className: 'plate ' + cls }, ...[].concat(text)); if (href) { e.href = href; } else { e.setAttribute('aria-hidden', 'true'); } map.append(e); const w = e.offsetWidth, h = e.offsetHeight;
+    const e = el(href ? 'a' : 'span', { className: 'plate ' + cls }, ...[].concat(text)); if (href) { e.href = href; outside(e); } else { e.setAttribute('aria-hidden', 'true'); } map.append(e); const w = e.offsetWidth, h = e.offsetHeight;
     const p = { e, t, place() { const x = t.x * C.k + C.x, y = t.y * C.k + C.y, up = below ? 14 : -h - 13; e.style.transform = `translate(${clamp(x - w / 2, 4, W - w - 4).toFixed(1)}px,${(y + up < 2 && !below ? y + 14 : y + up).toFixed(1)}px)`; }, off() { plates.delete(p); e.remove(); } }; plates.add(p); p.place(); return p;
   }
 
@@ -78,7 +83,7 @@
     } return names;
   }
   if (one) { for (const a of $$('.off [data-i]')) { const t = byId.get(a.dataset.i); if (t) { t.name = a.textContent; t.href = a.href; t.li = a.parentNode; } } }
-  const hrefOf = t => t.href || ROOT + t.slug + '/', provHref = P => P.t.length > 1 ? ROOT + 'provincia/' + P.slug + '/' : ROOT + P.slug + '/';
+  const hrefOf = t => out(t.href || ROOT + t.slug + '/'), provHref = P => out(P.t.length > 1 ? ((SPOKEN[L10] || []).includes(P.p) ? HOME : ROOT) + 'provincia/' + P.slug + '/' : ROOT + P.slug + '/');
 
   // ---------- the lights
   let api = 'https://gamekit-api.onrender.com', known = false, first = true, live = 0; if (HERE) { try { if (Q.get('api')) { sessionStorage.setItem('enciende:api', Q.get('api')); } api = sessionStorage.getItem('enciende:api') || api; } catch (e) { /* private window */ } }
@@ -89,7 +94,7 @@
   }
   // the village where this person has just lit a house: town.js leaves { "33021": [lit, of, Date.now()] } with the numbers of the server's answer, because the list of the whole country is up to 30 s older
   function just() { try { const o = JSON.parse(localStorage.getItem('enciende:just') || '{}'), r = {}; for (const id in o) { if (Date.now() - o[id][2] < 600000) { r[id] = o[id]; } } return r; } catch (e) { return {}; } }
-  const called = new Set(); function sayName(t) { const say = () => { if (!t.name || D.hidden || plates.size > 1) { return; } const p = plate(t, [el('small', { textContent: 'Se ha encendido ' }), t.name], 'go new', hrefOf(t)); p.ring = true; paint(); setTimeout(() => { p.off(); paint(); }, 5000); }; if (t.name) { say(); } else { getNames().then(say, () => null); } }
+  const called = new Set(); function sayName(t) { const show = () => { if (!t.name || D.hidden || plates.size > 1) { return; } const p = plate(t, [el('small', { textContent: say('Se ha encendido') + ' ' }), t.name], 'go new', hrefOf(t)); p.ring = true; paint(); setTimeout(() => { p.off(); paint(); }, 5000); }; if (t.name) { show(); } else { getNames().then(show, () => null); } }
   function take(j) {
     const now = performance.now(), born = [], own = just(); for (const id in own) { if (byId.has(id) && !((j.lit[id] || [0])[0] >= own[id][0])) { j.lit[id] = own[id]; } }
     for (const id in j.lit) { const t = byId.get(id), n = Number(j.lit[id][0]) || 0; if (!t || n < 1) { continue; } if (!t.n) { born.push(t); } else { t.n = n; } t.want = n; }
@@ -104,18 +109,18 @@
   const left = L => L.filter(t => !t.n).length, spain = () => T.length;
   function head() {
     h1.classList.remove('wait'); if (!known) { return; } const L = T, n = left(L), P = one && provs.get(one), b = el('b', { textContent: num(n) });
-    if (one) { h1.replaceChildren(...(n ? [n === 1 ? 'Queda ' : 'Quedan ', b, ` ${n === 1 ? 'pueblo' : 'pueblos'} ${P.of} a oscuras`] : [el('span', { className: 'solo', textContent: `Todos los pueblos ${P.of} ya tienen una casa encendida` })])); }
-    else { h1.replaceChildren(...(n ? [n === 1 ? 'Queda ' : 'Quedan ', b, ` ${n === 1 ? 'pueblo' : 'pueblos'} a oscuras`] : [el('span', { className: 'solo', textContent: `Los ${num(spain())} pueblos de España ya tienen una casa encendida` })])); }
+    const [u, w] = say(one ? n === 1 ? 'Queda {n} pueblo {de x} a oscuras' : 'Quedan {n} pueblos {de x} a oscuras' : n === 1 ? 'Queda {n} pueblo a oscuras' : 'Quedan {n} pueblos a oscuras', { n: '|', ...(one ? X(P) : {}) }).split('|');
+    h1.replaceChildren(...(n ? [u, b, w] : [el('span', { className: 'solo', textContent: one ? say('Todos los pueblos {de x} ya tienen una casa encendida', X(P)) : say('Los {n} pueblos de España ya tienen una casa encendida', { n: num(spain()) }) })]));
   }
-  const darkIn = (P, n) => P.t.length === 1 ? n ? 'a oscuras' : 'con luz' : n ? `${num(n)} a oscuras` : 'todos con luz';
+  const darkIn = (P, n) => P.t.length === 1 ? n ? say('a oscuras') : say('con luz') : n ? say('{n} a oscuras', { n: num(n) }) : say('todos con luz');
   function count() {
     if (!known) { return; } head(); for (const b of $$('.uno')) { b.hidden = !left(T); }
     if (one) { sortList(); } else { for (const a of $$('.provs a')) { const P = provs.get(Number(a.dataset.p)), n = left(P.t); a.lastChild.textContent = darkIn(P, n); } }
   }
   function sortList() {   // the page of a province: what has a light goes to its own list
     const on = $('.on'), off = $('.off'), L = $$('.lugares li'), order = T.filter(t => t.li).sort((a, b) => a.li.o - b.li.o); if (order[0] && order[0].li.o === undefined) { L.forEach((x, i) => { x.o = i; }); order.sort((a, b) => a.li.o - b.li.o); }
-    const lit = order.filter(t => t.n), dark = order.filter(t => !t.n); for (const t of lit) { let s = t.li.querySelector('small'); if (!s) { t.li.firstChild.append(' ', s = el('small')); } s.textContent = t.n === 1 ? '1 casa' : `${num(t.n)} casas`; }
-    on.querySelector('ul').replaceChildren(...lit.map(t => t.li)); off.querySelector('ul').replaceChildren(...dark.map(t => t.li)); on.hidden = !lit.length; off.hidden = !dark.length; off.querySelector('h2').textContent = dark.length === 1 ? 'Sigue a oscuras' : 'Siguen a oscuras';
+    const lit = order.filter(t => t.n), dark = order.filter(t => !t.n); for (const t of lit) { let s = t.li.querySelector('small'); if (!s) { t.li.firstChild.append(' ', s = el('small')); } s.textContent = t.n === 1 ? say('1 casa') : say('{n} casas', { n: num(t.n) }); }
+    on.querySelector('ul').replaceChildren(...lit.map(t => t.li)); off.querySelector('ul').replaceChildren(...dark.map(t => t.li)); on.hidden = !lit.length; off.hidden = !dark.length; off.querySelector('h2').textContent = say(dark.length === 1 ? 'Sigue a oscuras' : 'Siguen a oscuras');
   }
 
   // ---------- touching the map
@@ -127,14 +132,14 @@
     let best = 24 / C.k, w = null; for (const t of T) { const d = Math.hypot(t.x - x, t.y - y); if (d < best) { best = d; w = provs.get(t.p); } } return w;
   }
   function townAt(x, y, px) { let best = px / C.k, w = null; for (const t of T) { const d = Math.hypot(t.x - x, t.y - y); if (d < best) { best = d; w = t; } } return w; }
-  const about = P => [P.name, ...(known ? [el('small', { textContent: '  ' + darkIn(P, left(P.t)) })] : [])];
+  const about = P => [X(P).x, ...(known ? [el('small', { textContent: '  ' + darkIn(P, left(P.t)) })] : [])];
   function look(e, fine) {
-    const [x, y] = at(e); if (one) { const t = townAt(x, y, 26); if (t === spot) { return t; } clear(); if (t) { spot = t; tag = plate(t, fine ? t.name : [t.name, el('small', { textContent: '  Entrar' })], fine ? 'say' : 'go', fine ? '' : hrefOf(t)); } paint(); return t; }
+    const [x, y] = at(e); if (one) { const t = townAt(x, y, 26); if (t === spot) { return t; } clear(); if (t) { spot = t; tag = plate(t, fine ? t.name : [t.name, el('small', { textContent: '  ' + say('Entrar') })], fine ? 'say' : 'go', fine ? '' : hrefOf(t)); } paint(); return t; }
     const P = provAt(x, y); if (P === hot) { return P; } clear(); if (P) { hot = P; tag = plate({ x: (P.box[0] + P.box[2]) / 2, y: P.box[1] }, about(P), 'prov'); } paint(); return P;
   }
   cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !flight) { const w = look(e, true); cv.style.cursor = w ? 'pointer' : 'default'; } }); cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !flight) { clear(); paint(); } });
   let kind = 'mouse'; cv.addEventListener('pointerdown', e => { kind = e.pointerType; });
-  cv.addEventListener('click', e => { if (flight) { return; } const fine = kind === 'mouse', w = look(e, fine); if (!w) { return; } if (one) { if (fine) { location.href = hrefOf(w); } return; } fly(w.box, () => { location.href = provHref(w); }); });
+  cv.addEventListener('click', e => { if (flight) { return; } const fine = kind === 'mouse', w = look(e, fine); if (!w) { return; } if (one) { if (fine) { leave(hrefOf(w)); } return; } if (FRAME) { leave(provHref(w)); return; } fly(w.box, () => { leave(provHref(w)); }); });
   function fly(b, done) { if (CALM) { done(); return; } const m = Math.max(b[2] - b[0], b[3] - b[1], 260) * .08; flight = { a: C, b: fit([b[0] - m, b[1] - m, b[2] + m, b[3] + m], W, H, wide() ? [40, 48, 40, W * .36] : [20, 16, 20, 16]), t: performance.now(), ms: 520, done }; baseKey = ''; paint(); }
   addEventListener('pageshow', e => { if (e.persisted) { clear(); flight = null; C = home; baseKey = ''; paint(); ask(); } });
   for (const b of $$('.uno')) {
@@ -146,34 +151,35 @@
 
   // ---------- write your village
   const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  let rows = [], cur = -1, turn = 0; const NO = 'No encontramos ese nombre. Prueba con el del ayuntamiento.', ERR = 'No se ha podido cargar la lista de pueblos. Comprueba la conexión y vuelve a escribir.';
-  const link = (t, M) => t.of ? `${ROOT}${M.get(t.of).slug}/#lugar=${t.id.slice(6)}` : `${ROOT}${t.slug}/`, open = y => { hits.hidden = !y; input.setAttribute('aria-expanded', String(!!y)); };
+  let rows = [], cur = -1, turn = 0; const NO = say('No encontramos ese nombre. Prueba con el del ayuntamiento.'), ERR = say('No se ha podido cargar la lista de pueblos. Comprueba la conexión y vuelve a escribir.');
+  const link = (t, M) => out(t.of ? `${ROOT}${M.get(t.of).slug}/#lugar=${t.id.slice(6)}` : `${ROOT}${t.slug}/`), open = y => { hits.hidden = !y; input.setAttribute('aria-expanded', String(!!y)); };
   const both = (a, b) => a === b ? a : `${a}, ${b}`;
   async function find() {
     const q = input.value.trim(), n = ++turn; if (!q) { rows = []; open(false); return; } let M, L; try { M = await getNames(); L = await TownData.find(q); } catch (e) { if (n === turn) { rows = []; hits.replaceChildren(el('li', {}, el('p', { textContent: ERR }))); open(true); } return; } if (n !== turn) { return; }
     if (one) { const p = String(one).padStart(2, '0'); L = [...L.filter(t => t.id.startsWith(p)), ...L.filter(t => !t.id.startsWith(p))]; } L = L.slice(0, wide() ? 7 : 6); cur = -1;
     const up = s => s.charAt(0).toUpperCase() + s.slice(1), k = flat(q.split(/[,(]/)[0]), by = t => !t.of && !flat(t.name).includes(k) && (t.alt || []).find(a => flat(a).includes(k));   // found by its main town or by another name: that name is the one shown
-    rows = L.map((t, i) => { const m = byId.get(t.id), other = by(t), a = el('a', { href: link(t, M), id: 'h' + i }, el('span', {}, el('b', { textContent: up(other || t.name) }), el('small', { textContent: t.of ? both(t.ofName, t.prov) : other ? both(up(t.name), t.prov) : t.prov })), known && t.of && byId.has(t.of) ? el('i', { textContent: byId.get(t.of).n ? 'municipio con luz' : 'a oscuras' }) : known && m ? el('i', { className: m.n ? 'on' : '', textContent: m.n ? m.n === 1 ? '1 casa encendida' : `${num(m.n)} casas encendidas` : 'a oscuras' }) : null); a.setAttribute('role', 'option'); return a; });
-    hits.replaceChildren(...(rows.length ? rows.map(a => el('li', {}, a)) : [el('li', {}, el('p', { textContent: NO }))])); open(true); if (goWhen && rows[0] && (L[0].keys || []).some(x => x === k || x === k.replace(/^(el|la|los|las|a|o|as|os|l) /, ''))) { location.href = rows[0].href; }   // Enter before the answers came: only the very same name opens by itself
+    rows = L.map((t, i) => { const m = byId.get(t.id), other = by(t), a = el('a', { href: link(t, M), id: 'h' + i }, el('span', {}, el('b', { textContent: up(other || t.name) }), el('small', { textContent: t.of ? both(t.ofName, t.prov) : other ? both(up(t.name), t.prov) : t.prov })), known && t.of && byId.has(t.of) ? el('i', { textContent: byId.get(t.of).n ? say('municipio con luz') : say('a oscuras') }) : known && m ? el('i', { className: m.n ? 'on' : '', textContent: m.n ? m.n === 1 ? say('1 casa encendida') : say('{n} casas encendidas', { n: num(m.n) }) : say('a oscuras') }) : null); a.setAttribute('role', 'option'); return outside(a); });
+    hits.replaceChildren(...(rows.length ? rows.map(a => el('li', {}, a)) : [el('li', {}, el('p', { textContent: NO }))])); open(true); if (goWhen && rows[0] && (L[0].keys || []).some(x => x === k || x === k.replace(/^(el|la|los|las|a|o|as|os|l) /, ''))) { leave(rows[0].href); }   // Enter before the answers came: only the very same name opens by itself
   }
   let goWhen = false; const mark = i => { cur = rows.length ? (i + rows.length) % rows.length : -1; rows.forEach((a, k) => a.setAttribute('aria-selected', String(k === cur))); input.setAttribute('aria-activedescendant', cur < 0 ? '' : 'h' + cur); };
   input.oninput = () => { goWhen = false; find(); }; input.onfocus = () => { D.body.classList.toggle('typing', !wide()); if (!wide()) { scrollTo(0, 0); size(); } getNames().then(() => TownData.villages()).catch(() => null); if (input.value) { find(); } };
   input.onblur = () => setTimeout(() => { if (D.activeElement && hits.contains(D.activeElement)) { return; } open(false); if (D.body.classList.contains('typing')) { D.body.classList.remove('typing'); size(); } }, 180);
-  input.onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mark(cur < 0 && e.key === 'ArrowUp' ? -1 : cur + (e.key === 'ArrowDown' ? 1 : -1)); } else if (e.key === 'Escape') { input.value = ''; open(false); } else if (e.key === 'Enter') { const a = rows[Math.max(0, cur)]; if (a && !hits.hidden) { location.href = a.href; } else if (input.value.trim()) { goWhen = true; find(); } } };
+  input.onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mark(cur < 0 && e.key === 'ArrowUp' ? -1 : cur + (e.key === 'ArrowDown' ? 1 : -1)); } else if (e.key === 'Escape') { input.value = ''; open(false); } else if (e.key === 'Enter') { const a = rows[Math.max(0, cur)]; if (a && !hits.hidden) { leave(a.href); } else if (input.value.trim()) { goWhen = true; find(); } } };
   hits.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { e.preventDefault(); } });
 
   // ---------- for a newspaper: the list as text, the map as a picture, and the page on paper
-  const when = () => { const d = new Date(), M = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '); return `${d.getDate()} de ${M[d.getMonth()]} de ${d.getFullYear()}, ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  const site = () => (ROOT + (one ? `provincia/${provs.get(one).slug}/` : '')).replace(/^https?:\/\//, '').replace(/^(localhost|127[.\d]+)(:\d+)?/, 'cesio.es'), title = () => h1.textContent && [...h1.childNodes].map(x => x.textContent).join(' ').replace(/\s+/g, ' ');
+  const when = () => { const d = new Date(), M = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '); const h = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return W10 ? W10('{d} de {y}, {h}', { d: [d.getDate(), d.getMonth() + 1], y: d.getFullYear(), h }) : `${d.getDate()} de ${M[d.getMonth()]} de ${d.getFullYear()}, ${h}`; };
+  const site = () => (HOME + (one ? `provincia/${provs.get(one).slug}/` : '')).replace(/^https?:\/\//, '').replace(/^(localhost|127[.\d]+)(:\d+)?/, 'cesio.es'), title = () => h1.textContent && [...h1.childNodes].map(x => x.textContent).join(' ').replace(/\s+/g, ' ');
   const done = (b, t) => { const was = b.dataset.t || (b.dataset.t = b.textContent); b.textContent = t; setTimeout(() => { b.textContent = was; }, 2600); };
-  for (const b of $$('.copia')) { b.onclick = async () => { const L = $$('.off li a').map(a => a.firstChild.textContent), text = `${title()} (${when()})\n\n${L.join('\n')}\n\n${known ? 'La lista actualizada está en' : 'Página'}: https://${site()}`; try { await navigator.clipboard.writeText(text); done(b, 'Lista copiada'); } catch (e) { const a = el('textarea', { value: text }); D.body.append(a); a.select(); const ok = D.execCommand('copy'); a.remove(); done(b, ok ? 'Lista copiada' : 'No se ha podido copiar'); } }; }
+  for (const b of $$('.copia')) { b.onclick = async () => { const L = $$('.off li a').map(a => a.firstChild.textContent), text = `${title()} (${when()})\n\n${L.join('\n')}\n\n${say(known ? 'La lista actualizada está en' : 'Página')}: https://${site()}`; try { await navigator.clipboard.writeText(text); done(b, say('Lista copiada')); } catch (e) { const a = el('textarea', { value: text }); D.body.append(a); a.select(); const ok = D.execCommand('copy'); a.remove(); done(b, ok ? say('Lista copiada') : say('No se ha podido copiar')); } }; }
+  for (const b of $$('.pega')) { b.onclick = async () => { const text = `<iframe src="https://${site()}?marco=1" title="${say('Pueblos {de x}', X(provs.get(one)))}" width="100%" height="640" style="border:0" loading="lazy"></iframe>`; try { await navigator.clipboard.writeText(text); done(b, say('Copiado. Pégalo en el artículo')); } catch (e) { done(b, say('No se ha podido copiar')); } }; }
   function picture() {   // 2,400 pixels wide, its words inside
     const b = provs.get(one).box, tall = (b[3] - b[1]) / (b[2] - b[0]), w = 1200, h = Math.round(clamp(w * tall, 700, 1500)) + 210, c = el('canvas', { width: w * 2, height: h * 2 }), x = c.getContext('2d'); x.scale(2, 2); const F = fit(b, w, h, [140, 60, 90, 60]), r = R; still(x, F, w, h, NIGHT); lights(x, F, w, h, NIGHT, 1e12);
-    x.textBaseline = 'alphabetic'; x.fillStyle = NIGHT.core; let s = 46; do { x.font = `700 ${s}px ${FONT}`; s -= 2; } while (x.measureText(title()).width > w - 120 && s > 20); x.fillText(title(), 60, 84); x.fillStyle = NIGHT.say; x.font = `400 22px ${FONT}`; x.fillText(when(), 60, h - 36); if (known) { x.fillText('Cada punto es un municipio. Los que brillan ya tienen alguna casa encendida.', 60, 120); } x.textAlign = 'right'; x.fillText(site() + '  ·  Mapa: Instituto Geográfico Nacional', w - 60, h - 36); return c;
+    x.textBaseline = 'alphabetic'; x.fillStyle = NIGHT.core; let s = 46; do { x.font = `700 ${s}px ${FONT}`; s -= 2; } while (x.measureText(title()).width > w - 120 && s > 20); x.fillText(title(), 60, 84); x.fillStyle = NIGHT.say; x.font = `400 22px ${FONT}`; x.fillText(when(), 60, h - 36); if (known) { x.fillText(say('Cada punto es un municipio. Los que brillan ya tienen alguna casa encendida.'), 60, 120); } x.textAlign = 'right'; x.fillText(site() + '  ·  ' + say('Mapa: Instituto Geográfico Nacional'), w - 60, h - 36); return c;
   }
-  for (const b of $$('.foto')) { b.onclick = () => picture().toBlob(f => { const a = el('a', { href: URL.createObjectURL(f), download: `pueblos-a-oscuras-${provs.get(one).slug}.png` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); done(b, 'Mapa descargado'); }, 'image/png'); }
+  for (const b of $$('.foto')) { b.onclick = () => picture().toBlob(f => { const a = el('a', { href: URL.createObjectURL(f), download: `pueblos-a-oscuras-${provs.get(one).slug}.png` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); done(b, say('Mapa descargado')); }, 'image/png'); }
   const note = el('p', { className: 'papel' }); map.after(note);
-  addEventListener('beforeprint', () => { paper = true; baseKey = ''; C = fit(world, W, H, [14, 14, 14, 14]); note.textContent = `${known ? 'Punto negro: a oscuras. Círculo: con luz. ' : ''}${when()}. https://${site()}`; frame(performance.now() + 1e7); }); addEventListener('afterprint', () => { paper = false; C = home; baseKey = ''; paint(); });
+  addEventListener('beforeprint', () => { paper = true; baseKey = ''; C = fit(world, W, H, [14, 14, 14, 14]); note.textContent = `${known ? say('Punto negro: a oscuras. Círculo: con luz.') + ' ' : ''}${when()}. https://${site()}`; frame(performance.now() + 1e7); }); addEventListener('afterprint', () => { paper = false; C = home; baseKey = ''; paint(); });
 
   // who comes: one word, never the address (contract of L1-D1.md). Our own browsers open ?nosotros=1 once and stop counting on all of cesio.es
   const KEY = 'adivina:nosotros'; try { const q = Q.get('nosotros'); if (q !== null) { localStorage.setItem(KEY, q === '0' ? '0' : '1'); } } catch (e) { /* closed store */ }
@@ -182,13 +188,14 @@
     const de = Q.get('de'), r = D.referrer; if (['wa', 'tt', 'ig', 'yt', 'g', 'press', 'link'].includes(de)) { return de; } let h = ''; try { h = new URL(r).hostname; } catch (e) { return 'direct'; } if (h === 'cesio.es') { return 'link'; }
     return /(^|\.)(whatsapp\.com|wa\.me)$/.test(h) || r.startsWith('android-app://com.whatsapp') ? 'wa' : /(^|\.)tiktok\.com$/.test(h) ? 'tt' : /(^|\.)instagram\.com$/.test(h) ? 'ig' : /(^|\.)(youtube\.com|youtu\.be)$/.test(h) ? 'yt' : /(^|\.)google\.[a-z.]+$/.test(h) ? 'g' : 'link';
   })();
-  function tell(ev, how) { if (OURS || !location.pathname.startsWith('/enciende/')) { return; } try { navigator.sendBeacon('https://gamekit-api.onrender.com/v1/city/web', new Blob([JSON.stringify({ ev, city: 'enciende', block: one, src: SRC, how })], { type: 'text/plain' })); } catch (e) { /* not counted */ } }
+  function tell(ev, how) { if (OURS || FRAME || !location.pathname.startsWith('/enciende/')) { return; } try { navigator.sendBeacon('https://gamekit-api.onrender.com/v1/city/web', new Blob([JSON.stringify({ ev, city: 'enciende', block: one, src: SRC, how })], { type: 'text/plain' })); } catch (e) { /* not counted */ } }
   for (const p of $$('.meta')) { p.hidden = Date.now() > Date.UTC(2027, 0, 5, 23); }
+  for (const a of $$('.lang a')) { a.addEventListener('click', () => { try { localStorage.setItem('enciende:l', a.dataset.l); } catch (e) { /* closed store */ } }); }
   size(); new ResizeObserver(() => { if (map.clientWidth !== W || map.clientHeight !== H) { size(); } }).observe(map); if (D.fonts && D.fonts.ready) { D.fonts.ready.then(() => { baseKey = ''; paint(); }); }
   { const d = $('#datos'), b = $('.datos'); if (d && b) { b.onclick = () => { if (d.showModal) { d.showModal(); } else { d.setAttribute('open', ''); } }; d.addEventListener('click', e => { if (e.target === d) { d.close(); } }); } }
   function again() {   // el día de la última visita se queda en este aparato, el mismo para la portada, las provincias y los pueblos; se cuenta solo cuánto hace, una vez
     try { const day = Math.floor(Date.now() / 864e5), was = +localStorage.getItem('enciende:dia') || 0, n = day - was; if (n) { localStorage.setItem('enciende:dia', day); } const how = !was ? 'd0' : n < 1 ? '' : n < 2 ? 'd1' : n < 7 ? 'd2' : n < 30 ? 'd7' : 'd30'; if (how && +localStorage.getItem('enciende:dia') === day) { tell('again', how); } } catch (e) { /* cerrado */ }
   }
-  ask(); setTimeout(() => { if (!known) { head(); } }, 2500); setTimeout(() => { const p = box.querySelector('.que'); if (!known && p) { p.dataset.was = p.textContent; p.textContent = 'Un pueblo se enciende cuando alguien toca allí su casa. Ahora no podemos saber cuáles tienen luz.'; } }, 9000); D.addEventListener('visibilitychange', () => { if (!D.hidden) { ask(); } }); tell('open'); again(); addEventListener('load', () => setTimeout(() => getNames().catch(() => null), 1200));
+  ask(); setTimeout(() => { if (!known) { head(); } }, 2500); setTimeout(() => { const p = box.querySelector('.que'); if (!known && p) { p.dataset.was = p.textContent; p.textContent = say('Un pueblo se enciende cuando alguien toca allí su casa. Ahora no podemos saber cuáles tienen luz.'); } }, 9000); D.addEventListener('visibilitychange', () => { if (!D.hidden) { ask(); } }); tell('open'); if (!FRAME) { again(); } addEventListener('load', () => setTimeout(() => getNames().catch(() => null), 1200));
   window.Spain = { towns: T, provs, get known() { return known; }, get cam() { return C; }, get drawn() { return drawn; }, light: id => { const t = byId.get(id); t.want = 1; light(t); }, picture };
 })();
