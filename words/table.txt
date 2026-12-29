@@ -119,8 +119,8 @@ Busca’l
 
 Está en otra aldea
 Está noutra aldea
-És en un altre poble del municipi
-Està en un altre poble del municipi
+És en un altre poble
+Està en un altre poble
 
 Otra aldea
 Outra aldea
@@ -362,11 +362,6 @@ Cando acendes a luz dunha casa gardamos que casa é, o día e se a acendiches de
 Quan encens el llum d’una casa desem quina casa és, el dia i si l’has encès des de la pàgina o des del joc. No desem qui ets ni les paraules que envies amb la casa.
 Quan encens la llum d’una casa guardem quina casa és, el dia i si l’has encesa des de la pàgina o des del joc. No guardem qui eres ni les paraules que envies amb la casa.
 
-Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Tu dirección de internet nos llega, como a cualquier página, y la usamos para frenar a los robots.
-Contamos cantas veces se abre esta páxina, cantas se acende a luz dunha casa e cantas se envía unha casa, e de onde vén a visita (WhatsApp, TikTok, un xornal…). Non sabemos quen é cada persoa. O teu enderezo de internet chéganos, como a calquera páxina, e usámolo para frear os programas automáticos.
-Comptem quantes vegades s’obre aquesta pàgina, quantes s’encén el llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un diari…). No sabem qui és cada persona. La teva adreça d’internet ens arriba, com a qualsevol pàgina, i la fem servir per aturar els programes automàtics.
-Comptem quantes vegades s’obri esta pàgina, quantes s’encén la llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un periòdic…). No sabem qui és cada persona. La teua adreça d’internet ens arriba, com a qualsevol pàgina, i la usem per a parar els programes automàtics.
-
 Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.
 Contamos cantas veces se abre esta páxina, cantas se acende a luz dunha casa e cantas se envía unha casa, e de onde vén a visita (WhatsApp, TikTok, un xornal…). Non sabemos quen é cada persoa. O noso servidor usa o teu enderezo de internet durante un minuto para frear os programas automáticos e despois bórrao. As empresas que aloxan esta páxina (GitHub e Render) poden gardalo nos seus rexistros de seguridade.
 Comptem quantes vegades s’obre aquesta pàgina, quantes s’encén el llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un diari…). No sabem qui és cada persona. El nostre servidor fa servir la teva adreça d’internet durant un minut per aturar els programes automàtics i després l’esborra. Les empreses que allotgen aquesta pàgina (GitHub i Render) la poden desar en els seus registres de seguretat.
@@ -430,7 +425,7 @@ Mostra la foto aèria
 Veure la foto aèria
 
 Volver a la noche
-Volver ao plano de noite
+Volver á noite
 Torna al plànol de nit
 Tornar al plànol de nit
 
@@ -454,10 +449,10 @@ Esa casa non está no plano. Búscaa na foto.
 Aquesta casa no surt al plànol. Busca-la a la foto.
 Eixa casa no apareix en el plànol. Busca-la en la foto.
 
-Ahora no se puede buscar. Búscala en la foto.
-Agora non se pode buscar polo enderezo. Busca a casa na foto.
-Ara no es pot buscar per adreça. Busca la casa a la foto.
-Ara no es pot buscar per adreça. Busca la casa en la foto.
+Ahora no se puede buscar por la calle. Toca la casa en el plano.
+Agora non se pode buscar polo enderezo. Toca a casa no plano.
+Ara no es pot buscar per adreça. Toca la casa al plànol.
+Ara no es pot buscar per adreça. Toca la casa en el plànol.
 
 No la encuentro. Búscala en la foto.
 Non a atopo. Búscaa na foto.
@@ -732,11 +727,6 @@ Copiado. Pégalo en el artículo
 Copiado. Pégao no artigo
 Copiat. Enganxa’l a l’article
 Copiat. Apega’l en l’article
-
-Cuáles has encendido tú y tus ajustes se guardan solo en este aparato. El nombre del pueblo que escribes se busca en la propia página y no se envía.
-Os teus axustes e a lista de casas que iluminaches gárdanse só neste aparello. O nome da aldea ou do concello que escribes búscase na propia páxina e non se envía.
-La teva configuració i la llista de cases que has il·luminat es desen només en aquest aparell. El nom del poble que escrius es busca dins de la pàgina i no s’envia enlloc.
-La teua configuració i la llista de cases que has il·luminat es guarden només en este aparell. El nom del poble que escrius es busca dins de la pàgina i no s’envia enlloc.
 
 Llévame a un pueblo {de x} a oscuras
 Lévame a un concello {de x} que estea ás escuras
