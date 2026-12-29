@@ -5,8 +5,12 @@
    "at": "line"
   },
   {
-   "say": "Para el vídeo en su letra. Hoy nos habéis pedido encender estos ciento catorce pueblos, y todos tienen ya una casa encendida en este mapa.",
+   "say": "Para el vídeo en su letra. Ayer nos pedisteis encender estos trescientos pueblos, y todos tienen ya una casa encendida en este mapa.",
    "at": "line"
+  },
+  {
+   "say": "Si ves el pueblo de alguien de tu familia, mándale este vídeo.",
+   "at": "mid"
   },
   {
    "say": "¿Falta el tuyo? Enciéndelo tú en esta web.",
