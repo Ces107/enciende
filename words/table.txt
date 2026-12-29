@@ -372,6 +372,11 @@ Rúas, números, relevo e foto aérea: CC BY 4.0 scne.es, Instituto Geográfico 
 Carrers, números, relleu i foto aèria: CC BY 4.0 scne.es, Instituto Geográfico Nacional. El teu navegador els demana a aquest institut.
 Carrers, números, relleu i foto aèria: CC BY 4.0 scne.es, Instituto Geográfico Nacional. El teu navegador els demana a eixe institut.
 
+Nombres de iglesias y ayuntamientos: © colaboradores de OpenStreetMap (ODbL).
+Nomes de igrexas e casas do concello: © colaboradores de OpenStreetMap (ODbL).
+Noms d’esglésies i ajuntaments: © col·laboradors d’OpenStreetMap (ODbL).
+Noms d’esglésies i ajuntaments: © col·laboradors d’OpenStreetMap (ODbL).
+
 Si buscas tu casa por la calle, esa calle se pregunta al Instituto Geográfico Nacional. A nosotros no nos llega la calle: solo contamos si la casa se encontró por la calle, en la foto o con el dedo.
 Se buscas a túa casa polo enderezo, ese enderezo consúltase no Instituto Geográfico Nacional. A nós non nos chega: só levamos a conta de como se atopou a casa (polo enderezo, na foto ou tocando o plano).
 Si busques casa teva per l’adreça, aquesta adreça es consulta a l’Instituto Geográfico Nacional. A nosaltres no ens arriba: només comptem de quina manera s’ha trobat la casa (per l’adreça, a la foto o tocant el plànol).
