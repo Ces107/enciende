@@ -57,7 +57,7 @@
       const inside = P => { const [mx, my] = P.metres(x.lng, x.lat), i = x.refCatastral ? P.byRef(x.refCatastral) : -1; return i >= 0 && P.can[i] ? i : Math.hypot(mx, my) < P.R + 60 ? P.nearest(mx, my, 15) : -1; };
       let i = inside(A.P); if (i >= 0) { return { i }; } if (A.place !== T[0]) { const P = await NIP.load(T[0]).catch(() => null); if (P && (i = inside(P)) >= 0) { return { i, id: T[0], name: T[1] }; } }
       if (!T[3]) { return null; } const [mx, my] = A.P.metres(x.lng, x.lat), all = await fetch(NIP.base + 'villages.json').then(r => r.json()).catch(() => ({})), L = (all[T[0]] || []).map(v => { const [vx, vy] = A.P.metres(v[4], v[5]); return [Math.hypot(mx - vx, my - vy), T[0] + '-' + v[0], v[1]]; }).sort((a, b) => a[0] - b[0]);
-      for (const [d, id, name] of L.slice(0, 3)) { if (d > 3000) { break; } const P = await NIP.load(id).catch(() => null); if (P && (i = inside(P)) >= 0) { return { i, id, name }; } } return null;
+      for (const [d, id, name] of L.slice(0, T[5] ? 6 : 3)) { if (d > 3000) { break; } const P = await NIP.load(id).catch(() => null); if (P && (i = inside(P)) >= 0) { return { i, id, name }; } } return null;
     }
     function ask() {
       const input = el('input', { type: 'text', placeholder: tr('Calle Real, 5'), autocomplete: 'street-address', enterKeyHint: 'search' }), go = el('button', { className: 'plate', textContent: tr('Buscar') }), said = el('p', { className: 'no', hidden: true }), list = el('ul', { className: 'list' });
