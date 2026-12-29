@@ -9,7 +9,7 @@ mkdir -p "$look/site" "$look/tools"
 cd "$here/site"
 cp index.html map.js map.css spain.js icon.svg overpass.woff2 "$look/site/"
 cp -r provincia compartir "$look/site/"; for d in gl ca va words; do if [ -d "$d" ]; then cp -r "$d" "$look/site/"; fi; done
-cp town.js find.js pared.js night-plan.js page.css "$look/site/"; for v in a-bana l-escala el-campello muros cudillero leon; do cp -r "$v" "$look/site/"; done   # some villages, for path_town.mjs
+cp town.js find.js pared.js night-plan.js page.css "$look/site/"; for v in a-bana l-escala el-campello riano muros cudillero leon; do cp -r "$v" "$look/site/"; done   # some villages, for path_town.mjs
 mkdir -p "$look/site/old"; for f in town find pared; do git show origin/main:$f.js > "$look/site/old/$f.js"; done   # what is online now, to compare
 cp "$here/tools/path_town.mjs" "$here/tools/ground.mjs" "$here/tools/look.mjs" "$here/tools/path_map.mjs" "$here/tools/serve_map.py" "$here/tools/lights_stub.mjs" "$here/tools/live.mjs" "$look/tools/"; if [ -f "$here/tools/path_f8.mjs" ]; then cp "$here/tools/path_f8.mjs" "$look/tools/"; fi
 cp "$job" "$look/run.sh"

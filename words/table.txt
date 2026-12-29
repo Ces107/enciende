@@ -97,10 +97,10 @@ ten todas as casas iluminadas desde o {d}
 té totes les cases il·luminades des {del d}
 té totes les cases il·luminades des {del d}
 
-De {x} solo está el centro. ¿Y el pueblo de tu familia?
-Só está debuxado o centro {de x}. E a aldea da túa familia?
-Només hi ha dibuixat el centre {de x}. I el poble de la teva família?
-Només està dibuixat el centre {de x}. I el poble de ta família?
+De {x} solo hemos dibujado el centro. ¿Tu familia es de un pueblo?
+Só debuxamos o centro {de x}. A túa familia é dunha aldea?
+Només hem dibuixat el centre {de x}. La teva família és d’un poble?
+Només hem dibuixat el centre {de x}. Ta família és d’un poble?
 
 Búscalo
 Búscaa
@@ -117,7 +117,7 @@ Busca’l
 {x} ja té {n} cases il·luminades. Us guanya per {k}.
 {x} ja té {n} cases il·luminades. Vos guanya per {k}.
 
-Está en otra aldea
+Mi casa está en otra aldea
 Está noutra aldea
 És en un altre poble
 Està en un altre poble
@@ -161,6 +161,21 @@ Enviar esta casa
 Enviar esta casa
 Envia aquesta casa
 Enviar esta casa
+
+Libro
+Libro en castelán
+Llibre en castellà
+Llibre en castellà
+
+40 mapas reales y 240 retos
+40 mapas reais e 240 retos
+40 mapes reals i 240 reptes
+40 mapes reals i 240 reptes
+
+con el mapa antiguo de {x}
+co mapa antigo {de x}
+amb el mapa antic {de x}
+amb el mapa antic {de x}
 
 ¿Qué casa es?
 Que casa é?
@@ -357,15 +372,15 @@ Se buscas a túa casa polo enderezo, ese enderezo consúltase no Instituto Geogr
 Si busques casa teva per l’adreça, aquesta adreça es consulta a l’Instituto Geográfico Nacional. A nosaltres no ens arriba: només comptem de quina manera s’ha trobat la casa (per l’adreça, a la foto o tocant el plànol).
 Si busques ta casa per l’adreça, eixa adreça es consulta a l’Instituto Geográfico Nacional. A nosaltres no ens arriba: només comptem de quina manera s’ha trobat la casa (per l’adreça, en la foto o tocant el plànol).
 
-Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde la página o desde el juego. No guardamos quién eres ni las palabras que mandas con ella.
-Cando acendes a luz dunha casa gardamos que casa é, o día e se a acendiches desde a páxina ou desde o xogo. Non gardamos quen es nin as palabras que envías coa casa.
-Quan encens el llum d’una casa desem quina casa és, el dia i si l’has encès des de la pàgina o des del joc. No desem qui ets ni les paraules que envies amb la casa.
-Quan encens la llum d’una casa guardem quina casa és, el dia i si l’has encesa des de la pàgina o des del joc. No guardem qui eres ni les paraules que envies amb la casa.
+Cuando enciendes una casa guardamos qué casa es, el día y si la encendiste desde esta página o desde nuestro juego, Teselo. No guardamos quién eres ni las palabras que mandas con ella.
+Cando acendes a luz dunha casa gardamos que casa é, o día e se a acendiches desde esta páxina ou desde o noso xogo, Teselo. Non gardamos quen es nin as palabras que envías coa casa.
+Quan encens el llum d’una casa desem quina casa és, el dia i si l’has encès des d’aquesta pàgina o des del nostre joc, Teselo. No desem qui ets ni les paraules que envies amb la casa.
+Quan encens la llum d’una casa guardem quina casa és, el dia i si l’has encesa des d’esta pàgina o des del nostre joc, Teselo. No guardem qui eres ni les paraules que envies amb la casa.
 
-Contamos cuántas veces se abre esta página, se enciende una casa y se envía, y de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.
-Contamos cantas veces se abre esta páxina, cantas se acende a luz dunha casa e cantas se envía unha casa, e de onde vén a visita (WhatsApp, TikTok, un xornal…). Non sabemos quen é cada persoa. O noso servidor usa o teu enderezo de internet durante un minuto para frear os programas automáticos e despois bórrao. As empresas que aloxan esta páxina (GitHub e Render) poden gardalo nos seus rexistros de seguridade.
-Comptem quantes vegades s’obre aquesta pàgina, quantes s’encén el llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un diari…). No sabem qui és cada persona. El nostre servidor fa servir la teva adreça d’internet durant un minut per aturar els programes automàtics i després l’esborra. Les empreses que allotgen aquesta pàgina (GitHub i Render) la poden desar en els seus registres de seguretat.
-Comptem quantes vegades s’obri esta pàgina, quantes s’encén la llum d’una casa i quantes s’envia una casa, i d’on ve la visita (WhatsApp, TikTok, un periòdic…). No sabem qui és cada persona. El nostre servidor usa la teua adreça d’internet durant un minut per a parar els programes automàtics i després l’esborra. Les empreses que allotgen esta pàgina (GitHub i Render) la poden guardar en els seus registres de seguretat.
+Contamos, en cada pueblo, cuántas veces se abre esta página, se enciende una casa y se envía, y si se ve o se toca el anuncio de un libro. También de dónde viene la visita (WhatsApp, TikTok, un periódico…). No sabemos quién es cada persona. Nuestro servidor usa tu dirección de internet un minuto para frenar a los robots y la borra. Las empresas que nos alojan (GitHub y Render) pueden guardarla en sus registros de seguridad.
+Contamos, en cada concello, cantas veces se abre esta páxina, cantas se acende a luz dunha casa e cantas se envía unha casa, e se se ve ou se toca o anuncio dun libro. Tamén de onde vén a visita (WhatsApp, TikTok, un xornal…). Non sabemos quen é cada persoa. O noso servidor usa o teu enderezo de internet durante un minuto para frear os programas automáticos e despois bórrao. As empresas que aloxan esta páxina (GitHub e Render) poden gardalo nos seus rexistros de seguridade.
+Comptem, a cada municipi, quantes vegades s’obre aquesta pàgina, quantes s’encén el llum d’una casa i quantes s’envia una casa, i si es veu o es toca l’anunci d’un llibre. També d’on ve la visita (WhatsApp, TikTok, un diari…). No sabem qui és cada persona. El nostre servidor fa servir la teva adreça d’internet durant un minut per aturar els programes automàtics i després l’esborra. Les empreses que allotgen aquesta pàgina (GitHub i Render) la poden desar en els seus registres de seguretat.
+Comptem, en cada municipi, quantes vegades s’obri esta pàgina, quantes s’encén la llum d’una casa i quantes s’envia una casa, i si es veu o es toca l’anunci d’un llibre. També d’on ve la visita (WhatsApp, TikTok, un periòdic…). No sabem qui és cada persona. El nostre servidor usa la teua adreça d’internet durant un minut per a parar els programes automàtics i després l’esborra. Les empreses que allotgen esta pàgina (GitHub i Render) la poden guardar en els seus registres de seguretat.
 
 Tu móvil recuerda qué día viniste. Contamos si alguien viene por primera vez o vuelve, y si han pasado días, semanas o meses. No sabemos quién.
 O teu móbil lembra que día viñeches. Contamos se alguén vén por primeira vez ou volve, e se pasaron días, semanas ou meses. Non sabemos quen.
@@ -382,10 +397,15 @@ O nome da aldea ou do concello que escribes búscase na propia páxina e non se 
 El nom del poble que escrius es busca dins de la pàgina i no s’envia enlloc.
 El nom del poble que escrius es busca dins de la pàgina i no s’envia enlloc.
 
-La luz ya no se apaga. Como no sabemos quién encendió cada casa, no podemos buscar las tuyas para borrarlas.
-A luz xa non se apaga. Como non sabemos quen acendeu a luz de cada casa, non podemos buscar as túas para borralas.
-El llum ja no s’apaga. Com que no sabem qui va encendre el llum de cada casa, no podem buscar els teus per esborrar-los.
-La llum ja no s’apaga. Com que no sabem qui va encendre la llum de cada casa, no podem buscar les teues per a esborrar-les.
+La luz no se apaga sola. Si quieres que quitemos la de una casa, escribe a hello@cesio.dev.
+A luz non se apaga soa. Se queres que quitemos a dunha casa, escribe a hello@cesio.dev.
+El llum no s’apaga sol. Si vols que traguem el d’una casa, escriu a hello@cesio.dev.
+La llum no s’apaga sola. Si vols que llevem la d’una casa, escriu a hello@cesio.dev.
+
+No están todas las casas: faltan las que quedan sueltas en el campo y los barrios de las ciudades. Un bloque de pisos cuenta como una casa.
+Non están todas as casas: faltan as que quedan soltas no campo e os barrios das cidades. Un bloque de pisos conta como unha casa.
+No hi són totes les cases: falten les que queden aïllades al camp i els barris de les ciutats. Un bloc de pisos compta com una casa.
+No estan totes les cases: falten les que queden aïllades en el camp i els barris de les ciutats. Un bloc de pisos compta com una casa.
 
 {x}, casa a casa desde 1900
 {x}, casa a casa desde 1900
@@ -449,10 +469,10 @@ En que rúa está?
 En quin carrer és?
 En quin carrer està?
 
-Esa casa no está en el plano. Búscala en la foto.
-Esa casa non está no plano. Búscaa na foto.
-Aquesta casa no surt al plànol. Busca-la a la foto.
-Eixa casa no apareix en el plànol. Busca-la en la foto.
+Esa casa no sale en nuestro plano. Puedes encender otra del pueblo.
+Esa casa non está no noso plano. Podes acender a luz doutra.
+Aquesta casa no surt al nostre plànol. Pots encendre el llum d’una altra.
+Eixa casa no apareix en el nostre plànol. Pots encendre la llum d’una altra.
 
 Ahora no se puede buscar por la calle. Toca la casa en el plano.
 Agora non se pode buscar polo enderezo. Toca a casa no plano.
@@ -653,10 +673,10 @@ tots amb llum
 {n} cases il·luminades
 {n} cases il·luminades
 
-municipio con luz
-concello iluminado
-municipi il·luminat
-municipi il·luminat
+su municipio tiene luz
+o seu concello ten luz
+el seu municipi té llum
+el seu municipi té llum
 
 Entrar
 Entrar
@@ -667,6 +687,11 @@ No encontramos ese nombre. Prueba con el del ayuntamiento.
 Non atopamos ese nome. Proba co do concello.
 No trobem aquest nom. Prova amb el del municipi.
 No trobem eixe nom. Prova amb el del municipi.
+
+No encontramos ese nombre. ¿Es uno de estos?
+Non atopamos ese nome. É un destes?
+No trobem aquest nom. És un d’aquests?
+No trobem eixe nom. És un d’estos?
 
 No se ha podido cargar la lista de pueblos. Comprueba la conexión y vuelve a escribir.
 Non se puido cargar a lista de concellos. Comproba a conexión e volve escribir.
@@ -683,15 +708,15 @@ Mapa {de x} de noite, cun punto por cada concello
 Mapa {de x} de nit, amb un punt per cada municipi
 Mapa {de x} de nit, amb un punt per cada municipi
 
-Un pueblo se enciende cuando alguien toca allí su casa. Escribe el tuyo.
-Un concello ilumínase cando alguén toca alí a súa casa. Escribe o teu.
-Un poble queda il·luminat quan algú hi toca casa seva. Escriu el teu.
-Un poble queda il·luminat quan algú hi toca sa casa. Escriu el teu.
+Un pueblo se enciende cuando alguien toca su casa en el plano. Escribe el tuyo.
+Un concello ilumínase cando alguén toca a súa casa no plano. Escribe o teu.
+Un poble queda il·luminat quan algú toca casa seva al plànol. Escriu el teu.
+Un poble queda il·luminat quan algú toca sa casa en el plànol. Escriu el teu.
 
-Un pueblo se enciende cuando alguien toca allí su casa. Ahora no podemos saber cuáles tienen luz.
-Un concello ilumínase cando alguén toca alí a súa casa. Agora non podemos saber cales teñen algunha luz acesa.
-Un poble queda il·luminat quan algú hi toca casa seva. Ara no podem saber quins tenen algun llum encès.
-Un poble queda il·luminat quan algú hi toca sa casa. Ara no podem saber quins tenen alguna llum encesa.
+Un pueblo se enciende cuando alguien toca su casa en el plano. Ahora no podemos saber cuáles tienen luz.
+Un concello ilumínase cando alguén toca a súa casa no plano. Agora non podemos saber cales teñen algunha luz acesa.
+Un poble queda il·luminat quan algú toca casa seva al plànol. Ara no podem saber quins tenen algun llum encès.
+Un poble queda il·luminat quan algú toca sa casa en el plànol. Ara no podem saber quins tenen alguna llum encesa.
 
 El 5 de enero es la noche de Reyes. Ojalá no quede ningún pueblo a oscuras.
 O 5 de xaneiro é a noite de Reis. Oxalá non quede ningún concello ás escuras.
@@ -833,10 +858,10 @@ Ilumina a túa aldea: España de noite, cos seus 8.132 concellos
 Il·lumina el teu poble: els 8.132 d’Espanya, de nit
 Il·lumina el teu poble: els 8.132 d’Espanya, de nit
 
-Todos los pueblos de España están a oscuras. Escribe el tuyo, toca tu casa y enciende su luz.
-Todos os concellos de España están ás escuras. Escribe o teu, toca a túa casa e acende a súa luz.
-Tots els pobles d’Espanya estan a les fosques. Escriu el teu, toca casa teva i encén-ne el llum.
-Tots els pobles d’Espanya estan a fosques. Escriu el teu, toca ta casa i encén-ne la llum.
+Escribe tu pueblo, toca tu casa en el plano y enciende su luz.
+Escribe a túa aldea ou concello, toca a túa casa no plano e acende a súa luz.
+Escriu el teu poble, toca casa teva al plànol i encén-ne el llum.
+Escriu el teu poble, toca ta casa en el plànol i encén-ne la llum.
 
 Pueblos {de x} que siguen a oscuras
 Concellos {de x} que seguen ás escuras
