@@ -10,11 +10,11 @@ function map() {   // the shape packed by make_provinces.py, read as in map.js
   for (let a = n(); a > 0; a--) { n(); n(); const d = []; for (let b = n(); b > 0; b--) { d.push([x += z(), y += z()]); } lines.push({ d }); }
   return { pts, lines };
 }
-const MAPBIG = { w: 1010, x: 540, y: 950 }, MAPTOP = { w: 540, x: 690, y: 420 }, LONG = { w: 470, x: 730, y: 345 }, BOX = [-420, 0, 11750, 10200], SHOW = 1.1; let TOP = 712, STEP = 47, ROWS = 12, BIG = 40, UP = 0;
+const MAPBIG = { w: 1010, x: 540, y: 950 }, MAPTOP = { w: 540, x: 690, y: 420 }, LONG = { w: 420, x: 740, y: 300 }, BOX = [-420, 0, 11750, 10200], SHOW = 1.1; let TOP = 712, STEP = 47, ROWS = 12, BIG = 40, UP = 0, HINT = 1590;
 function at(q) { const w = MAPBIG.w + (MAPTOP.w - MAPBIG.w) * q, z = w / (BOX[2] - BOX[0]); return { z, x: MAPBIG.x + (MAPTOP.x - MAPBIG.x) * q - (BOX[0] + BOX[2]) / 2 * z, y: MAPBIG.y + (MAPTOP.y - MAPBIG.y) * q - (BOX[1] + BOX[3]) / 2 * z }; }
 const view = t => at(rp(t, S.pages[0] - .75, S.pages[0] + .05) - rp(t, S.pages[1] - .1, S.pages[1] + .8));
 async function init(data, times) {
-  D = data; S = times; if (D.places.length > 200) { Object.assign(MAPTOP, LONG); TOP = 560; STEP = 38; ROWS = 26; BIG = 34; UP = 110; } await Promise.all([500, 700, 800].map(w => document.fonts.load(`${w} 40px Overpass`))); M = map(); spark = document.createElement('canvas'); spark.width = spark.height = 128; const q = spark.getContext('2d'), r = q.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,242,217,1)'); r.addColorStop(.22, 'rgba(255,198,125,.65)'); r.addColorStop(1, 'rgba(255,170,80,0)'); q.fillStyle = r; q.fillRect(0, 0, 128, 128);
+  D = data; S = times; if (D.places.length > 200) { Object.assign(MAPTOP, LONG); TOP = 545; HINT = 1614; STEP = 38; ROWS = 26; BIG = 34; UP = 110; } await Promise.all([500, 700, 800].map(w => document.fonts.load(`${w} 40px Overpass`))); M = map(); spark = document.createElement('canvas'); spark.width = spark.height = 128; const q = spark.getContext('2d'), r = q.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,242,217,1)'); r.addColorStop(.22, 'rgba(255,198,125,.65)'); r.addColorStop(1, 'rgba(255,170,80,0)'); q.fillStyle = r; q.fillRect(0, 0, 128, 128);
   const n = D.places.length, [a, b] = S.run, each = Math.max(1, Math.ceil(n / 14)); D.places.forEach((p, i) => { p.t = a + (b - a) * (i + .5) / n; });
   // some names while the lights come on: over the light, or under, or beside, away from the other names on the screen
   const v = at(0), put = []; D.places.forEach((p, i) => { if (i % each) { return; }
@@ -35,9 +35,9 @@ function frame(t) {
   const [p0, p1] = S.pages, G = pages.length, d = (p1 - p0) / G, on = i => (i ? rp(t, p0 + i * d - .16, p0 + i * d + .16) : rp(t, p0 - .3, p0 + .1)) * (1 - (i < G - 1 ? rp(t, p0 + (i + 1) * d - .16, p0 + (i + 1) * d + .16) : rp(t, p1 - .25, p1 + .1))), O = pages.map((_, i) => on(i)), v = view(t), k = rp(t, p0 - .3, p0 + .1) * (1 - rp(t, p1 - .25, p1 + .4));
   g.globalAlpha = 1; g.fillStyle = '#060708'; g.fillRect(0, 0, W, H); spain(v, t, p => O[p.page], k);
   for (const p of D.places) { const u = t - p.t; if (p.size && u > 0 && u < SHOW) { text(p.name, p.x0, p.y0, p.size, CREAM, Math.min(1, u * 8) * (1 - rp(u, SHOW - .25, SHOW)) * (1 - rp(t, p0 - .9, p0 - .65)), 800); } }
-  pages.forEach((P, i) => { const a = O[i]; if (a <= 0) { return; } text(P.name, 216, 440 - UP, P.name.length > 5 ? 100 : P.name.length > 1 ? 118 : 190, LAMP, a, 800);
+  pages.forEach((P, i) => { const a = O[i]; if (a <= 0) { return; } let big = P.name.length > 5 ? 100 : P.name.length > 1 ? 118 : 190; g.font = `800 ${big}px ${F}`; big *= Math.min(1, 400 / g.measureText(P.name).width); text(P.name, 244, 440 - UP, big, LAMP, a, 800);
     const R = Math.max(ROWS, Math.ceil(P.l.length / 2)); P.l.forEach((p, j) => { const x = j < R ? 56 : 536, y = TOP + (j % R + .72) * STEP; g.globalAlpha = a; g.fillStyle = LAMP; g.beginPath(); g.arc(x + 6, y - BIG * .3, BIG * .15, 0, 7); g.fill(); g.font = `700 ${p.s}px ${F}`; g.textAlign = 'left'; g.fillStyle = CREAM; g.fillText(p.name, x + 26, y); const w = g.measureText(p.name + ' ').width; g.font = `500 ${p.s * .9}px ${F}`; g.fillStyle = LAMP; g.fillText(p.left, x + 26 + w, y); }); g.globalAlpha = 1; });
-  text('Para el vídeo en tu letra', W / 2, 1590, 52, SOFT, k, 700); text('casas por encender', 216, 520 - UP, 42, LAMP, k, 500); text(D.seen, 216, 568 - UP, 32, SOFT, k, 500);
+  text('Para el vídeo en tu letra', W / 2, HINT, 52, SOFT, k, 700); text('casas por encender', 244, 520 - UP, 42, LAMP, k, 500); text(D.seen, 244, 568 - UP, 32, SOFT, k, 500);
   const head = 1 - rp(t, p0 - .9, p0 - .5), tail = rp(t, p1 + .4, p1 + .85), m = D.places.filter(p => t >= p.t).length;
   text('¿Pediste', W / 2, 250, 118, CREAM, head, 800); text('tu pueblo?', W / 2, 366, 118, CREAM, head, 800);
   text(String(m), W / 2, 1520, 150, m ? LAMP : SOFT, head, 800); text((m === 1 ? 'pueblo pedido' : 'pueblos pedidos') + (D.since ? ' desde el ' : ' el ') + D.day, W / 2, 1590, 48, SOFT, head, 500);
