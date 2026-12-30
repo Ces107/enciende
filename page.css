@@ -43,3 +43,6 @@ a,button{font:inherit;color:inherit}button{background:none;border:0;padding:0;cu
 @media(max-width:380px){.which button{font-size:17px}}
 @media(min-width:820px){#top{padding:28px 36px 90px}#sign{padding:22px 30px 13px}#sign h1{font-size:calc(var(--n,38px)*1.5)}#sign small{font-size:19px}#count{margin-top:16px}#mute{right:28px;top:28px}#low{padding:90px 36px 14px}#say{font-size:33px}#doors{max-width:460px}.plate{width:360px}#sheet{inset:0 0 0 auto;width:460px;box-shadow:0 0 0 1px var(--line),0 0 80px 40px rgba(6,7,8,.7);padding:22px 26px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* the low window inside an app: while the finger lights houses, the plan has the room */
+@media(max-height:700px){.sweeps>#anuncio,.sweeps>#libro,.sweeps>.links{display:none}}
+@media(max-height:620px){#sign h1{font-size:calc(var(--n,38px)*.8)}#send{min-height:52px;font-size:22px;margin-top:9px}#say{font-size:22px}#many>*{margin-top:8px}}
