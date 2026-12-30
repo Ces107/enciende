@@ -12,7 +12,7 @@ for s in SAY:
     x,sr=K.create(K.tokenizer.phonemize(s,"es"),voice="em_alex",speed=.98,lang="es",is_phonemes=True); x=sg.resample_poly(np.asarray(x,np.float32),R//sr,1); e=np.convolve(np.abs(x),np.ones(480)/480,"same"); i=np.where(e>.006)[0]; x=x[max(0,i[0]-960):i[-1]+2400].copy(); x[:240]*=np.linspace(0,1,240); x[-960:]*=np.linspace(1,0,960); X.append(x)
     print(s,"| heard:"," ".join(q.text.strip() for q in W.transcribe(sg.resample_poly(x,1,3).astype(np.float32),language="es",beam_size=5)[0]),flush=True)
 d=[len(x)/R for x in X]; D=json.load(open("data.json",encoding="utf8")); N0=len(D["places"]); G=D["pages"]; mid=any(b["at"]=="mid" for b in B)
-STAY=max(2.0,min(3.4,2.0+(8-G)*.23)); r0=.35; a=[.12]; r1=a[0]+d[0]+.5; a.append(a[0]+d[0]+.35); p0=max(r1+.3,a[1]+1.75); p1=max(p0+G*STAY,a[1]+d[1]+1.2)   # the lights; the pages, from p0 to p1
+STAY=max(2.0 if G<9 else 1.8,min(3.4,2.0+(8-G)*.23)); r0=.35; a=[.12]; r1=a[0]+d[0]+.5; a.append(a[0]+d[0]+.35); p0=max(r1+.3,a[1]+1.75); p1=max(p0+G*STAY,a[1]+d[1]+1.2)   # the lights; the pages, from p0 to p1
 if mid: a.append(max(a[1]+d[1]+1.5,(p0+p1)/2-d[2]/2)); p1=max(p1,a[2]+d[2]+.4)
 a.append(p1+.25); end=max(a[-1]+d[-1]+1.6,p1+4.2)
 T=dict(say=[[round(p,3),round(p+q,3)] for p,q in zip(a,d)],run=[r0,round(r1,3)],pages=[round(p0,3),round(p1,3)],end=round(end,3)); json.dump(T,open("work/times.json","w")); print(T)
