@@ -23,9 +23,26 @@
   const where = id => { const c = (id.match(/^([a-z]{2})-/) || [])[1]; if (c && !NP.bases[c]) { throw new Error('no folder for ' + id); } return (c ? NP.bases[c] : NP.base) + id.slice(0, 2) + '/' + id + '.bin'; };
 
   // ---------- the file
+  // a phone without DecompressionStream (iPhone before iOS 16.4): the same file, opened here
+  function unzip(d) {
+    let p = 10, b = 0, k = 0; const f = d[3]; if (f & 4) { p += 2 + d[p] + d[p + 1] * 256; } if (f & 8) { while (d[p++]); } if (f & 16) { while (d[p++]); } if (f & 2) { p += 2; }
+    const e = d.length, o = new Uint8Array(d[e - 4] + d[e - 3] * 256 + d[e - 2] * 65536 + d[e - 1] * 16777216); let n = 0;
+    const bits = m => { while (k < m) { b |= d[p++] << k; k += 8; } const v = b & (1 << m) - 1; b >>>= m; k -= m; return v; };
+    const tree = L => { const c = new Uint16Array(16), at = new Uint16Array(16), s = new Uint16Array(L.length); for (const l of L) { c[l]++; } c[0] = 0; for (let i = 1; i < 16; i++) { at[i] = at[i - 1] + c[i - 1]; } L.forEach((l, i) => { if (l) { s[at[l]++] = i; } }); return [c, s]; };
+    const sign = ([c, s]) => { let v = 0, first = 0, at = 0; for (let l = 1; l < 16; l++) { v |= bits(1); if (v - c[l] < first) { return s[at + v - first]; } at += c[l]; first = first + c[l] << 1; v <<= 1; } throw new Error('zip'); };
+    const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LX = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0], OR = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+    for (let last = 0; !last;) {
+      last = bits(1); const t = bits(2); if (!t) { b = k = 0; const l = d[p] + d[p + 1] * 256; p += 4; o.set(d.subarray(p, p + l), n); n += l; p += l; continue; } if (t > 2) { throw new Error('zip'); } let A, B;
+      if (t === 1) { A = tree(Array.from({ length: 288 }, (_, i) => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8)); B = tree(Array(30).fill(5)); }
+      else { const a = bits(5) + 257, c = bits(5) + 1, h = bits(4) + 4, C = Array(19).fill(0), L = []; for (let i = 0; i < h; i++) { C[OR[i]] = bits(3); } const T = tree(C); while (L.length < a + c) { const s = sign(T); if (s < 16) { L.push(s); } else { const v = s < 17 ? L[L.length - 1] : 0; for (let r = s < 17 ? 3 + bits(2) : s < 18 ? 3 + bits(3) : 11 + bits(7); r > 0; r--) { L.push(v); } } } A = tree(L.slice(0, a)); B = tree(L.slice(a)); }
+      for (let s; (s = sign(A)) !== 256;) { if (s < 256) { o[n++] = s; continue; } s -= 257; let l = LB[s] + bits(LX[s]); const q = sign(B), x = q < 4 ? 0 : (q >> 1) - 1, r = (q < 4 ? q + 1 : (2 + (q & 1) << x) + 1) + bits(x); while (l--) { o[n] = o[n - r]; n++; } }
+    }
+    return o;
+  }
+  if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) { CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; }   // iPhone before iOS 16
   async function load(place, url) {
     const r = await fetch(url || where(place)); if (!r.ok) { throw new Error('place ' + place + ' ' + r.status); }
-    let raw = new Uint8Array(await r.arrayBuffer()); if (raw[0] === 31 && raw[1] === 139) { raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+    let raw = new Uint8Array(await r.arrayBuffer()); if (raw[0] === 31 && raw[1] === 139) { raw = window.DecompressionStream ? new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : unzip(raw); }
     if (raw[0] !== 84 || raw[1] !== 51) { throw new Error('place ' + place + ': other format'); }
     const hl = raw[2] | raw[3] << 8 | raw[4] << 16 | raw[5] << 24, h = JSON.parse(new TextDecoder().decode(raw.subarray(6, 6 + hl))), n = h.n; let p = 6 + hl;
     const num = () => { let v = 0, s = 0, c; do { c = raw[p++]; v |= (c & 127) << s; s += 7; } while (c > 127); return v; }, zig = () => { const v = num(); return v & 1 ? -(v + 1) / 2 : v / 2; };
