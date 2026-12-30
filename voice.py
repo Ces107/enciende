@@ -9,12 +9,12 @@ def limit(x,top):
     p=maximum_filter1d(np.abs(x).max(1),481); g=np.minimum(1,top/np.maximum(p,1e-9)); g=-maximum_filter1d(-g,481); return x*gaussian_filter1d(g,120)[:,None]
 W=WhisperModel("small",device="cpu",compute_type="int8")
 for s in SAY:
-    x,sr=K.create(s,voice="am_michael",speed=.96,lang="en-us"); x=sg.resample_poly(np.asarray(x,np.float32),R//sr,1); e=np.convolve(np.abs(x),np.ones(480)/480,"same"); i=np.where(e>.006)[0]; x=x[max(0,i[0]-960):i[-1]+2400].copy(); x[:240]*=np.linspace(0,1,240); x[-960:]*=np.linspace(1,0,960); X.append(x)
+    f=K.tokenizer.phonemize(s,"en-us"); f=" ".join(["hˈɑːlʃtɑːt,"]+f.split()[1:]) if s.startswith("Hallstatt") else f; print(f); x,sr=K.create(f,voice="am_michael",speed=.96,lang="en-us",is_phonemes=True); x=sg.resample_poly(np.asarray(x,np.float32),R//sr,1); e=np.convolve(np.abs(x),np.ones(480)/480,"same"); i=np.where(e>.006)[0]; x=x[max(0,i[0]-960):i[-1]+2400].copy(); x[:240]*=np.linspace(0,1,240); x[-960:]*=np.linspace(1,0,960); X.append(x)
     print(s,"| heard:"," ".join(q.text.strip() for q in W.transcribe(sg.resample_poly(np.concatenate([np.zeros(R//4,np.float32),x,np.zeros(R//4,np.float32)]),1,3).astype(np.float32),language="en",beam_size=5)[0]),round(len(x)/R,2),flush=True)
 d=[len(x)/R for x in X]; t=max(2.3,.15+d[0]+.35); a=[.15,t+.75]; end1=a[1]+d[1]; T=[dict(on=t,light=end1-.55,off=end1+.75)]   # the first town: its light comes with the last words
 for i,l in enumerate([2.6,2.1,1.75,1.5,1.4]):
     on=T[-1]["off"]; l=max(l,d[2+i]+.45); T.append(dict(on=on,light=on+l*.52,off=on+l)); a.append(on+.12)
-e=T[-1]["off"]; a.append(e+.55); end=max(a[-1]+d[-1]+2.4,e+4.0); times=dict(say=[[round(p,3),round(p+q,3)] for p,q in zip(a,d)],towns=[{k:round(v,3) for k,v in q.items()} for q in T],end=round(end,3)); json.dump(times,open("work/times.json","w")); print(times)
+e=T[-1]["off"]; a.append(e+.55); end=max(a[-1]+d[-1]+2.0,e+3.6); times=dict(say=[[round(p,3),round(p+q,3)] for p,q in zip(a,d)],towns=[{k:round(v,3) for k,v in q.items()} for q in T],end=round(end,3)); json.dump(times,open("work/times.json","w")); print(times)
 n=int(end*R); v=np.zeros(n); y=np.zeros(n); r=np.random.default_rng(4)
 for x,p in zip(X,a): i=int(p*R); v[i:i+len(x)]+=x[:n-i]
 def note(at,f,h,l=1.5,fall=3.6):
