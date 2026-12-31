@@ -1,7 +1,7 @@
 /* «Para la pared»: one A4 sheet for the printer at home, made in the phone. White paper, black houses, the houses this person has lit in yellow (a dark sheet would empty the ink).
    Nothing of it is sent anywhere: the line that is written stays in the phone.
      Pared.open({ P, mine, last, sign, under, line, slug, sheet, tell })
-        P: the plan of night-plan.js · mine: numbers of the houses lit here · last: the last one touched · sign, under: as in the picture that is sent · line: the words to begin with, '' = none
+        P: the plan of night-plan.js · mine: numbers of the houses lit here · last: the last one touched · whole: all its houses are lit, the whole village is drawn, and what is no house (sheds, halls) in grey, or it would look dark · sign, under: as in the picture that is sent · line: the words to begin with, '' = none
         sheet(title, ...elements): opens the page's own sheet · tell(ev, how): counts, here tell('print', 'free')
      Pared.paint(g, s, o, y0, h)   the sheet on a 2D context, s pixels a millimetre; y0, h: only that strip, in millimetres
      Pared.make(o) -> Promise: the PDF, a Blob                                                                                                    */
@@ -13,8 +13,8 @@
   const credit = (id, tr = plain) => [tr('Edificios: {r}, reunidos por IagoFrenandez (CC BY 4.0) y dibujados de nuevo. Nombres: IGN (CC BY 4.0).', { r: REGISTER[id.slice(0, 2)] || '© Dirección General del Catastro' }), tr(id.slice(0, 2) === '20' ? 'Esta hoja se ofrece con la licencia CC BY-SA 4.0: creativecommons.org/licenses/by-sa/4.0/deed.es' : 'Esta hoja no es cartografía catastral ni oficial.')];
 
   // where the village goes on the paper: whole if its houses can be told apart, else the part with this person's houses; millimetres a metre
-  function place(P, mine, last) {
-    const w = W - 2 * M, h = LOW - TOP, a = P.fit(w, h, {}), L = mine.filter(i => i < P.n); let z = Math.min(1, a.z), x = a.x, y = a.y;
+  function place(P, mine, last, whole) {
+    const w = W - 2 * M, h = LOW - TOP, a = P.fit(w, h, {}), L = mine.filter(i => i < P.n); if (whole) { return { z: a.z, ox: W / 2 - a.x * a.z, oy: (TOP + LOW) / 2 + a.y * a.z }; } let z = Math.min(1, a.z), x = a.x, y = a.y;
     if (z < .25 && L.length) {
       const b = [1e9, 1e9, -1e9, -1e9]; for (const i of L) { b[0] = Math.min(b[0], P.x0[i]); b[1] = Math.min(b[1], P.y0[i]); b[2] = Math.max(b[2], P.x1[i]); b[3] = Math.max(b[3], P.y1[i]); }
       z = Math.max(z, Math.min(.25, w / (b[2] - b[0] + 60), h / (b[3] - b[1] + 60))); const mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2, k = .7;   // towards the middle of the village as far as all of them still fit
@@ -28,13 +28,13 @@
   const letters = (g, weight, size, text, max, lines) => { g.font = `${weight} ${size}px ${FONT}`; const L = lines > 1 ? two(g, text, max) : [text], m = Math.max(...L.map(s => g.measureText(s).width)); if (m > max) { size *= max / m; g.font = `${weight} ${size}px ${FONT}`; } return { L, size, w: Math.min(m, max) }; };
 
   function paint(g, s, o, y0, h) {
-    y0 = y0 || 0; h = h || H; const { P } = o, v = o.at || (o.at = place(P, o.mine, o.last)), own = new Set(o.mine); g.save(); g.setTransform(s, 0, 0, s, 0, -y0 * s); g.fillStyle = '#fff'; g.fillRect(0, y0, W, h);
+    y0 = y0 || 0; h = h || H; const { P } = o, v = o.at || (o.at = place(P, o.mine, o.last, o.whole)), own = new Set(o.mine); g.save(); g.setTransform(s, 0, 0, s, 0, -y0 * s); g.fillStyle = '#fff'; g.fillRect(0, y0, W, h);
     // the houses: none is cut by the edge
     const path = i => { for (let r = P.first[i]; r < P.first[i + 1]; r++) { for (let q = P.at[r]; q < P.at[r + 1]; q++) { const x = v.ox + P.X[q] * v.z, y = v.oy - P.Y[q] * v.z; if (q === P.at[r]) { g.moveTo(x, y); } else { g.lineTo(x, y); } } g.closePath(); } };
     const seen = i => { const a = v.ox + P.x0[i] * v.z, b = v.ox + P.x1[i] * v.z, c = v.oy - P.y1[i] * v.z, d = v.oy - P.y0[i] * v.z; return a >= M && b <= W - M && c >= TOP && d <= LOW && d > y0 - 2 && c < y0 + h + 2; };
     const seen0 = i => { const a = v.ox + P.x0[i] * v.z, b = v.ox + P.x1[i] * v.z, c = v.oy - P.y1[i] * v.z, d = v.oy - P.y0[i] * v.z; return a >= M && b <= W - M && c >= TOP && d <= LOW; };   // on the sheet, whatever strip is being painted
-    g.fillStyle = g.strokeStyle = INK; g.lineJoin = 'round'; g.lineWidth = .1; for (let i = 0; i < P.n; i++) { if (!own.has(i) && seen(i)) { g.beginPath(); path(i); g.fill('evenodd'); g.stroke(); } }   // the thin line closes the seam between two houses that touch
-    for (const [k, c] of [[1.5, '#fff'], [.5, INK]]) { g.lineWidth = k; g.strokeStyle = c; for (const i of own) { if (i < P.n && seen(i)) { g.beginPath(); path(i); g.stroke(); } } }   // black around the yellow: a printer without colour shows them too
+    g.fillStyle = g.strokeStyle = o.whole ? '#c9cdd1' : INK; g.lineJoin = 'round'; g.lineWidth = .1; for (let i = 0; i < P.n; i++) { if (!own.has(i) && seen(i)) { g.beginPath(); path(i); g.fill('evenodd'); g.stroke(); } }   // the thin line closes the seam between two houses that touch
+    for (const [k, c] of o.whole ? [[.24, INK]] : [[1.5, '#fff'], [.5, INK]]) { g.lineWidth = k; g.strokeStyle = c; for (const i of own) { if (i < P.n && seen(i)) { g.beginPath(); path(i); g.stroke(); } } }   // black around the yellow: a printer without colour shows them too
     g.fillStyle = YELLOW; for (const i of own) { if (i < P.n && seen(i)) { g.beginPath(); path(i); g.fill('evenodd'); } }
     // the house of the words: a ring around it and the thin line down to them, as in the picture that is sent; white at both sides, to be seen over the black houses
     const l0 = o.line && P.can[o.last] && seen0(o.last) ? o.last : -1, rx = l0 < 0 ? W / 2 : v.ox + (P.x0[l0] + P.x1[l0]) / 2 * v.z, ry = l0 < 0 ? 0 : v.oy - (P.y0[l0] + P.y1[l0]) / 2 * v.z, rr = l0 < 0 ? 0 : Math.max(4.2, Math.hypot(P.x1[l0] - P.x0[l0], P.y1[l0] - P.y0[l0]) * v.z / 2 + 1.6), words = o.line ? letters(g, 700, 10, o.line, W - 2 * M, 2) : null, wy = words && words.L.length > 1 ? 260 : 266;
@@ -67,8 +67,8 @@
   }
 
   function open(a) {
-    const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, tr = a.tr || plain, o = { tr, P: a.P, mine: a.mine.slice(), last: a.last, sign: a.sign, under: a.under || '', line: a.line || '' };
-    const c = el('canvas', {}), pic = el('div', { id: 'pic' }, c), field = el('input', { type: 'text', value: o.line, maxLength: 80, placeholder: tr('Escribe tu frase'), autocomplete: 'off' }), go = el('button', { className: 'plate', textContent: tr('Guardar o imprimir') }), under = el('p', { textContent: tr('Una hoja A4 blanca, para imprimir en casa.') }); field.setAttribute('aria-label', tr('Escribe tu frase')); c.setAttribute('role', 'img'); c.setAttribute('aria-label', tr('La hoja de {x}, como sale impresa', { x: o.sign })); under.style.cssText = 'font-size:15px;margin-top:10px;flex:none';
+    const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, tr = a.tr || plain, o = { tr, P: a.P, mine: a.mine.slice(), last: a.last, sign: a.sign, under: a.under || '', line: a.line || '', whole: !!a.whole };
+    const c = el('canvas', {}), pic = el('div', { id: 'pic' }, c), field = el('input', { type: 'text', value: o.line, maxLength: a.whole ? 120 : 80, placeholder: tr('Escribe tu frase'), autocomplete: 'off' }), go = el('button', { className: 'plate', textContent: tr('Guardar o imprimir') }), under = el('p', { textContent: tr('Una hoja A4 blanca, para imprimir en casa.') }); field.setAttribute('aria-label', tr('Escribe tu frase')); c.setAttribute('role', 'img'); c.setAttribute('aria-label', tr('La hoja de {x}, como sale impresa', { x: o.sign })); under.style.cssText = 'font-size:15px;margin-top:10px;flex:none';
     const s = a.sheet(tr('Para la pared'), pic, field, go, under); let file = null, job = 0, timer = 0;
     const show = () => { const r = pic.getBoundingClientRect(), k = Math.min((r.width || 320) / W, (r.height || 300) / H), d = Math.min(3, devicePixelRatio || 1); c.width = Math.round(W * k * d); c.height = Math.round(H * k * d); c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; paint(c.getContext('2d'), c.width / W, o); };
     const ready = () => { file = null; const me = ++job; clearTimeout(timer); timer = setTimeout(() => prepare(me).catch(() => null), 350); };
